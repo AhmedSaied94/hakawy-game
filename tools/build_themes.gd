@@ -1,0 +1,230 @@
+extends SceneTree
+## Writes the five colour themes to res://ui/themes. Run it after changing a colour or a style here:
+##   godot --headless --path . --script tools/build_themes.gd
+
+const WEAR := "res://art/ui/old/%s.webp"
+const OUT := "res://ui/themes/%s.tres"
+const NAMES: PackedStringArray = ["deep", "mid", "card", "card2", "hi", "dark", "line", "s1", "s2", "s3"]
+## Colours that change with the theme, in the order of NAMES.
+const PALETTES: Dictionary[String, String] = {
+	"petrol": "0f3637 1a5759 206366 227174 349598 092829 4c9598 8a2a3a 3a0c16 b84a58",
+	"burgundy": "3a1019 5e1b28 6b2230 7a2432 a03743 2b0a10 a0505a 1f7a74 0c3837 38a39a",
+	"navy": "161e37 25315a 2d3b67 314175 485b9a 0f1529 5e6d9e 1f7a74 0c3837 38a39a",
+	"brown": "2c1d15 482f23 52372a 5d3e2e 7b5542 20140e 7f6254 1f7a74 0c3837 38a39a",
+	"purple": "2d1634 492455 552c61 60306e 804691 210f26 875b95 1f7a74 0c3837 38a39a",
+}
+## Colours that stay the same in every theme.
+const FIXED: Dictionary[String, String] = {
+	"cream": "f6e7c6", "ink": "2b1410", "gold_light": "ecca86", "sun": "f2c445", "amber": "d8963a",
+	"red": "b13d29", "red_edge": "571810", "paper_red": "96291f", "bubble": "f8ecd0",
+	"bubble_ring": "c26f30", "alert": "dc3420", "patience": "3c9456", "good": "2f8a5a",
+	"selected": "c2481f", "label_ink": "5a1a10", "progress": "c8702a", "badge": "1f7a74",
+}
+
+var _colors: Dictionary[String, Color] = {}
+var _theme: Theme
+var _body: Font = load("res://fonts/NotoNaskhArabic-Regular.woff2")
+var _bold: Font = load("res://fonts/NotoNaskhArabic-Bold.woff2")
+var _painted: Font = load("res://fonts/Rakkas-Regular.woff2")
+
+
+func _init() -> void:
+	for id in PALETTES:
+		var error := ResourceSaver.save(_build(id), OUT % id)
+		print(id, ": ", error_string(error))
+	quit()
+
+
+func _build(id: String) -> Theme:
+	_theme = Theme.new()
+	_colors.clear()
+	var values := PALETTES[id].split(" ")
+	for i in NAMES.size():
+		_colors[NAMES[i]] = Color(values[i])
+	for key in FIXED:
+		_colors[key] = Color(FIXED[key])
+	for key in _colors:
+		_theme.set_color(key, &"Palette", _colors[key])
+	_theme.default_font = _body
+	_theme.default_font_size = 17
+	_add_labels()
+	_add_surfaces()
+	_add_buttons()
+	_add_choices()
+	_add_bars()
+	_add_switch()
+	return _theme
+
+
+func _add_labels() -> void:
+	_theme.set_color(&"font_color", &"Label", _colors.cream)
+	_label(&"Heading", _painted, 32, _colors.gold_light)
+	_label(&"RowTitle", _painted, 24, _colors.cream)
+	_label(&"Money", _painted, 23, _colors.cream)
+	_label(&"TileLabel", _painted, 23, _colors.label_ink)
+	_label(&"PaperLabel", _bold, 15, _colors.ink)
+	_label(&"PaperText", _body, 16, _colors.ink)
+	_label(&"PaperHeading", _bold, 17, _colors.paper_red)
+	_label(&"NightHeading", _bold, 17, _colors.sun)
+	_label(&"StrongLabel", _bold, 18, _colors.cream)
+	_label(&"Badge", _bold, 13, Color.WHITE)
+	_label(&"SwitchWordOn", _bold, 15, _colors.gold_light)
+	_label(&"SwitchWordOff", _body, 15, Color(_colors.cream, 0.85))
+
+
+func _add_surfaces() -> void:
+	var dark := _colors.dark
+	_theme.set_stylebox(&"panel", &"PanelContainer", _aged("panel", 36, _colors.card, Vector4(14, 11, 15, 10), [24, 18, 24, 20], dark, 4))
+	_panel(&"BoardRow", _aged("row", 20, _colors.card, Vector4.ONE * 16, [14, 12, 14, 12], dark, 3))
+	_panel(&"NightCard", _aged("row", 20, Color("2c2042"), Vector4(3, 5, 2, 6), [18, 13, 18, 13]))
+	_panel(&"LockedRow", _aged("row", 20, Color(0, 0, 0, 0.22), Vector4.ONE * 16, [14, 12, 14, 12]))
+	_panel(&"SegmentWell", _aged("row", 18, dark, Vector4.ONE * 15, [5, 5, 5, 5]))
+	_panel(&"MoneyPill", _aged("btn", 22, Color("6e2a1f"), Vector4(10, 8, 11, 7), [18, 6, 24, 6], Color("24060a"), 4))
+	_panel(&"PaperCard", _aged("paper", 42, Color.TRANSPARENT, Vector4.ZERO, [18, 13, 18, 13]))
+
+
+func _add_buttons() -> void:
+	_theme.set_font(&"font", &"Button", _painted)
+	_button(&"Button", _colors.red, _colors.red_edge, _colors.cream, 25, [22, 7, 22, 9], 5)
+	_button(&"SecondButton", _colors.s1, _colors.s2, _colors.cream, 25, [22, 7, 22, 9], 5)
+	_button(&"BuyButton", _colors.amber, Color("6e3f10"), Color("3a1c06"), 21, [18, 6, 18, 8], 4)
+
+
+## Toggle buttons: one paper card out of a grid, one brass key out of a well.
+func _add_choices() -> void:
+	_theme.set_type_variation(&"PickCard", &"Button")
+	var paper := _aged("paper", 24, Color.TRANSPARENT, Vector4.ZERO, [10, 10, 10, 10])
+	var picked := _aged("paper_on", 24, Color.TRANSPARENT, Vector4.ZERO, [10, 10, 10, 10])
+	_states(&"PickCard", paper, paper, picked, paper)
+	_text(&"PickCard", _bold, 15, _colors.ink, _colors.ink)
+	_theme.set_constant(&"icon_max_width", &"PickCard", 56)
+
+	_theme.set_type_variation(&"Segment", &"Button")
+	var empty := StyleBoxEmpty.new()
+	for side in 4:
+		empty.set_content_margin(side, 9)
+	var brass := _aged("btn", 16, _colors.amber, Vector4.ONE * 11, [9, 9, 9, 9])
+	_states(&"Segment", empty, empty, brass, empty)
+	_text(&"Segment", _bold, 16, _colors.cream, Color("3a1406"))
+
+
+func _add_bars() -> void:
+	var knob: Texture2D = load("res://art/ui/knob.svg")
+	for key in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		_theme.set_icon(key, &"HSlider", knob)
+	var track := _flat(_colors.dark, 7, 6)
+	track.border_width_top = 2
+	track.border_color = _colors.dark.darkened(0.4)
+	var fill := _flat(Color("c9943c"), 7, 6)
+	fill.border_width_top = 2
+	fill.border_color = Color("8a5a20")
+	_theme.set_stylebox(&"slider", &"HSlider", track)
+	_theme.set_stylebox(&"grabber_area", &"HSlider", fill)
+	_theme.set_stylebox(&"grabber_area_highlight", &"HSlider", fill)
+	# Progress of a task, on paper
+	var groove := _flat(Color("c9ae78"), 2, 5)
+	groove.set_border_width_all(1)
+	groove.border_color = Color(0.29, 0.13, 0.06, 0.45)
+	_theme.set_stylebox(&"background", &"ProgressBar", groove)
+	_theme.set_stylebox(&"fill", &"ProgressBar", _flat(_colors.progress, 2, 5))
+	_theme.set_font_size(&"font_size", &"ProgressBar", 4)
+
+
+func _add_switch() -> void:
+	var on: Texture2D = load("res://art/ui/switch_on.svg")
+	var off: Texture2D = load("res://art/ui/switch_off.svg")
+	for suffix in ["", "_mirrored", "_disabled", "_disabled_mirrored"]:
+		_theme.set_icon("checked" + suffix, &"CheckButton", on)
+		_theme.set_icon("unchecked" + suffix, &"CheckButton", off)
+	var empty := StyleBoxEmpty.new()
+	empty.content_margin_top = 4
+	empty.content_margin_bottom = 4
+	for state in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
+		_theme.set_stylebox(state, &"CheckButton", empty)
+	_theme.set_stylebox(&"focus", &"CheckButton", _focus_ring())
+	_text(&"CheckButton", _bold, 17, _colors.cream, _colors.cream)
+	_theme.set_constant(&"h_separation", &"CheckButton", 64)
+
+
+func _label(type: StringName, font: Font, size: int, color: Color) -> void:
+	_theme.set_type_variation(type, &"Label")
+	_theme.set_font(&"font", type, font)
+	_theme.set_font_size(&"font_size", type, size)
+	_theme.set_color(&"font_color", type, color)
+
+
+func _panel(type: StringName, box: StyleBox) -> void:
+	_theme.set_type_variation(type, &"PanelContainer")
+	_theme.set_stylebox(&"panel", type, box)
+
+
+func _button(type: StringName, ground: Color, edge: Color, text: Color, size: int, margins: Array, height: float) -> void:
+	if type != &"Button":
+		_theme.set_type_variation(type, &"Button")
+	var normal := _aged("btn", 22, ground, Vector4(16, 12, 17, 11), margins, edge, height)
+	var hover: AgedBox = normal.duplicate()
+	hover.ground = ground.lightened(0.09)
+	var pressed: AgedBox = normal.duplicate()
+	pressed.push = 3
+	pressed.ground = ground.darkened(0.1)
+	pressed.content_margin_top += 3
+	pressed.content_margin_bottom -= 3
+	var disabled: AgedBox = normal.duplicate()
+	var grey := ground.get_luminance() * 0.7
+	disabled.ground = Color(grey, grey, grey).lerp(ground, 0.18)
+	disabled.edge = Color("1c1512")
+	disabled.wear_tint = Color(0.62, 0.6, 0.58)
+	_states(type, normal, hover, pressed, disabled)
+	_text(type, _painted, size, text, text)
+
+
+func _states(type: StringName, normal: StyleBox, hover: StyleBox, pressed: StyleBox, disabled: StyleBox) -> void:
+	_theme.set_stylebox(&"normal", type, normal)
+	_theme.set_stylebox(&"hover", type, hover)
+	_theme.set_stylebox(&"pressed", type, pressed)
+	_theme.set_stylebox(&"disabled", type, disabled)
+	_theme.set_stylebox(&"focus", type, _focus_ring())
+
+
+func _text(type: StringName, font: Font, size: int, color: Color, pressed: Color) -> void:
+	_theme.set_font(&"font", type, font)
+	_theme.set_font_size(&"font_size", type, size)
+	for key in ["font_color", "font_hover_color", "font_focus_color"]:
+		_theme.set_color(key, type, color)
+	for key in ["font_pressed_color", "font_hover_pressed_color"]:
+		_theme.set_color(key, type, pressed)
+	_theme.set_color(&"font_disabled_color", type, Color(color, 0.55))
+
+
+func _aged(wear: String, border: float, ground: Color, corners: Vector4, margins: Array, edge := Color.TRANSPARENT, height := 0.0) -> AgedBox:
+	var box := AgedBox.new()
+	box.wear = load(WEAR % wear)
+	box.wear_border = border
+	box.ground = ground
+	box.corners = corners
+	box.edge = edge
+	box.edge_height = height
+	box.content_margin_left = margins[0]
+	box.content_margin_top = margins[1]
+	box.content_margin_right = margins[2]
+	box.content_margin_bottom = margins[3]
+	return box
+
+
+func _flat(color: Color, radius: int, half_height: float) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(radius)
+	box.content_margin_top = half_height
+	box.content_margin_bottom = half_height
+	return box
+
+
+func _focus_ring() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.draw_center = false
+	box.set_border_width_all(3)
+	box.border_color = Color.WHITE
+	box.set_corner_radius_all(16)
+	box.set_expand_margin_all(4)
+	return box

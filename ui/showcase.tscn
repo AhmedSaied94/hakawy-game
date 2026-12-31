@@ -1,0 +1,726 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/themes/petrol.tres" id="1"]
+[ext_resource type="Script" path="res://ui/showcase.gd" id="2"]
+[ext_resource type="Script" path="res://ui/old_wall.gd" id="3"]
+[ext_resource type="Texture2D" path="res://art/ui/title.png" id="4"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="5"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="6"]
+[ext_resource type="Script" path="res://ui/order_ticket.gd" id="7"]
+[ext_resource type="Script" path="res://ui/order_bubble.gd" id="8"]
+[ext_resource type="Script" path="res://ui/banknote.gd" id="9"]
+[ext_resource type="Texture2D" path="res://art/icons/coin.png" id="10"]
+[ext_resource type="Texture2D" path="res://art/icons/star.png" id="11"]
+[ext_resource type="Script" path="res://ui/gem_badge.gd" id="12"]
+[ext_resource type="Texture2D" path="res://art/icons/bolt.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/icons/heart.png" id="14"]
+[ext_resource type="Texture2D" path="res://art/drinks/karkade.svg" id="15"]
+[ext_resource type="Texture2D" path="res://art/cafe/stove.svg" id="16"]
+[ext_resource type="Script" path="res://ui/level_pips.gd" id="17"]
+[ext_resource type="Texture2D" path="res://art/drinks/icecof.svg" id="18"]
+[ext_resource type="Texture2D" path="res://art/icons/gift.png" id="19"]
+[ext_resource type="Texture2D" path="res://art/icons/note.png" id="20"]
+[ext_resource type="Texture2D" path="res://art/drinks/sahlab.svg" id="21"]
+[ext_resource type="Texture2D" path="res://art/drinks/tea.svg" id="22"]
+[ext_resource type="Script" path="res://ui/pick_card.gd" id="23"]
+[ext_resource type="Script" path="res://ui/station_tile.gd" id="24"]
+[ext_resource type="Texture2D" path="res://art/icons/domino.png" id="25"]
+[ext_resource type="Texture2D" path="res://art/icons/tawla.png" id="26"]
+[ext_resource type="Texture2D" path="res://art/icons/cards.png" id="27"]
+[ext_resource type="Script" path="res://ui/wall_switch.gd" id="28"]
+
+[sub_resource type="ButtonGroup" id="picks"]
+
+[node name="Showcase" type="Control"]
+layout_direction = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Wall" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 32
+
+[node name="Column" type="VBoxContainer" parent="Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="TextureRect" parent="Scroll/Margin/Column"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+texture = ExtResource("4")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ThemeWell" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"SegmentWell"
+
+[node name="Themes" type="HBoxContainer" parent="Scroll/Margin/Column/ThemeWell"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Sign" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Lines" type="VBoxContainer" parent="Scroll/Margin/Column/Sign"]
+layout_mode = 2
+
+[node name="SignHeading" type="Label" parent="Scroll/Margin/Column/Sign/Lines"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "أصنافك"
+
+[node name="SignText" type="Label" parent="Scroll/Margin/Column/Sign/Lines"]
+layout_mode = 2
+text = "عم قرني مستنيك، ومابيحبش يخسر"
+
+[node name="Buttons" type="HFlowContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 12
+
+[node name="Play" type="Button" parent="Scroll/Margin/Column/Buttons"]
+layout_mode = 2
+mouse_filter = 1
+text = "يلا نلعب"
+script = ExtResource("6")
+
+[node name="Later" type="Button" parent="Scroll/Margin/Column/Buttons"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"SecondButton"
+text = "مش دلوقتي"
+script = ExtResource("6")
+
+[node name="Branch" type="Button" parent="Scroll/Margin/Column/Buttons"]
+layout_mode = 2
+mouse_filter = 1
+disabled = true
+text = "افتح الفرع"
+script = ExtResource("6")
+
+[node name="OrdersHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "الطلبات"
+
+[node name="Rail" type="HFlowContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 12
+
+[node name="Ticket1" type="Control" parent="Scroll/Margin/Column/Rail"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+drink = "sobia"
+count = 2
+is_brewing = true
+progress = 0.6
+
+[node name="Ticket2" type="Control" parent="Scroll/Margin/Column/Rail"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+drink = "kharoub"
+count = 1
+
+[node name="Ticket3" type="Control" parent="Scroll/Margin/Column/Rail"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+drink = "batikh"
+count = 3
+
+[node name="Ticket4" type="Control" parent="Scroll/Margin/Column/Rail"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+drink = "zabado"
+count = 1
+
+[node name="Ticket5" type="Control" parent="Scroll/Margin/Column/Rail"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+drink = "tea"
+count = 2
+
+[node name="Bubbles" type="HFlowContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Calm" type="Control" parent="Scroll/Margin/Column/Bubbles"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8")
+drinks = PackedStringArray("roman")
+patience = 0.9
+
+[node name="Pair" type="Control" parent="Scroll/Margin/Column/Bubbles"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8")
+drinks = PackedStringArray("farawla", "moz")
+patience = 0.6
+
+[node name="Group" type="Control" parent="Scroll/Margin/Column/Bubbles"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8")
+drinks = PackedStringArray("tamr", "erksous", "gawafa", "icecof")
+patience = 0.7
+
+[node name="Leaving" type="Control" parent="Scroll/Margin/Column/Bubbles"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8")
+drinks = PackedStringArray("yansoon")
+patience = 0.2
+
+[node name="Taken" type="Control" parent="Scroll/Margin/Column/Bubbles"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8")
+drinks = PackedStringArray("karkade")
+state = 1
+
+[node name="Paying" type="Control" parent="Scroll/Margin/Column/Bubbles"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8")
+drinks = PackedStringArray()
+state = 2
+
+[node name="MoneyHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "الفلوس"
+
+[node name="Notes" type="HFlowContainer" parent="Scroll/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Note1" type="BaseButton" parent="Scroll/Margin/Column/Notes"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("9")
+value = 1
+
+[node name="Note5" type="BaseButton" parent="Scroll/Margin/Column/Notes"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("9")
+value = 5
+
+[node name="Note10" type="BaseButton" parent="Scroll/Margin/Column/Notes"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("9")
+value = 10
+
+[node name="Note20" type="BaseButton" parent="Scroll/Margin/Column/Notes"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("9")
+value = 20
+
+[node name="Note50" type="BaseButton" parent="Scroll/Margin/Column/Notes"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("9")
+value = 50
+
+[node name="Note100" type="BaseButton" parent="Scroll/Margin/Column/Notes"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("9")
+value = 100
+
+[node name="Note200" type="BaseButton" parent="Scroll/Margin/Column/Notes"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("9")
+value = 200
+
+[node name="Change" type="Label" parent="Scroll/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"RowTitle"
+text = "الباقي في إيدك: 0 ج"
+
+[node name="Pills" type="HFlowContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 12
+
+[node name="Wallet" type="PanelContainer" parent="Scroll/Margin/Column/Pills"]
+layout_mode = 2
+theme_type_variation = &"MoneyPill"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/Pills/Wallet"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Scroll/Margin/Column/Pills/Wallet/Row"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+texture = ExtResource("10")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Scroll/Margin/Column/Pills/Wallet/Row"]
+layout_mode = 2
+theme_type_variation = &"Money"
+text = "1,250"
+
+[node name="Stars" type="PanelContainer" parent="Scroll/Margin/Column/Pills"]
+layout_mode = 2
+theme_type_variation = &"MoneyPill"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/Pills/Stars"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Scroll/Margin/Column/Pills/Stars/Row"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+texture = ExtResource("11")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Scroll/Margin/Column/Pills/Stars/Row"]
+layout_mode = 2
+theme_type_variation = &"Money"
+text = "48"
+
+[node name="Gems" type="HFlowContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Speed" type="Control" parent="Scroll/Margin/Column/Gems"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("12")
+icon = ExtResource("13")
+
+[node name="Fame" type="Control" parent="Scroll/Margin/Column/Gems"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("12")
+icon = ExtResource("14")
+
+[node name="Star" type="Control" parent="Scroll/Margin/Column/Gems"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("12")
+icon = ExtResource("11")
+
+[node name="ShopHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "المحل"
+
+[node name="ShopRow" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"BoardRow"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/ShopRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Drink" type="TextureRect" parent="Scroll/Margin/Column/ShopRow/Row"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+texture = ExtResource("15")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Column/ShopRow/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="DrinkName" type="Label" parent="Scroll/Margin/Column/ShopRow/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"RowTitle"
+text = "كركديه"
+
+[node name="DrinkPrice" type="Label" parent="Scroll/Margin/Column/ShopRow/Row/Words"]
+layout_mode = 2
+text = "الطلب بـ 25 ج"
+
+[node name="Buy" type="Button" parent="Scroll/Margin/Column/ShopRow/Row"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"BuyButton"
+size_flags_vertical = 4
+text = "اشتري"
+script = ExtResource("6")
+
+[node name="UpgradeRow" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"BoardRow"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/UpgradeRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Stove" type="TextureRect" parent="Scroll/Margin/Column/UpgradeRow/Row"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+texture = ExtResource("16")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Column/UpgradeRow/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="StoveName" type="Label" parent="Scroll/Margin/Column/UpgradeRow/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"RowTitle"
+text = "البوتاجاز"
+
+[node name="Level" type="Control" parent="Scroll/Margin/Column/UpgradeRow/Row/Words"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("17")
+level = 2
+
+[node name="Upgrade" type="Button" parent="Scroll/Margin/Column/UpgradeRow/Row"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"BuyButton"
+size_flags_vertical = 4
+text = "طوّر"
+script = ExtResource("6")
+
+[node name="Locked" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"LockedRow"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/Locked"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Drink" type="TextureRect" parent="Scroll/Margin/Column/Locked/Row"]
+self_modulate = Color(0.32, 0.3, 0.3, 1)
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+texture = ExtResource("18")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Column/Locked/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="DrinkName" type="Label" parent="Scroll/Margin/Column/Locked/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+text = "آيس كوفي"
+
+[node name="OpensAt" type="Label" parent="Scroll/Margin/Column/Locked/Row/Words"]
+layout_mode = 2
+text = "بينزل السوق بعد الليلة 12"
+
+[node name="NewsHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "الأخبار والمهام"
+
+[node name="News" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PaperCard"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/News"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Gift" type="TextureRect" parent="Scroll/Margin/Column/News/Row"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = ExtResource("19")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Column/News/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="NewsTitle" type="Label" parent="Scroll/Margin/Column/News/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"PaperHeading"
+text = "صنف جديد هدية"
+
+[node name="NewsText" type="Label" parent="Scroll/Margin/Column/News/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"PaperText"
+text = "سوبيا بقت في المنيو"
+
+[node name="Night" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"NightCard"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/Night"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Note" type="TextureRect" parent="Scroll/Margin/Column/Night/Row"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = ExtResource("20")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Column/Night/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="NightTitle" type="Label" parent="Scroll/Margin/Column/Night/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"NightHeading"
+text = "ليلة فرح"
+
+[node name="NightText" type="Label" parent="Scroll/Margin/Column/Night/Row/Words"]
+layout_mode = 2
+text = "الزباين أكتر والبقشيش أعلى"
+
+[node name="Task" type="PanelContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PaperCard"
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Margin/Column/Task"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Drink" type="TextureRect" parent="Scroll/Margin/Column/Task/Row"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+texture = ExtResource("21")
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Column/Task/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="TaskName" type="Label" parent="Scroll/Margin/Column/Task/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"PaperHeading"
+text = "قدّم 10 سحلب"
+
+[node name="Progress" type="ProgressBar" parent="Scroll/Margin/Column/Task/Row/Words"]
+layout_mode = 2
+mouse_filter = 2
+max_value = 10.0
+value = 6.0
+show_percentage = false
+accessibility_name = "6 من 10"
+
+[node name="Claim" type="Button" parent="Scroll/Margin/Column/Task/Row"]
+layout_mode = 2
+mouse_filter = 1
+size_flags_vertical = 4
+text = "خدها"
+script = ExtResource("6")
+
+[node name="ChoicesHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "اختار"
+
+[node name="Picks" type="HFlowContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 12
+
+[node name="Pick1" type="Button" parent="Scroll/Margin/Column/Picks"]
+custom_minimum_size = Vector2(132, 116)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickCard"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("picks")
+text = "شاي"
+icon = ExtResource("22")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("23")
+
+[node name="Pick2" type="Button" parent="Scroll/Margin/Column/Picks"]
+custom_minimum_size = Vector2(132, 116)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickCard"
+toggle_mode = true
+button_group = SubResource("picks")
+text = "كركديه"
+icon = ExtResource("15")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("23")
+
+[node name="Pick3" type="Button" parent="Scroll/Margin/Column/Picks"]
+custom_minimum_size = Vector2(132, 116)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickCard"
+toggle_mode = true
+button_group = SubResource("picks")
+text = "سحلب"
+icon = ExtResource("21")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("23")
+
+[node name="Stations" type="HFlowContainer" parent="Scroll/Margin/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Domino" type="BaseButton" parent="Scroll/Margin/Column/Stations"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("24")
+title = "دومينو"
+icon = ExtResource("25")
+
+[node name="Tawla" type="BaseButton" parent="Scroll/Margin/Column/Stations"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("24")
+title = "طاولة"
+icon = ExtResource("26")
+is_tawla = true
+
+[node name="Cards" type="BaseButton" parent="Scroll/Margin/Column/Stations"]
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("24")
+title = "كوتشينة"
+icon = ExtResource("27")
+
+[node name="SettingsHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "الإعدادات"
+
+[node name="Switches" type="VBoxContainer" parent="Scroll/Margin/Column"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Vibration" type="CheckButton" parent="Scroll/Margin/Column/Switches"]
+layout_mode = 2
+mouse_filter = 1
+button_pressed = true
+text = "الاهتزاز"
+script = ExtResource("28")
+
+[node name="Music" type="CheckButton" parent="Scroll/Margin/Column/Switches"]
+layout_mode = 2
+mouse_filter = 1
+text = "المزيكا"
+script = ExtResource("28")
+
+[node name="Volume" type="HSlider" parent="Scroll/Margin/Column"]
+custom_minimum_size = Vector2(320, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+value = 70.0
+accessibility_name = "صوت المزيكا"
+
+[node name="DrinksHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "المشاريب"
+
+[node name="Drinks" type="HFlowContainer" parent="Scroll/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="ObjectsHeading" type="Label" parent="Scroll/Margin/Column"]
+material = ExtResource("5")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "عِدّة القهوة"
+
+[node name="Objects" type="HFlowContainer" parent="Scroll/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10

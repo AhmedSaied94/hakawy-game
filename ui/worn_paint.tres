@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://ui/worn_paint.gdshader" id="1_4yqdt"]
+[ext_resource type="Texture2D" path="res://art/ui/old/chips.webp" id="2_lpcys"]
+
+[resource]
+shader = ExtResource("1_4yqdt")
+shader_parameter/chips = ExtResource("2_lpcys")
+shader_parameter/tile_size = null
+shader_parameter/amount = null
