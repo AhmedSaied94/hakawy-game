@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://spin.gd" id="1_spin"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.72, 0.55, 0.38, 1)
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+material = SubResource("floor_mat")
+size = Vector2(8, 8)
+
+[sub_resource type="StandardMaterial3D" id="wood_mat"]
+albedo_color = Color(0.36, 0.2, 0.11, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="top_mesh"]
+material = SubResource("wood_mat")
+top_radius = 0.7
+bottom_radius = 0.7
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="leg_mesh"]
+material = SubResource("wood_mat")
+top_radius = 0.06
+bottom_radius = 0.1
+height = 0.75
+
+[sub_resource type="StandardMaterial3D" id="tea_mat"]
+albedo_color = Color(0.7, 0.22, 0.08, 1)
+metallic = 0.1
+roughness = 0.15
+
+[sub_resource type="BoxMesh" id="cup_mesh"]
+material = SubResource("tea_mat")
+size = Vector3(0.18, 0.24, 0.18)
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 4, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9056, 0.4242, 0, -0.4242, 0.9056, 0, 2.2, 3.2)
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor_mesh")
+
+[node name="Table" type="Node3D" parent="."]
+
+[node name="Top" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+mesh = SubResource("top_mesh")
+
+[node name="Leg" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="Cup" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.93, 0)
+mesh = SubResource("cup_mesh")
+script = ExtResource("1_spin")

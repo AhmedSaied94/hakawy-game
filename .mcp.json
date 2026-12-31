@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "godot-mcp-pro": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/mnt/endeavour/home/saied-dev/Work/godot-mcp-pro/server/build/index.js"]
+    }
+  }
+}
