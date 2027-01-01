@@ -98,15 +98,37 @@ jobs:
         run: |
           mkdir -p build/windows
           godot --headless --path . --export-release "Windows" build/windows/hakawy.exe
-      # Signed with a key made for this run, for trying the game on a phone. Not for a store.
+      # A phone only puts a new build over an older one if both are signed with the same key. That key
+      # is the secret ANDROID_KEYSTORE. It is for trying the game on a phone, and not for a store.
+      - name: Get the key for Android
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [[ -z "$KEYSTORE" ]]; then
+            echo "::warning::No secret ANDROID_KEYSTORE: this build cannot be put over an older one on a phone."
+            exit 0
+          fi
+          base64 --decode <<<"$KEYSTORE" >"$RUNNER_TEMP/android.keystore"
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/android.keystore"
+            # The same for every key that Godot makes. The key itself is the secret.
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+          } >>"$GITHUB_ENV"
       - name: Build for Android
         run: |
           mkdir -p build/android
           JAVA_HOME="$JAVA_HOME_17_X64" godot --headless --path . --export-debug "Android" build/android/hakawy.apk
       - name: Check the Android build
+        env:
+          # The fingerprint of the key. Everybody who has the game can see it.
+          SIGNED_BY: 911b500f7265fbde2efe26ae9b6a6e0e07e11b083bc378d20693890d498abb4c
         run: |
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort --version-sort | tail -1)"
-          "$tools/apksigner" verify --verbose build/android/hakawy.apk
+          "$tools/apksigner" verify --verbose --print-certs build/android/hakawy.apk | tee signature.txt
+          if [[ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-}" ]]; then
+            grep --quiet "$SIGNED_BY" signature.txt
+          fi
           # Without it the game could not download its packs.
           "$tools/aapt2" dump permissions build/android/hakawy.apk | tee permissions.txt
           grep --quiet android.permission.INTERNET permissions.txt
