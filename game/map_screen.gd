@@ -4,6 +4,7 @@ extends Control
 
 signal night_chosen(night_id: String)
 signal shop_opened
+signal settings_opened
 
 const NIGHT_ROW := preload("res://game/night_row.tscn")
 
@@ -25,6 +26,7 @@ var _places: Array[String] = []
 
 func _ready() -> void:
 	%Shop.pressed.connect(shop_opened.emit)
+	%Settings.pressed.connect(settings_opened.emit)
 	_previous.pressed.connect(_turn.bind(-1))
 	_next.pressed.connect(_turn.bind(1))
 	Content.changed.connect(_refresh)

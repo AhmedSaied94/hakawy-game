@@ -16,6 +16,8 @@ var downloader: PackDownloader
 var _packs: Dictionary[String, PackInfo] = {}
 var _files: Array[PackFiles] = []
 var _pictures: Dictionary[String, Texture2D] = {}
+## "who-moment" to everything recorded for it. Asked for again and again during a night.
+var _sayings: Dictionary[String, Array] = {}
 var _models: Dictionary[String, PersonModel] = {}
 ## Bodies being read in the background: name to [task, holder].
 var _reading: Dictionary[String, Array] = {}
@@ -139,6 +141,37 @@ func voice(night_id: String, line: int) -> AudioStream:
 	return null
 
 
+## What the café looks like after it was rebuilt [param level] times.
+func stage(level: int) -> Dictionary:
+	return all.stages[clampi(level, 0, all.stages.size() - 1)]
+
+
+## The floor or the walls of a stage.
+func stage_picture(name: String) -> Texture2D:
+	return _picture("art/stages/" + name)
+
+
+## Everything somebody recorded for one moment, such as "ask" or "tip", or an empty list.
+func sayings(who: String, moment: String) -> Array[AudioStream]:
+	var key := who + "-" + moment
+	if not _sayings.has(key):
+		_sayings[key] = _find_sayings(key)
+	return _sayings[key]
+
+
+func _find_sayings(key: String) -> Array[AudioStream]:
+	var found: Array[AudioStream] = []
+	for files in _files:
+		while true:
+			var sound := files.sound("sound/people/%s-%d" % [key, found.size() + 1])
+			if sound == null:
+				break
+			found.append(sound)
+		if found:
+			break
+	return found
+
+
 ## Loads the picked packs. If one does not work it is dropped from [param packs] and the
 ## answer is false: pick again without it.
 func _load(picked: Dictionary[String, PackInfo], packs: Array[PackInfo]) -> bool:
@@ -155,12 +188,13 @@ func _load(picked: Dictionary[String, PackInfo], packs: Array[PackInfo]) -> bool
 			return false
 		content.add(files)
 		opened.append(files)
-	if content.nights.is_empty() and _drop_downloads(packs):
+	if (content.nights.is_empty() or content.stages.is_empty()) and _drop_downloads(packs):
 		return false
 	all = content
 	_files = opened
 	_packs = picked
 	_pictures.clear()
+	_sayings.clear()
 	_forget_people()
 	CafeArt.added_drinks.clear()
 	for key in content.drinks:

@@ -5,7 +5,9 @@ extends MarginContainer
 signal left
 
 const ROW := preload("res://game/shop_row.tscn")
-const SHELVES: Dictionary[String, String] = {"tools": "الأدوات", "menu": "المنيو", "decor": "الديكور"}
+const SHELVES: Dictionary[String, String] = {"tools": "الأدوات", "menu": "المنيو", "decor": "الديكور", "cafe": "القهوة"}
+## The shelf with a window instead of rows.
+const CAFE := "cafe"
 ## Something that comes after more nights than this is still a secret.
 const SOON := 12
 
@@ -17,6 +19,7 @@ var _fresh: PackedStringArray = []
 @onready var _money: Label = %Money
 @onready var _goods: VBoxContainer = %Goods
 @onready var _shelves: HBoxContainer = %Shelves
+@onready var _page: CafePage = %CafePage
 
 
 func _ready() -> void:
@@ -24,6 +27,7 @@ func _ready() -> void:
 	_fresh = Progress.news(Content.all)
 	Progress.see_all(Content.all)
 	_add_shelves()
+	_page.bought.connect(func() -> void: _rebuild(goods_on(CAFE)[0]))
 	Progress.changed.connect(_show_money)
 	_show_money()
 	open_shelf(_shelf_of(_fresh[0]) if _fresh else SHELVES.keys()[0])
@@ -35,20 +39,39 @@ func open_shelf(name: String) -> void:
 	for row in _goods.get_children():
 		_goods.remove_child(row)
 		row.queue_free()
+	_page.visible = name == CAFE
+	%Scroll.visible = not _page.visible
+	if _page.visible:
+		_page.show_upgrade(goods_on(name)[0])
+		return
 	for id in goods_on(name):
 		var row: ShopRow = ROW.instantiate()
 		row.name = id
 		_goods.add_child(row)
 		row.show_upgrade(id, _fresh.has(id))
-		row.bought.connect(Progress.buy.bind(id, Content.all))
+		row.bought.connect(_buy.bind(id))
 
 
 ## What can be had now comes first, then what comes soon, then what is complete.
 func goods_on(name: String) -> PackedStringArray:
 	var ids := Content.all.upgrades.keys().filter(func(id: String) -> bool:
-		return _shelf_of(id) == name and Progress.nights_until(id, Content.all) <= SOON)
+		return _shelf_of(id) == name and (name == CAFE or Progress.nights_until(id, Content.all) <= SOON))
 	ids.sort_custom(func(a: String, b: String) -> bool: return _rank(a) < _rank(b))
 	return PackedStringArray(ids)
+
+
+func _buy(id: String) -> bool:
+	var is_bought := Progress.buy(id, Content.all)
+	if is_bought:
+		Sounds.play("win")
+	return is_bought
+
+
+## The boss is proud of the new café.
+func _rebuild(id: String) -> void:
+	var words := Content.sayings("boss", "grew")
+	if _buy(id) and words:
+		Sounds.speech.say(words[0], "boss", Speech.Urgency.ANSWER)
 
 
 func _rank(id: String) -> Array:

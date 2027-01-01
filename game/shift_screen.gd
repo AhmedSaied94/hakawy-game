@@ -9,6 +9,7 @@ const CASH := preload("res://game/panels/cash_panel.tscn")
 const POUR := preload("res://game/panels/pour_panel.tscn")
 const DRUM := preload("res://game/panels/drum_panel.tscn")
 const RESULT := preload("res://game/panels/result_panel.tscn")
+const PAUSE := preload("res://game/pause_screen.tscn")
 ## The night goes on slowly while the player counts the change. Other panels stop it.
 const PACE_AT_THE_TILL := 0.3
 ## A slow frame must not jump over anything.
@@ -36,7 +37,11 @@ var night: Dictionary
 var choice := 0
 
 var _shift: Shift
+var _sounds: ShiftSounds
 var _panel: Control
+var _pause: PauseScreen
+## The night stands still until the player did what the teacher shows.
+var _is_lesson := false
 ## Orders that wait for the player to pour them.
 var _to_pour: Array[DrinkOrder] = []
 var _event_taps := 0
@@ -57,6 +62,7 @@ var _drum_is_due := false
 @onready var _message: Label = %Message
 @onready var _dim: ColorRect = %Dim
 @onready var _panels: CenterContainer = %Panels
+@onready var _teacher: Teacher = %Teacher
 
 
 func _ready() -> void:
@@ -68,11 +74,47 @@ func _ready() -> void:
 	_cafe.table_tapped.connect(_tap)
 	_event.pressed.connect(_deal_with_event)
 	_drum.pressed.connect(_open_drum)
-	%Leave.pressed.connect(left.emit)
+	%Pause.pressed.connect(pause)
 	for i in _powers.get_child_count():
-		_powers.get_child(i).pressed.connect(_shift.use_power.bind(i))
+		_powers.get_child(i).pressed.connect(_use_power.bind(i))
 	_listen()
+	_sounds = ShiftSounds.new(_shift)
+	add_child(_sounds)
 	_say(setup.goal_sentence())
+
+
+## Stops the night until the player comes back.
+func pause() -> void:
+	if _pause or _shift.result:
+		return
+	_pause = PAUSE.instantiate()
+	_pause.goal = _shift.setup.goal_sentence()
+	# The glass must not fill and the drum must not go on behind it.
+	_panels.process_mode = Node.PROCESS_MODE_DISABLED
+	_sounds.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(_pause)
+	Sounds.go_to("pause")
+	_pause.resumed.connect(_resume)
+	_pause.again.connect(again.emit)
+	_pause.left.connect(left.emit)
+
+
+## The back button of the phone.
+func go_back() -> void:
+	if _pause:
+		_resume()
+	elif _shift.result:
+		left.emit()
+	else:
+		pause()
+
+
+func _resume() -> void:
+	_pause.queue_free()
+	_pause = null
+	_panels.process_mode = Node.PROCESS_MODE_INHERIT
+	_sounds.process_mode = Node.PROCESS_MODE_INHERIT
+	Sounds.go_to("shift")
 
 
 ## A number that keeps its sign on the left inside Arabic text.
@@ -98,7 +140,10 @@ func _listen() -> void:
 
 
 func _process(delta: float) -> void:
+	if _pause:
+		return
 	_open_next_panel()
+	_is_lesson = _teach()
 	var step := minf(delta, LONGEST_STEP) * _pace()
 	_shift.step(step)
 	# When the night is over the last guests still walk home behind the result.
@@ -118,7 +163,37 @@ func _open_next_panel() -> void:
 		_open_pour(_to_pour.pop_front())
 
 
+## Shows what the player has to do now, if they never did it.
+func _teach() -> bool:
+	if _panel is CashPanel:
+		return _teacher.teach("change", _here(_panel.next_note()), _panel.sums())
+	if _panel == null and not _shift.result:
+		for table in _shift.guests.size():
+			var guest := _shift.guests[table]
+			if guest and guest.state == Guest.State.PAYING and _teacher.teach("pay", _cafe.table_at(table)):
+				return true
+			if guest and guest.state == Guest.State.WAITING and _teacher.teach("order", _cafe.table_at(table)):
+				return true
+		if _shift.powers and _teacher.teach("power", _here(_powers.get_child(0).get_global_rect().get_center())):
+			return true
+	_teacher.rest()
+	return false
+
+
+## A point of the window on this screen.
+func _here(point: Vector2) -> Vector2:
+	return get_global_transform().affine_inverse() * point
+
+
+func _use_power(power: int) -> void:
+	_teacher.learned("power")
+	_sounds.power(power)
+	_shift.use_power(power)
+
+
 func _pace() -> float:
+	if _is_lesson:
+		return 0.0
 	if _panel == null:
 		return 1.0
 	# Nothing may be served before the player had the chance to pour it.
@@ -142,7 +217,14 @@ func _show_state() -> void:
 
 
 func _tap(table: int) -> void:
-	if _panel == null and _shift.tap(table):
+	var guest := _shift.guests[table]
+	if _panel or _pause or guest == null:
+		return
+	Sounds.play("tap")
+	if guest.state == Guest.State.WAITING:
+		_teacher.learned("order")
+	if _shift.tap(table):
+		_teacher.learned("pay")
 		_open_cash(table)
 
 
@@ -153,6 +235,7 @@ func _open_cash(table: int) -> void:
 	panel.guest = guest
 	_open(panel)
 	panel.paid.connect(func(tip_share: float) -> void:
+		_teacher.learned("change")
 		_close_panel()
 		_shift.pay(table, tip_share))
 
@@ -163,6 +246,7 @@ func _open_pour(order: DrinkOrder) -> void:
 	_open(panel)
 	panel.poured.connect(func(is_perfect: bool) -> void:
 		_close_panel()
+		_sounds.poured(is_perfect)
 		_shift.pour(order, is_perfect))
 
 
@@ -173,6 +257,7 @@ func _open_drum() -> void:
 		_close_panel()
 		_drum_was_played = true
 		_cafe.cheer(CHEER_TIME)
+		_sounds.drummed(hits)
 		if _shift.event == "drum":
 			_shift.end_event(true, hits)
 		else:

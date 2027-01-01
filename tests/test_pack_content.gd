@@ -46,7 +46,7 @@ func _problems(change: Dictionary) -> PackedStringArray:
 func test_the_built_in_pack_is_right() -> void:
 	var checker := PackChecker.check(PackFiles.open(CAIRO), PackContent.new())
 	equal(checker.problems, PackedStringArray())
-	equal(checker.level, 1)
+	equal(checker.level, EngineInfo.LEVEL)
 	equal(_cairo().nights_of("cairo").size(), 12, "nights in the game")
 
 
@@ -153,6 +153,7 @@ func test_finds_what_is_wrong_in_the_shop() -> void:
 	for change: Dictionary in [
 		{"name": ""}, {"note": 5}, {"prices": []}, {"prices": "x"}, {"prices": [0]}, {"prices": [1, 2, 3, 4, 5, 6, 7, 8, 9]}, {"nights": [1]},
 		{"nights": [1, "x"]}, {"effect": {}}, {"effect": null}, {"effect": {"patience": 99}}, {"effect": {"magic": 1}}, {"effect": {"bonus": 5}},
+		{"look": "stage"}, {"look": 5}, {"shelf": 5}, {"shelf": "cafe"}, {"look": "stage", "shelf": "cafe"},
 		{"look": "spaceship"}, {"colour": "red"}, {"effect": {"speed": -0.5}}, {"effect": {"gap": 2}}, {"effect": {"patience": 0.5}},
 	]:
 		is_true(_shop_problems(good.merged(change, true)).size() > 0, "finds " + str(change))

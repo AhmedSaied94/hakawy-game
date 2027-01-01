@@ -6,7 +6,7 @@ class_name EngineInfo
 ## or change an old line: packs that are already on players' phones depend on it.
 
 ## Goes up by one with every game release that can do more than the one before.
-const LEVEL := 1
+const LEVEL := 2
 
 ## Everything a pack can ask for, and the engine level that brought it.
 const FEATURES: Dictionary[String, int] = {
@@ -25,6 +25,14 @@ const FEATURES: Dictionary[String, int] = {
 	"look.grinder": 1, "look.fan": 1, "look.lanterns": 1, "look.stove": 1, "look.cushions": 1, "look.till": 1, "look.tv": 1,
 	"look.grill": 1, "look.case": 1, "look.helper": 1, "look.cashier": 1, "look.plants": 1, "look.lights": 1, "look.sign": 1,
 	"look.gramophone": 1, "look.lamps": 1, "look.rug": 1, "look.fountain": 1,
+	"part.stages": 2, "shelf.cafe": 2, "look.stage": 2,
+	"shape.box": 2, "shape.cylinder": 2, "shape.ball": 2, "shape.lathe": 2, "shape.pipe": 2, "shape.both": 2, "shape.ring": 2,
+	"paint.crate": 2, "paint.sack": 2, "paint.blue": 2, "paint.tin": 2, "paint.straw": 2, "paint.wood": 2, "paint.dark_wood": 2,
+	"paint.cream_wood": 2, "paint.ebony": 2, "paint.iron": 2, "paint.brass": 2, "paint.copper": 2, "paint.gilt": 2, "paint.marble": 2,
+	"paint.marble_dark": 2, "paint.china": 2, "paint.maroon": 2, "paint.kilim": 2, "paint.velvet": 2, "paint.leather": 2,
+	"paint.shell": 2, "paint.red_lac": 2, "paint.teal": 2, "paint.tile_green": 2, "paint.enamel_green": 2, "paint.lamp": 2,
+	"paint.milk": 2, "paint.mishkat": 2, "paint.crystal": 2, "paint.glass": 2, "paint.glass_red": 2, "paint.glass_green": 2,
+	"paint.glass_gold": 2,
 }
 
 

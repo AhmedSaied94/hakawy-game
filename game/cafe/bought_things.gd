@@ -17,7 +17,7 @@ var _time := 0.0
 
 
 ## [param looks] maps a look, as in "look.fan" of [EngineInfo], to its level.
-func _init(cafe_floor: CafeFloor, looks: Dictionary[String, int]) -> void:
+func _init(cafe_floor: CafeFloor, looks: Dictionary[String, int], stage: Dictionary) -> void:
 	_floor = cafe_floor
 	_depth = cafe_floor.depth / 100.0
 	for look in looks:
@@ -35,7 +35,7 @@ func _init(cafe_floor: CafeFloor, looks: Dictionary[String, int]) -> void:
 			"lanterns":
 				_hang_lanterns()
 			"cushions":
-				_lay_cushions(looks[look])
+				_lay_cushions(looks[look], stage.get("backs", true))
 
 
 func _process(delta: float) -> void:
@@ -175,12 +175,12 @@ func _hang_lanterns() -> void:
 
 
 ## A cushion on every chair, and from the second level one for the back too.
-func _lay_cushions(level: int) -> void:
+func _lay_cushions(level: int, has_backs: bool) -> void:
 	var shapes := Shapes.new()
 	var cloth := CafePaint.maroon if level < 3 else CafePaint.teal
 	shapes.ball(cloth, 0.26, Vector3(0, Furniture.SEAT_HEIGHT + 0.02, 0.02), Vector3(1, 0.2, 1), 16)
 	shapes.ball(CafePaint.brass, 0.022, Vector3(0, Furniture.SEAT_HEIGHT + 0.07, 0.02), Vector3(1, 0.5, 1), 8)
-	if level > 1:
+	if level > 1 and has_backs:
 		shapes.ball(cloth, 0.2, Vector3(0, 0.84, -0.22), Vector3(1, 1.05, 0.28), 14)
 	var places: Array[Transform3D] = []
 	for table in _floor.tables:

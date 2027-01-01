@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://art/icons/coin.png" id="coin"]
 [ext_resource type="Texture2D" path="res://art/icons/tabla.png" id="tabla"]
 [ext_resource type="Script" path="res://game/tap_ring.gd" id="tap_ring"]
+[ext_resource type="Texture2D" path="res://art/icons/pause.png" id="pause"]
+[ext_resource type="Script" path="res://game/teacher.gd" id="teacher"]
 
 [sub_resource type="Gradient" id="shade"]
 colors = PackedColorArray(0.09, 0.04, 0.03, 0.86, 0.09, 0.04, 0.03, 0)
@@ -89,12 +91,16 @@ theme_override_constants/margin_right = 12
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Leave" type="Button" parent="Margin/Column/TopMargin/Top"]
+[node name="Pause" type="TextureButton" parent="Margin/Column/TopMargin/Top"]
 unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-theme_type_variation = &"BuyButton"
-text = "اخرج"
-script = ExtResource("sign")
+size_flags_vertical = 4
+accessibility_name = "استراحة"
+texture_normal = ExtResource("pause")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Goal" type="Label" parent="Margin/Column/TopMargin/Top"]
 unique_name_in_owner = true
@@ -268,3 +274,28 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="Teacher" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("teacher")
+
+[node name="Card" type="PanelContainer" parent="Teacher"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"PaperCard"
+
+[node name="Words" type="Label" parent="Teacher/Card"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"PaperText"
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+autowrap_mode = 3

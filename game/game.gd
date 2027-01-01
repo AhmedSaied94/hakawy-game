@@ -6,8 +6,12 @@ const MAP := preload("res://game/map_screen.tscn")
 const SHOP := preload("res://game/shop_screen.tscn")
 const STORY := preload("res://game/story_screen.tscn")
 const SHIFT := preload("res://game/shift_screen.tscn")
+const PAUSE := preload("res://game/pause_screen.tscn")
+## Seconds until the old man at the coals says welcome.
+const UNTIL_WELCOME := 1.5
 
 var _screen: Control
+var _settings: PauseScreen
 
 @onready var _wall: Control = %Wall
 
@@ -16,6 +20,47 @@ func _ready() -> void:
 	# Packs that arrive while the player looks at the map are put to use right away.
 	Content.downloader.arrived.connect(func(_pack: PackInfo) -> void: _use_new_packs())
 	show_map()
+	get_tree().create_timer(UNTIL_WELCOME).timeout.connect(_welcome)
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			go_back()
+		NOTIFICATION_APPLICATION_PAUSED:
+			# The player answers a call. Nobody should walk out of the café meanwhile.
+			if _screen is ShiftScreen:
+				_screen.pause()
+
+
+func _welcome() -> void:
+	var sayings := Content.sayings("coal", "intro")
+	if sayings and _screen is MapScreen:
+		Sounds.speech.say(sayings[0], "coal")
+
+
+## The back button of the phone: one step back, and out of the game from the map.
+func go_back() -> void:
+	if _settings:
+		_close_settings()
+	elif _screen is ShiftScreen:
+		_screen.go_back()
+	elif _screen is MapScreen:
+		get_tree().quit()
+	else:
+		show_map()
+
+
+func show_settings() -> void:
+	if _settings == null:
+		_settings = PAUSE.instantiate()
+		add_child(_settings)
+		_settings.resumed.connect(_close_settings)
+
+
+func _close_settings() -> void:
+	_settings.queue_free()
+	_settings = null
 
 
 func show_map() -> void:
@@ -23,6 +68,8 @@ func show_map() -> void:
 	_show(map)
 	map.night_chosen.connect(show_story)
 	map.shop_opened.connect(show_shop)
+	map.settings_opened.connect(show_settings)
+	Sounds.go_to("map")
 	_use_new_packs()
 
 
@@ -36,6 +83,8 @@ func show_story(night_id: String) -> void:
 	var story: StoryScreen = STORY.instantiate()
 	story.night = Content.night(night_id)
 	_show(story)
+	Sounds.open_cafe(story.night.time == "night", story.night.get("mood", "") == "party")
+	Sounds.go_to("story")
 	story.left.connect(show_map)
 	story.finished.connect(show_shift.bind(night_id))
 
@@ -45,6 +94,7 @@ func show_shift(choice: int, night_id: String) -> void:
 	screen.night = Content.night(night_id)
 	screen.choice = choice
 	_show(screen)
+	Sounds.go_to("shift")
 	screen.left.connect(show_map)
 	screen.again.connect(show_story.bind(night_id))
 

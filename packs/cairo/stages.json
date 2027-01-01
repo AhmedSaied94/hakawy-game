@@ -1,0 +1,368 @@
+[
+	{
+		"id": "nasba",
+		"name": "نصبة على الناصية",
+		"note": "كام قفص وبرميل، والناس قاعدة على الشوال",
+		"backs": false,
+		"floor": {"picture":"dirt","size":2.4},
+		"wall": {"picture":"mud","size":1.9},
+		"chair": [
+			{"shape":"both","parts":[{"shape":"box","paint":"crate","size":[0.03,0.5,0.03],"at":[0.2,0.25,0.17]},{"shape":"box","paint":"crate","size":[0.03,0.5,0.03],"at":[0.2,0.25,-0.17]}]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.07,0.19]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.07,-0.19]},
+			{"shape":"both","parts":[{"shape":"box","paint":"crate","size":[0.018,0.09,0.4],"at":[0.215,0.07,0]}]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.21,0.19]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.21,-0.19]},
+			{"shape":"both","parts":[{"shape":"box","paint":"crate","size":[0.018,0.09,0.4],"at":[0.215,0.21,0]}]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.35,0.19]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.35,-0.19]},
+			{"shape":"both","parts":[{"shape":"box","paint":"crate","size":[0.018,0.09,0.4],"at":[0.215,0.35,0]}]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.47,0.19]},
+			{"shape":"box","paint":"crate","size":[0.44,0.09,0.018],"at":[0,0.47,-0.19]},
+			{"shape":"both","parts":[{"shape":"box","paint":"crate","size":[0.018,0.09,0.4],"at":[0.215,0.47,0]}]},
+			{"shape":"box","paint":"crate","size":[0.45,0.02,0.095],"at":[0,0.515,-0.16]},
+			{"shape":"box","paint":"crate","size":[0.45,0.02,0.095],"at":[0,0.515,-0.055]},
+			{"shape":"box","paint":"crate","size":[0.45,0.02,0.095],"at":[0,0.515,0.055]},
+			{"shape":"box","paint":"crate","size":[0.45,0.02,0.095],"at":[0,0.515,0.16]},
+			{"shape":"box","paint":"sack","size":[0.4,0.035,0.34],"at":[0.01,0.54,0],"turn":[0,0.08,0]},
+			{"shape":"box","paint":"sack","size":[0.3,0.02,0.3],"at":[-0.03,0.565,0.01],"turn":[0,-0.12,0]}
+		],
+		"table": [
+			{"shape":"lathe","paint":"crate","line":[[0.24,0],[0.3,0.2],[0.315,0.4],[0.3,0.6],[0.25,0.79]],"at":[0,0,0],"sides":20},
+			{"shape":"cylinder","paint":"iron","radius":[0.305,0.305],"height":0.035,"at":[0,0.14,0],"sides":20},
+			{"shape":"cylinder","paint":"iron","radius":[0.318,0.318],"height":0.035,"at":[0,0.4,0],"sides":20},
+			{"shape":"cylinder","paint":"iron","radius":[0.29,0.29],"height":0.035,"at":[0,0.66,0],"sides":20},
+			{"shape":"box","paint":"crate","size":[0.19,0.035,0.66],"at":[-0.4,0.835,0]},
+			{"shape":"box","paint":"crate","size":[0.19,0.035,0.94],"at":[-0.2,0.835,0]},
+			{"shape":"box","paint":"crate","size":[0.19,0.035,1.02],"at":[0,0.835,0]},
+			{"shape":"box","paint":"crate","size":[0.19,0.035,0.94],"at":[0.2,0.835,0]},
+			{"shape":"box","paint":"crate","size":[0.19,0.035,0.66],"at":[0.4,0.835,0]}
+		],
+		"light": [
+			{"shape":"cylinder","paint":"iron","radius":[0.008,0.008],"height":0.5,"at":[0,-0.25,0],"sides":5},
+			{"shape":"cylinder","paint":"iron","radius":[0.022,0.028],"height":0.07,"at":[0,-0.52,0],"sides":10},
+			{"shape":"ball","paint":"lamp","radius":0.055,"at":[0,-0.6,0],"stretch":[1,1.25,1]}
+		],
+		"counter": [
+			{"shape":"lathe","paint":"crate","line":[[0.3,0],[0.37,0.25],[0.39,0.5],[0.37,0.75],[0.3,1]],"at":[0.3,0,-1.1],"sides":16},
+			{"shape":"lathe","paint":"crate","line":[[0.3,0],[0.37,0.25],[0.39,0.5],[0.37,0.75],[0.3,1]],"at":[0.3,0,0],"sides":16},
+			{"shape":"lathe","paint":"crate","line":[[0.3,0],[0.37,0.25],[0.39,0.5],[0.37,0.75],[0.3,1]],"at":[0.3,0,1.1],"sides":16},
+			{"shape":"cylinder","paint":"iron","radius":[0.385,0.385],"height":0.05,"at":[0.3,0.3,-1.1],"sides":16},
+			{"shape":"cylinder","paint":"iron","radius":[0.385,0.385],"height":0.05,"at":[0.3,0.3,0],"sides":16},
+			{"shape":"cylinder","paint":"iron","radius":[0.385,0.385],"height":0.05,"at":[0.3,0.3,1.1],"sides":16},
+			{"shape":"cylinder","paint":"iron","radius":[0.385,0.385],"height":0.05,"at":[0.3,0.7,-1.1],"sides":16},
+			{"shape":"cylinder","paint":"iron","radius":[0.385,0.385],"height":0.05,"at":[0.3,0.7,0],"sides":16},
+			{"shape":"cylinder","paint":"iron","radius":[0.385,0.385],"height":0.05,"at":[0.3,0.7,1.1],"sides":16},
+			{"shape":"box","paint":"crate","size":[0.3,0.08,3],"at":[-0.64,1.05,0]},
+			{"shape":"box","paint":"crate","size":[0.3,0.08,3.1],"at":[-0.32,1.05,0]},
+			{"shape":"box","paint":"crate","size":[0.3,0.08,2.96],"at":[0,1.05,0]},
+			{"shape":"box","paint":"crate","size":[0.3,0.08,3.08],"at":[0.32,1.05,0]},
+			{"shape":"box","paint":"crate","size":[0.3,0.08,3],"at":[0.64,1.05,0]}
+		]
+	},
+	{
+		"id": "ghorza",
+		"name": "غرزة العمال",
+		"note": "كراسي نجّار مدهونة، وأرض أسمنت",
+		"floor": {"picture":"cement","size":2.2},
+		"wall": {"picture":"lime","size":2.6},
+		"dado": "5a8fa8",
+		"chair": [
+			{"shape":"both","parts":[{"shape":"box","paint":"blue","size":[0.045,0.55,0.045],"at":[0.19,0.275,0.19]},{"shape":"box","paint":"blue","size":[0.045,1.08,0.045],"at":[0.19,0.54,-0.19],"turn":[-0.06,0,0]},{"shape":"box","paint":"blue","size":[0.03,0.035,0.36],"at":[0.19,0.2,0]}]},
+			{"shape":"box","paint":"blue","size":[0.36,0.035,0.03],"at":[0,0.28,0.19]},
+			{"shape":"box","paint":"blue","size":[0.36,0.035,0.03],"at":[0,0.16,-0.17]},
+			{"shape":"box","paint":"blue","size":[0.43,0.05,0.43],"at":[0,0.515,0]},
+			{"shape":"box","paint":"straw","size":[0.37,0.025,0.37],"at":[0,0.545,0]},
+			{"shape":"box","paint":"blue","size":[0.36,0.075,0.022],"at":[0,0.74,-0.205],"turn":[-0.06,0,0]},
+			{"shape":"box","paint":"blue","size":[0.36,0.075,0.022],"at":[0,0.88,-0.214],"turn":[-0.06,0,0]},
+			{"shape":"box","paint":"blue","size":[0.36,0.075,0.022],"at":[0,1.02,-0.223],"turn":[-0.06,0,0]}
+		],
+		"table": [
+			{"shape":"box","paint":"tin","size":[0.86,0.02,0.86],"at":[0,0.85,0]},
+			{"shape":"box","paint":"blue","size":[0.9,0.05,0.9],"at":[0,0.815,0]},
+			{"shape":"both","parts":[{"shape":"box","paint":"blue","size":[0.055,0.8,0.055],"at":[0.38,0.4,0.38]},{"shape":"box","paint":"blue","size":[0.055,0.8,0.055],"at":[0.38,0.4,-0.38]},{"shape":"box","paint":"blue","size":[0.03,0.04,0.72],"at":[0.38,0.22,0]}]},
+			{"shape":"box","paint":"blue","size":[0.72,0.04,0.03],"at":[0,0.22,0]}
+		],
+		"light": [
+			{"shape":"cylinder","paint":"iron","radius":[0.008,0.008],"height":0.38,"at":[0,-0.19,0],"sides":5},
+			{"shape":"lathe","paint":"enamel_green","line":[[0.03,-0.36],[0.05,-0.4],[0.2,-0.5],[0.24,-0.56],[0.232,-0.56],[0.19,-0.51],[0.03,-0.42]],"at":[0,0,0],"sides":24},
+			{"shape":"ball","paint":"lamp","radius":0.06,"at":[0,-0.54,0]}
+		],
+		"counter": [
+			{"shape":"box","paint":"blue","size":[1.45,1,2.9],"at":[0,0.5,0]},
+			{"shape":"box","paint":"blue","size":[0.03,0.9,0.42],"at":[0.735,0.5,-1.2]},
+			{"shape":"box","paint":"blue","size":[0.03,0.9,0.42],"at":[0.735,0.5,-0.72]},
+			{"shape":"box","paint":"blue","size":[0.03,0.9,0.42],"at":[0.735,0.5,-0.24]},
+			{"shape":"box","paint":"blue","size":[0.03,0.9,0.42],"at":[0.735,0.5,0.24]},
+			{"shape":"box","paint":"blue","size":[0.03,0.9,0.42],"at":[0.735,0.5,0.72]},
+			{"shape":"box","paint":"blue","size":[0.03,0.9,0.42],"at":[0.735,0.5,1.2]},
+			{"shape":"box","paint":"tin","size":[1.6,0.05,3.05],"at":[0,1.07,0]},
+			{"shape":"box","paint":"blue","size":[1.58,0.05,3.03],"at":[0,1.025,0]},
+			{"shape":"box","paint":"iron","size":[0.04,0.04,2.9],"at":[0.77,0.2,0]}
+		]
+	},
+	{
+		"id": "baladi",
+		"name": "قهوة بلدي",
+		"note": "خيزران ورخام، وبلاط منقوش",
+		"chair": [
+			{"shape":"cylinder","paint":"straw","radius":[0.25,0.25],"height":0.03,"at":[0,0.54,0.02]},
+			{"shape":"cylinder","paint":"wood","radius":[0.28,0.27],"height":0.05,"at":[0,0.51,0.02]},
+			{"shape":"both","parts":[{"shape":"cylinder","paint":"wood","radius":[0.026,0.02],"height":0.52,"at":[0.2,0.26,0.2],"turn":[-0.08,0,0.06]},{"shape":"cylinder","paint":"wood","radius":[0.026,0.02],"height":0.54,"at":[0.18,0.26,-0.21],"turn":[0.12,0,0.06]}]},
+			{"shape":"pipe","paint":"wood","line":[[-0.2,0.52,-0.18],[-0.24,0.85,-0.25],[-0.14,1.09,-0.3],[0.14,1.09,-0.3],[0.24,0.85,-0.25],[0.2,0.52,-0.18]],"radius":0.026},
+			{"shape":"pipe","paint":"wood","line":[[-0.09,0.53,-0.2],[-0.1,0.8,-0.26],[0,0.96,-0.29],[0.1,0.8,-0.26],[0.09,0.53,-0.2]],"radius":0.018}
+		],
+		"table": [
+			{"shape":"cylinder","paint":"marble","radius":[0.56,0.56],"height":0.035,"at":[0,0.843,0],"sides":32},
+			{"shape":"cylinder","paint":"maroon","radius":[0.58,0.55],"height":0.05,"at":[0,0.815,0],"sides":32},
+			{"shape":"lathe","paint":"iron","line":[[0.16,0.8],[0.05,0.74],[0.035,0.6],[0.075,0.5],[0.035,0.4],[0.045,0.22],[0.09,0.14]],"at":[0,0,0],"sides":12},
+			{"shape":"ring","count":3,"from":0.5,"parts":[{"shape":"pipe","paint":"iron","line":[[0,0.2,0],[0.18,0.17,0],[0.3,0.05,0],[0.36,0.03,0]],"radius":0.03}]}
+		],
+		"light": [
+			{"shape":"cylinder","paint":"iron","radius":[0.008,0.008],"height":0.25,"at":[0,-0.125,0],"sides":5},
+			{"shape":"pipe","paint":"brass","line":[[-0.1,-0.56,0],[-0.13,-0.4,0],[0,-0.25,0],[0.13,-0.4,0],[0.1,-0.56,0]],"radius":0.008},
+			{"shape":"lathe","paint":"brass","line":[[0.02,-0.3],[0.06,-0.34],[0.07,-0.38],[0.05,-0.4]],"at":[0,0,0],"sides":14},
+			{"shape":"lathe","paint":"glass","line":[[0.045,-0.4],[0.085,-0.47],[0.085,-0.53],[0.05,-0.58]],"at":[0,0,0],"sides":16},
+			{"shape":"ball","paint":"lamp","radius":0.032,"at":[0,-0.52,0],"stretch":[1,1.6,1]},
+			{"shape":"lathe","paint":"brass","line":[[0.05,-0.57],[0.1,-0.6],[0.11,-0.68],[0.08,-0.72],[0.001,-0.72]],"at":[0,0,0],"sides":18}
+		],
+		"counter": [
+			{"shape":"box","paint":"tile_green","size":[1.45,1,2.9],"at":[0,0.5,0]},
+			{"shape":"box","paint":"marble","size":[1.6,0.09,3.05],"at":[0,1.05,0]},
+			{"shape":"box","paint":"brass","size":[0.05,0.05,2.9],"at":[0.75,0.96,0]},
+			{"shape":"box","paint":"wood","size":[0.05,0.7,0.8],"at":[0.73,0.5,-0.95]},
+			{"shape":"box","paint":"wood","size":[0.05,0.7,0.8],"at":[0.73,0.5,0]},
+			{"shape":"box","paint":"wood","size":[0.05,0.7,0.8],"at":[0.73,0.5,0.95]}
+		]
+	},
+	{
+		"id": "moallem",
+		"name": "قهوة المعلمين",
+		"note": "كراسي بمساند، وصواني نحاس",
+		"floor": {"picture":"red_tile","size":1.15},
+		"wall": {"picture":"green","size":1.5},
+		"dado": "3a2015",
+		"chair": [
+			{"shape":"both","parts":[{"shape":"lathe","paint":"dark_wood","line":[[0.03,0],[0.022,0.06],[0.038,0.14],[0.026,0.24],[0.04,0.36],[0.03,0.48]],"at":[0.23,0,0.2],"sides":10},{"shape":"box","paint":"dark_wood","size":[0.055,1.12,0.05],"at":[0.23,0.56,-0.21],"turn":[-0.05,0,0]},{"shape":"box","paint":"dark_wood","size":[0.05,0.24,0.045],"at":[0.25,0.64,0.17]},{"shape":"box","paint":"dark_wood","size":[0.075,0.035,0.46],"at":[0.255,0.77,-0.02]},{"shape":"ball","paint":"brass","radius":0.025,"at":[0.23,1.14,-0.24]}]},
+			{"shape":"box","paint":"dark_wood","size":[0.52,0.07,0.48],"at":[0,0.49,0]},
+			{"shape":"box","paint":"kilim","size":[0.44,0.07,0.42],"at":[0,0.55,0.01]},
+			{"shape":"box","paint":"dark_wood","size":[0.44,0.09,0.035],"at":[0,1.06,-0.235]},
+			{"shape":"box","paint":"dark_wood","size":[0.44,0.05,0.03],"at":[0,0.68,-0.22]},
+			{"shape":"lathe","paint":"dark_wood","line":[[0.012,0.7],[0.022,0.78],[0.012,0.86],[0.022,0.94],[0.012,1.02]],"at":[-0.15,0,-0.226],"sides":8},
+			{"shape":"lathe","paint":"dark_wood","line":[[0.012,0.7],[0.022,0.78],[0.012,0.86],[0.022,0.94],[0.012,1.02]],"at":[-0.075,0,-0.226],"sides":8},
+			{"shape":"lathe","paint":"dark_wood","line":[[0.012,0.7],[0.022,0.78],[0.012,0.86],[0.022,0.94],[0.012,1.02]],"at":[0,0,-0.226],"sides":8},
+			{"shape":"lathe","paint":"dark_wood","line":[[0.012,0.7],[0.022,0.78],[0.012,0.86],[0.022,0.94],[0.012,1.02]],"at":[0.075,0,-0.226],"sides":8},
+			{"shape":"lathe","paint":"dark_wood","line":[[0.012,0.7],[0.022,0.78],[0.012,0.86],[0.022,0.94],[0.012,1.02]],"at":[0.15,0,-0.226],"sides":8},
+			{"shape":"ball","paint":"brass","radius":0.011,"at":[-0.16,0.49,0.243]},
+			{"shape":"ball","paint":"brass","radius":0.011,"at":[-0.08,0.49,0.243]},
+			{"shape":"ball","paint":"brass","radius":0.011,"at":[0,0.49,0.243]},
+			{"shape":"ball","paint":"brass","radius":0.011,"at":[0.08,0.49,0.243]},
+			{"shape":"ball","paint":"brass","radius":0.011,"at":[0.16,0.49,0.243]}
+		],
+		"table": [
+			{"shape":"lathe","paint":"copper","line":[[0.001,0.825],[0.46,0.825],[0.53,0.835],[0.58,0.875],[0.565,0.88],[0.52,0.848],[0.001,0.84]],"at":[0,0,0],"sides":36},
+			{"shape":"ring","count":12,"parts":[{"shape":"ball","paint":"brass","radius":0.022,"at":[0.4,0.84,0],"stretch":[1,0.35,1]}]},
+			{"shape":"ring","count":6,"parts":[{"shape":"ball","paint":"brass","radius":0.03,"at":[0.2,0.842,0],"stretch":[1.3,0.3,0.8]}]},
+			{"shape":"ball","paint":"brass","radius":0.06,"at":[0,0.842,0],"stretch":[1,0.25,1]},
+			{"shape":"ring","count":6,"parts":[{"shape":"cylinder","paint":"dark_wood","radius":[0.019,0.023],"height":1.08,"at":[0.045,0.415,0.04],"turn":[0.72,0,0],"sides":8},{"shape":"ball","paint":"brass","radius":0.026,"at":[0.045,0.025,-0.32]}]},
+			{"shape":"ring","count":6,"parts":[{"shape":"cylinder","paint":"brass","radius":[0.012,0.012],"height":0.012,"at":[0.045,0.8,0.38],"turn":[0.72,0,0],"sides":8}]}
+		],
+		"light": [
+			{"shape":"cylinder","paint":"iron","radius":[0.008,0.008],"height":0.18,"at":[0,-0.09,0],"sides":5},
+			{"shape":"ball","paint":"brass","radius":0.03,"at":[0,-0.18,0]},
+			{"shape":"cylinder","paint":"brass","radius":[0.02,0.17],"height":0.16,"at":[0,-0.28,0],"sides":6},
+			{"shape":"cylinder","paint":"brass","radius":[0.18,0.18],"height":0.02,"at":[0,-0.365,0],"sides":6},
+			{"shape":"cylinder","paint":"lamp","radius":[0.1,0.09],"height":0.28,"at":[0,-0.52,0],"sides":6},
+			{"shape":"ring","count":1,"parts":[{"shape":"box","paint":"glass_red","size":[0.008,0.27,0.14],"at":[0.142,-0.51,0],"turn":[0,0,-0.08]},{"shape":"cylinder","paint":"brass","radius":[0.009,0.009],"height":0.29,"at":[0.139,-0.51,0.085],"turn":[0,0,-0.08],"sides":5}]},
+			{"shape":"ring","count":1,"from":1.047,"parts":[{"shape":"box","paint":"glass_green","size":[0.008,0.27,0.14],"at":[0.142,-0.51,0],"turn":[0,0,-0.08]},{"shape":"cylinder","paint":"brass","radius":[0.009,0.009],"height":0.29,"at":[0.139,-0.51,0.085],"turn":[0,0,-0.08],"sides":5}]},
+			{"shape":"ring","count":1,"from":2.094,"parts":[{"shape":"box","paint":"glass_gold","size":[0.008,0.27,0.14],"at":[0.142,-0.51,0],"turn":[0,0,-0.08]},{"shape":"cylinder","paint":"brass","radius":[0.009,0.009],"height":0.29,"at":[0.139,-0.51,0.085],"turn":[0,0,-0.08],"sides":5}]},
+			{"shape":"ring","count":1,"from":3.142,"parts":[{"shape":"box","paint":"glass_red","size":[0.008,0.27,0.14],"at":[0.142,-0.51,0],"turn":[0,0,-0.08]},{"shape":"cylinder","paint":"brass","radius":[0.009,0.009],"height":0.29,"at":[0.139,-0.51,0.085],"turn":[0,0,-0.08],"sides":5}]},
+			{"shape":"ring","count":1,"from":4.189,"parts":[{"shape":"box","paint":"glass_green","size":[0.008,0.27,0.14],"at":[0.142,-0.51,0],"turn":[0,0,-0.08]},{"shape":"cylinder","paint":"brass","radius":[0.009,0.009],"height":0.29,"at":[0.139,-0.51,0.085],"turn":[0,0,-0.08],"sides":5}]},
+			{"shape":"ring","count":1,"from":5.236,"parts":[{"shape":"box","paint":"glass_gold","size":[0.008,0.27,0.14],"at":[0.142,-0.51,0],"turn":[0,0,-0.08]},{"shape":"cylinder","paint":"brass","radius":[0.009,0.009],"height":0.29,"at":[0.139,-0.51,0.085],"turn":[0,0,-0.08],"sides":5}]},
+			{"shape":"cylinder","paint":"brass","radius":[0.155,0.13],"height":0.025,"at":[0,-0.66,0],"sides":6},
+			{"shape":"cylinder","paint":"brass","radius":[0.1,0.02],"height":0.1,"at":[0,-0.72,0],"sides":6},
+			{"shape":"ball","paint":"brass","radius":0.022,"at":[0,-0.79,0]}
+		],
+		"counter": [
+			{"shape":"box","paint":"dark_wood","size":[1.45,1,2.9],"at":[0,0.5,0]},
+			{"shape":"box","paint":"copper","size":[1.6,0.09,3.05],"at":[0,1.05,0]},
+			{"shape":"box","paint":"brass","size":[0.05,0.06,2.95],"at":[0.79,0.99,0]},
+			{"shape":"box","paint":"wood","size":[0.04,0.72,0.84],"at":[0.73,0.5,-0.95]},
+			{"shape":"box","paint":"wood","size":[0.04,0.72,0.84],"at":[0.73,0.5,0]},
+			{"shape":"box","paint":"wood","size":[0.04,0.72,0.84],"at":[0.73,0.5,0.95]},
+			{"shape":"cylinder","paint":"brass","radius":[0.16,0.24],"height":0.05,"at":[0.765,0.52,-0.95],"turn":[0,0,-1.571],"sides":20},
+			{"shape":"cylinder","paint":"brass","radius":[0.16,0.24],"height":0.05,"at":[0.765,0.52,0],"turn":[0,0,-1.571],"sides":20},
+			{"shape":"cylinder","paint":"brass","radius":[0.16,0.24],"height":0.05,"at":[0.765,0.52,0.95],"turn":[0,0,-1.571],"sides":20},
+			{"shape":"ball","paint":"copper","radius":0.08,"at":[0.8,0.52,-0.95],"stretch":[0.5,1,1]},
+			{"shape":"ball","paint":"copper","radius":0.08,"at":[0.8,0.52,0],"stretch":[0.5,1,1]},
+			{"shape":"ball","paint":"copper","radius":0.08,"at":[0.8,0.52,0.95],"stretch":[0.5,1,1]},
+			{"shape":"box","paint":"brass","size":[0.06,0.05,2.9],"at":[0.74,0.1,0]}
+		]
+	},
+	{
+		"id": "afandi",
+		"name": "قهوة الأفندية",
+		"note": "حديد مشغول، وبلاط شطرنج",
+		"floor": {"picture":"chess","size":1.5},
+		"wall": {"picture":"panel","size":1.35},
+		"dado": "5b2a1a",
+		"chair": [
+			{"shape":"cylinder","paint":"iron","radius":[0.235,0.235],"height":0.02,"at":[0,0.5,0.01]},
+			{"shape":"lathe","paint":"leather","line":[[0.001,0.5],[0.215,0.505],[0.235,0.53],[0.21,0.562],[0.001,0.572]],"at":[0,0,0.01],"sides":24},
+			{"shape":"both","parts":[{"shape":"pipe","paint":"iron","line":[[0.17,0.5,0.15],[0.2,0.3,0.19],[0.17,0.12,0.19],[0.23,0,0.23]],"radius":0.014},{"shape":"pipe","paint":"iron","line":[[0.17,0.5,-0.14],[0.2,0.3,-0.18],[0.17,0.12,-0.19],[0.22,0,-0.25]],"radius":0.014},{"shape":"pipe","paint":"iron","line":[[0.2,0.5,-0.14],[0.235,0.78,-0.21],[0.17,1.03,-0.26],[0,1.1,-0.28]],"radius":0.016},{"shape":"pipe","paint":"iron","line":[[0.02,0.56,-0.18],[0.13,0.68,-0.2],[0.11,0.84,-0.23],[0.03,0.82,-0.23],[0.05,0.74,-0.22]],"radius":0.01},{"shape":"pipe","paint":"iron","line":[[0.02,1.06,-0.27],[0.11,1,-0.26],[0.1,0.9,-0.24],[0.03,0.92,-0.245]],"radius":0.01}]},
+			{"shape":"ball","paint":"brass","radius":0.02,"at":[0,1.12,-0.28]},
+			{"shape":"ring","count":4,"from":0.78,"parts":[{"shape":"pipe","paint":"iron","line":[[0.17,0.2,0],[0.1,0.24,0],[0,0.2,0]],"radius":0.009}]}
+		],
+		"table": [
+			{"shape":"cylinder","paint":"marble","radius":[0.56,0.56],"height":0.04,"at":[0,0.84,0],"sides":36},
+			{"shape":"cylinder","paint":"brass","radius":[0.565,0.565],"height":0.018,"at":[0,0.815,0],"sides":36},
+			{"shape":"lathe","paint":"iron","line":[[0.12,0.8],[0.03,0.72],[0.03,0.2],[0.06,0.14]],"at":[0,0,0],"sides":12},
+			{"shape":"ball","paint":"brass","radius":0.055,"at":[0,0.5,0]},
+			{"shape":"ring","count":4,"from":0.78,"parts":[{"shape":"pipe","paint":"iron","line":[[0.02,0.74,0],[0.2,0.78,0],[0.3,0.7,0],[0.2,0.62,0],[0.16,0.69,0]],"radius":0.013},{"shape":"pipe","paint":"iron","line":[[0.03,0.16,0],[0.16,0.3,0],[0.3,0.2,0],[0.38,0.02,0]],"radius":0.018},{"shape":"pipe","paint":"iron","line":[[0.16,0.29,0],[0.1,0.4,0],[0.03,0.42,0]],"radius":0.011},{"shape":"ball","paint":"brass","radius":0.026,"at":[0.39,0.025,0]}]}
+		],
+		"light": [
+			{"shape":"cylinder","paint":"brass","radius":[0.012,0.012],"height":0.36,"at":[0,-0.18,0],"sides":8},
+			{"shape":"lathe","paint":"brass","line":[[0.02,-0.3],[0.07,-0.35],[0.03,-0.38]],"at":[0,0,0],"sides":16},
+			{"shape":"ring","count":3,"parts":[{"shape":"pipe","paint":"brass","line":[[0.02,-0.36,0],[0.16,-0.44,0],[0.27,-0.38,0],[0.28,-0.44,0]],"radius":0.011},{"shape":"lathe","paint":"brass","line":[[0.02,-0.44],[0.06,-0.46],[0.065,-0.48]],"at":[0.28,0,0],"sides":14},{"shape":"ball","paint":"milk","radius":0.1,"at":[0.28,-0.56,0]}]},
+			{"shape":"ball","paint":"brass","radius":0.035,"at":[0,-0.46,0]}
+		],
+		"counter": [
+			{"shape":"box","paint":"dark_wood","size":[1.45,1,2.9],"at":[0,0.5,0]},
+			{"shape":"box","paint":"marble","size":[1.6,0.09,3.05],"at":[0,1.05,0]},
+			{"shape":"box","paint":"brass","size":[0.03,0.03,2.95],"at":[0.8,0.99,0]},
+			{"shape":"box","paint":"cream_wood","size":[0.03,0.7,0.8],"at":[0.735,0.52,-0.95]},
+			{"shape":"box","paint":"cream_wood","size":[0.03,0.7,0.8],"at":[0.735,0.52,0]},
+			{"shape":"box","paint":"cream_wood","size":[0.03,0.7,0.8],"at":[0.735,0.52,0.95]},
+			{"shape":"box","paint":"dark_wood","size":[0.035,0.56,0.66],"at":[0.74,0.52,-0.95]},
+			{"shape":"box","paint":"dark_wood","size":[0.035,0.56,0.66],"at":[0.74,0.52,0]},
+			{"shape":"box","paint":"dark_wood","size":[0.035,0.56,0.66],"at":[0.74,0.52,0.95]},
+			{"shape":"pipe","paint":"iron","line":[[0.765,0.3,-1.15],[0.765,0.48,-1.03],[0.765,0.7,-1.15],[0.765,0.74,-0.95],[0.765,0.7,-0.75],[0.765,0.48,-0.87],[0.765,0.3,-0.75]],"radius":0.013},
+			{"shape":"pipe","paint":"iron","line":[[0.765,0.3,-0.2],[0.765,0.48,-0.08],[0.765,0.7,-0.2],[0.765,0.74,0],[0.765,0.7,0.2],[0.765,0.48,0.08],[0.765,0.3,0.2]],"radius":0.013},
+			{"shape":"pipe","paint":"iron","line":[[0.765,0.3,0.75],[0.765,0.48,0.87],[0.765,0.7,0.75],[0.765,0.74,0.95],[0.765,0.7,1.15],[0.765,0.48,1.03],[0.765,0.3,1.15]],"radius":0.013},
+			{"shape":"ball","paint":"brass","radius":0.04,"at":[0.77,0.52,-0.95]},
+			{"shape":"ball","paint":"brass","radius":0.04,"at":[0.77,0.52,0]},
+			{"shape":"ball","paint":"brass","radius":0.04,"at":[0.77,0.52,0.95]}
+		]
+	},
+	{
+		"id": "mashrabiya",
+		"name": "قهوة المشربية",
+		"note": "خشب خرط وصدف، ومشكاوات",
+		"floor": {"picture":"star","size":1.3},
+		"wall": {"picture":"lattice","size":0.75},
+		"dado": "3a1d10",
+		"chair": [
+			{"shape":"both","parts":[{"shape":"box","paint":"dark_wood","size":[0.05,0.5,0.05],"at":[0.21,0.25,0.2]},{"shape":"box","paint":"dark_wood","size":[0.05,0.5,0.05],"at":[0.21,0.25,-0.2]},{"shape":"box","paint":"dark_wood","size":[0.05,0.52,0.045],"at":[0.21,0.76,-0.22]},{"shape":"box","paint":"shell","size":[0.012,0.34,0.006],"at":[0.21,0.24,0.227]},{"shape":"box","paint":"shell","size":[0.012,0.36,0.006],"at":[0.21,0.78,-0.196]},{"shape":"lathe","paint":"wood","line":[[0.01,0.1],[0.02,0.16],[0.01,0.22],[0.02,0.28],[0.01,0.34],[0.02,0.4],[0.01,0.46]],"at":[0.14,0,0.2],"sides":7},{"shape":"lathe","paint":"wood","line":[[0.01,0.1],[0.02,0.16],[0.01,0.22],[0.02,0.28],[0.01,0.34],[0.02,0.4],[0.01,0.46]],"at":[0.07,0,0.2],"sides":7}]},
+			{"shape":"lathe","paint":"wood","line":[[0.01,0.1],[0.02,0.16],[0.01,0.22],[0.02,0.28],[0.01,0.34],[0.02,0.4],[0.01,0.46]],"at":[0,0,0.2],"sides":7},
+			{"shape":"box","paint":"dark_wood","size":[0.47,0.045,0.45],"at":[0,0.5,0]},
+			{"shape":"box","paint":"dark_wood","size":[0.4,0.03,0.03],"at":[0,0.09,0.2]},
+			{"shape":"box","paint":"maroon","size":[0.4,0.05,0.38],"at":[0,0.545,0.01]},
+			{"shape":"pipe","paint":"dark_wood","line":[[-0.21,1,-0.22],[-0.17,1.13,-0.22],[0,1.24,-0.22],[0.17,1.13,-0.22],[0.21,1,-0.22]],"radius":0.03},
+			{"shape":"lathe","paint":"wood","line":[[0.009,0.6],[0.018,0.67],[0.009,0.74],[0.018,0.81],[0.009,0.88],[0.018,0.95],[0.009,1.02]],"at":[-0.12,0,-0.22],"sides":7},
+			{"shape":"lathe","paint":"wood","line":[[0.009,0.6],[0.018,0.67],[0.009,0.74],[0.018,0.81],[0.009,0.88],[0.018,0.95],[0.009,1.02]],"at":[-0.06,0,-0.22],"sides":7},
+			{"shape":"lathe","paint":"wood","line":[[0.009,0.6],[0.018,0.67],[0.009,0.74],[0.018,0.81],[0.009,0.88],[0.018,0.95],[0.009,1.02]],"at":[0,0,-0.22],"sides":7},
+			{"shape":"lathe","paint":"wood","line":[[0.009,0.6],[0.018,0.67],[0.009,0.74],[0.018,0.81],[0.009,0.88],[0.018,0.95],[0.009,1.02]],"at":[0.06,0,-0.22],"sides":7},
+			{"shape":"lathe","paint":"wood","line":[[0.009,0.6],[0.018,0.67],[0.009,0.74],[0.018,0.81],[0.009,0.88],[0.018,0.95],[0.009,1.02]],"at":[0.12,0,-0.22],"sides":7},
+			{"shape":"box","paint":"dark_wood","size":[0.38,0.035,0.03],"at":[0,0.6,-0.22]},
+			{"shape":"box","paint":"dark_wood","size":[0.38,0.05,0.03],"at":[0,1.03,-0.22]},
+			{"shape":"ball","paint":"shell","radius":0.028,"at":[0,1.14,-0.205],"stretch":[1,1,0.4]}
+		],
+		"table": [
+			{"shape":"cylinder","paint":"dark_wood","radius":[0.57,0.57],"height":0.05,"at":[0,0.835,0],"sides":8},
+			{"shape":"cylinder","paint":"shell","radius":[0.5,0.5],"height":0.006,"at":[0,0.861,0],"sides":8},
+			{"shape":"cylinder","paint":"dark_wood","radius":[0.46,0.46],"height":0.008,"at":[0,0.863,0],"sides":8},
+			{"shape":"ring","count":8,"parts":[{"shape":"box","paint":"shell","size":[0.1,0.006,0.1],"at":[0.3,0.867,0],"turn":[0,0.785,0]},{"shape":"box","paint":"red_lac","size":[0.05,0.006,0.05],"at":[0.4,0.867,0],"turn":[0,0.785,0]}]},
+			{"shape":"ring","count":8,"parts":[{"shape":"box","paint":"shell","size":[0.05,0.006,0.12],"at":[0.12,0.867,0],"turn":[0,0,0]}]},
+			{"shape":"cylinder","paint":"red_lac","radius":[0.06,0.06],"height":0.008,"at":[0,0.867,0],"sides":8},
+			{"shape":"ring","count":8,"from":0.393,"parts":[{"shape":"box","paint":"dark_wood","size":[0.045,0.8,0.07],"at":[0.45,0.4,0]},{"shape":"box","paint":"shell","size":[0.006,0.66,0.014],"at":[0.475,0.42,0]}]},
+			{"shape":"ring","count":8,"parts":[{"shape":"box","paint":"dark_wood","size":[0.03,0.16,0.33],"at":[0.42,0.72,0]},{"shape":"ball","paint":"shell","radius":0.03,"at":[0.438,0.73,0],"stretch":[0.25,1,1]},{"shape":"box","paint":"dark_wood","size":[0.03,0.07,0.33],"at":[0.42,0.05,0]}]},
+			{"shape":"ring","count":8,"parts":[{"shape":"pipe","paint":"wood","line":[[0.425,0.3,-0.14],[0.425,0.52,-0.11],[0.425,0.64,0],[0.425,0.52,0.11],[0.425,0.3,0.14]],"radius":0.016}]}
+		],
+		"light": [
+			{"shape":"ring","count":3,"parts":[{"shape":"pipe","paint":"brass","line":[[0,0,0],[0.09,-0.2,0],[0.14,-0.4,0]],"radius":0.006}]},
+			{"shape":"ball","paint":"brass","radius":0.025,"at":[0,-0.01,0]},
+			{"shape":"lathe","paint":"mishkat","line":[[0.15,-0.3],[0.1,-0.42],[0.09,-0.46],[0.17,-0.56],[0.18,-0.63],[0.12,-0.73],[0.05,-0.77],[0.09,-0.82]],"at":[0,0,0],"sides":28},
+			{"shape":"cylinder","paint":"brass","radius":[0.152,0.152],"height":0.014,"at":[0,-0.3,0],"sides":28},
+			{"shape":"cylinder","paint":"brass","radius":[0.095,0.095],"height":0.014,"at":[0,-0.45,0],"sides":28},
+			{"shape":"cylinder","paint":"brass","radius":[0.178,0.178],"height":0.014,"at":[0,-0.6,0],"sides":28},
+			{"shape":"ring","count":6,"parts":[{"shape":"ball","paint":"red_lac","radius":0.024,"at":[0.135,-0.5,0],"stretch":[0.5,1,1]},{"shape":"ball","paint":"teal","radius":0.022,"at":[0.165,-0.66,0],"stretch":[0.5,1,1]}]},
+			{"shape":"ball","paint":"lamp","radius":0.05,"at":[0,-0.56,0]}
+		],
+		"counter": [
+			{"shape":"box","paint":"dark_wood","size":[1.45,1,2.9],"at":[0,0.5,0]},
+			{"shape":"box","paint":"marble","size":[1.6,0.09,3.05],"at":[0,1.05,0]},
+			{"shape":"box","paint":"shell","size":[0.02,0.03,2.9],"at":[0.74,0.95,0]},
+			{"shape":"box","paint":"shell","size":[0.02,0.5,0.44],"at":[0.73,0.42,-1.08]},
+			{"shape":"box","paint":"shell","size":[0.02,0.5,0.44],"at":[0.73,0.42,-0.36]},
+			{"shape":"box","paint":"shell","size":[0.02,0.5,0.44],"at":[0.73,0.42,0.36]},
+			{"shape":"box","paint":"shell","size":[0.02,0.5,0.44],"at":[0.73,0.42,1.08]},
+			{"shape":"box","paint":"red_lac","size":[0.025,0.4,0.32],"at":[0.735,0.4,-1.08]},
+			{"shape":"box","paint":"red_lac","size":[0.025,0.4,0.32],"at":[0.735,0.4,-0.36]},
+			{"shape":"box","paint":"red_lac","size":[0.025,0.4,0.32],"at":[0.735,0.4,0.36]},
+			{"shape":"box","paint":"red_lac","size":[0.025,0.4,0.32],"at":[0.735,0.4,1.08]},
+			{"shape":"pipe","paint":"wood","line":[[0.75,0.1,-1.36],[0.75,0.58,-1.34],[0.75,0.84,-1.08],[0.75,0.58,-0.82],[0.75,0.1,-0.8]],"radius":0.03},
+			{"shape":"pipe","paint":"wood","line":[[0.75,0.1,-0.64],[0.75,0.58,-0.62],[0.75,0.84,-0.36],[0.75,0.58,-0.1],[0.75,0.1,-0.08]],"radius":0.03},
+			{"shape":"pipe","paint":"wood","line":[[0.75,0.1,0.08],[0.75,0.58,0.1],[0.75,0.84,0.36],[0.75,0.58,0.62],[0.75,0.1,0.64]],"radius":0.03},
+			{"shape":"pipe","paint":"wood","line":[[0.75,0.1,0.8],[0.75,0.58,0.82],[0.75,0.84,1.08],[0.75,0.58,1.34],[0.75,0.1,1.36]],"radius":0.03},
+			{"shape":"ball","paint":"shell","radius":0.05,"at":[0.75,0.42,-1.08],"stretch":[0.3,1,1]},
+			{"shape":"ball","paint":"shell","radius":0.05,"at":[0.75,0.42,-0.36],"stretch":[0.3,1,1]},
+			{"shape":"ball","paint":"shell","radius":0.05,"at":[0.75,0.42,0.36],"stretch":[0.3,1,1]},
+			{"shape":"ball","paint":"shell","radius":0.05,"at":[0.75,0.42,1.08],"stretch":[0.3,1,1]},
+			{"shape":"box","paint":"dark_wood","size":[0.06,0.08,2.9],"at":[0.74,0.04,0]}
+		]
+	},
+	{
+		"id": "basha",
+		"name": "صالون الباشوات",
+		"note": "قطيفة ودهب، ونجف كريستال",
+		"floor": {"picture":"royal","size":1.9},
+		"wall": {"picture":"damask","size":1.15},
+		"dado": "2a1712",
+		"chair": [
+			{"shape":"both","parts":[{"shape":"lathe","paint":"gilt","line":[[0.016,0],[0.026,0.05],[0.018,0.1],[0.034,0.34],[0.04,0.44],[0.03,0.48]],"at":[0.2,0,0.19],"sides":12},{"shape":"lathe","paint":"gilt","line":[[0.016,0],[0.026,0.05],[0.018,0.1],[0.03,0.34],[0.034,0.48]],"at":[0.18,0,-0.2],"sides":12},{"shape":"pipe","paint":"gilt","line":[[0.17,0.52,-0.2],[0.19,0.62,-0.22]],"radius":0.02},{"shape":"pipe","paint":"gilt","line":[[0.24,0.52,0.1],[0.27,0.68,0.12],[0.25,0.76,0.04],[0.22,0.78,-0.2]],"radius":0.017},{"shape":"box","paint":"velvet","size":[0.05,0.035,0.16],"at":[0.245,0.79,-0.05],"turn":[0.1,0,0]}]},
+			{"shape":"box","paint":"gilt","size":[0.47,0.06,0.45],"at":[0,0.475,0]},
+			{"shape":"lathe","paint":"velvet","line":[[0.001,0.49],[0.23,0.5],[0.245,0.535],[0.2,0.575],[0.001,0.6]],"at":[0,0,0],"sides":24},
+			{"shape":"ball","paint":"velvet","radius":0.2,"at":[0,0.86,-0.24],"stretch":[1,1.2,0.2]},
+			{"shape":"pipe","paint":"gilt","line":[[0,0.6,-0.245],[0.17,0.68,-0.245],[0.215,0.86,-0.25],[0.16,1.05,-0.255],[0,1.13,-0.255],[-0.16,1.05,-0.255],[-0.215,0.86,-0.25],[-0.17,0.68,-0.245],[0,0.6,-0.245]],"radius":0.024},
+			{"shape":"both","parts":[{"shape":"ball","paint":"gilt","radius":0.026,"at":[0.06,1.15,-0.25]}]},
+			{"shape":"ball","paint":"gilt","radius":0.04,"at":[0,1.18,-0.25]}
+		],
+		"table": [
+			{"shape":"cylinder","paint":"marble_dark","radius":[0.55,0.55],"height":0.03,"at":[0,0.845,0],"sides":40},
+			{"shape":"lathe","paint":"gilt","line":[[0.545,0.8],[0.575,0.815],[0.585,0.84],[0.56,0.862],[0.548,0.858]],"at":[0,0,0],"sides":40},
+			{"shape":"cylinder","paint":"ebony","radius":[0.5,0.5],"height":0.06,"at":[0,0.785,0],"sides":32},
+			{"shape":"ring","count":8,"parts":[{"shape":"ball","paint":"gilt","radius":0.03,"at":[0.5,0.785,0],"stretch":[0.5,1,1.6]}]},
+			{"shape":"lathe","paint":"ebony","line":[[0.2,0.76],[0.07,0.66],[0.05,0.5],[0.11,0.38],[0.06,0.26],[0.14,0.16]],"at":[0,0,0],"sides":20},
+			{"shape":"cylinder","paint":"gilt","radius":[0.115,0.115],"height":0.03,"at":[0,0.39,0]},
+			{"shape":"cylinder","paint":"gilt","radius":[0.155,0.155],"height":0.03,"at":[0,0.16,0]},
+			{"shape":"ring","count":4,"from":0.78,"parts":[{"shape":"pipe","paint":"ebony","line":[[0.08,0.18,0],[0.24,0.2,0],[0.34,0.08,0],[0.42,0.04,0]],"radius":0.034},{"shape":"ball","paint":"gilt","radius":0.045,"at":[0.43,0.04,0],"stretch":[1.2,0.9,1]}]}
+		],
+		"light": [
+			{"shape":"cylinder","paint":"gilt","radius":[0.01,0.01],"height":0.2,"at":[0,-0.1,0],"sides":8},
+			{"shape":"lathe","paint":"gilt","line":[[0.02,-0.16],[0.08,-0.2],[0.03,-0.26],[0.05,-0.36],[0.09,-0.44],[0.03,-0.5]],"at":[0,0,0],"sides":18},
+			{"shape":"ring","count":8,"from":0.2,"parts":[{"shape":"pipe","paint":"gilt","line":[[0.05,-0.42,0],[0.2,-0.52,0],[0.34,-0.46,0],[0.36,-0.38,0]],"radius":0.011},{"shape":"cylinder","paint":"gilt","radius":[0.035,0.015],"height":0.02,"at":[0.36,-0.375,0],"sides":10},{"shape":"cylinder","paint":"china","radius":[0.012,0.012],"height":0.08,"at":[0.36,-0.33,0],"sides":8},{"shape":"ball","paint":"lamp","radius":0.02,"at":[0.36,-0.27,0],"stretch":[1,1.7,1]},{"shape":"ball","paint":"crystal","radius":0.018,"at":[0.36,-0.44,0],"stretch":[1,1.7,1]},{"shape":"ball","paint":"crystal","radius":0.015,"at":[0.28,-0.55,0],"stretch":[1,1.7,1]}]},
+			{"shape":"ring","count":16,"parts":[{"shape":"ball","paint":"crystal","radius":0.016,"at":[0.2,-0.57,0],"stretch":[1,1.5,1]},{"shape":"ball","paint":"crystal","radius":0.014,"at":[0.14,-0.63,0],"stretch":[1,1.5,1]},{"shape":"ball","paint":"crystal","radius":0.012,"at":[0.12,-0.3,0],"stretch":[1,1.5,1]}]},
+			{"shape":"ring","count":8,"parts":[{"shape":"ball","paint":"crystal","radius":0.016,"at":[0.07,-0.69,0],"stretch":[1,1.5,1]}]},
+			{"shape":"ball","paint":"crystal","radius":0.035,"at":[0,-0.74,0],"stretch":[1,1.3,1]}
+		],
+		"counter": [
+			{"shape":"box","paint":"ebony","size":[1.45,1,2.9],"at":[0,0.5,0]},
+			{"shape":"box","paint":"marble_dark","size":[1.6,0.09,3.05],"at":[0,1.05,0]},
+			{"shape":"box","paint":"gilt","size":[0.04,0.05,3],"at":[0.79,0.98,0]},
+			{"shape":"box","paint":"gilt","size":[0.05,0.07,2.92],"at":[0.73,0.05,0]},
+			{"shape":"box","paint":"velvet","size":[0.02,0.56,0.66],"at":[0.73,0.52,-0.95]},
+			{"shape":"box","paint":"velvet","size":[0.02,0.56,0.66],"at":[0.73,0.52,0]},
+			{"shape":"box","paint":"velvet","size":[0.02,0.56,0.66],"at":[0.73,0.52,0.95]},
+			{"shape":"pipe","paint":"gilt","line":[[0.75,0.22,-0.95],[0.75,0.24,-1.27],[0.75,0.52,-1.32],[0.75,0.8,-1.27],[0.75,0.82,-0.95],[0.75,0.8,-0.63],[0.75,0.52,-0.58],[0.75,0.24,-0.63],[0.75,0.22,-0.95]],"radius":0.025},
+			{"shape":"pipe","paint":"gilt","line":[[0.75,0.22,0],[0.75,0.24,-0.32],[0.75,0.52,-0.37],[0.75,0.8,-0.32],[0.75,0.82,0],[0.75,0.8,0.32],[0.75,0.52,0.37],[0.75,0.24,0.32],[0.75,0.22,0]],"radius":0.025},
+			{"shape":"pipe","paint":"gilt","line":[[0.75,0.22,0.95],[0.75,0.24,0.63],[0.75,0.52,0.58],[0.75,0.8,0.63],[0.75,0.82,0.95],[0.75,0.8,1.27],[0.75,0.52,1.32],[0.75,0.24,1.27],[0.75,0.22,0.95]],"radius":0.025},
+			{"shape":"ball","paint":"gilt","radius":0.09,"at":[0.75,0.52,-0.95],"stretch":[0.35,1.2,1]},
+			{"shape":"ball","paint":"gilt","radius":0.09,"at":[0.75,0.52,0],"stretch":[0.35,1.2,1]},
+			{"shape":"ball","paint":"gilt","radius":0.09,"at":[0.75,0.52,0.95],"stretch":[0.35,1.2,1]},
+			{"shape":"lathe","paint":"gilt","line":[[0.05,0.08],[0.03,0.16],[0.035,0.5],[0.03,0.84],[0.05,0.93]],"at":[0.74,0,-1.43],"sides":10},
+			{"shape":"lathe","paint":"gilt","line":[[0.05,0.08],[0.03,0.16],[0.035,0.5],[0.03,0.84],[0.05,0.93]],"at":[0.74,0,-0.475],"sides":10},
+			{"shape":"lathe","paint":"gilt","line":[[0.05,0.08],[0.03,0.16],[0.035,0.5],[0.03,0.84],[0.05,0.93]],"at":[0.74,0,0.475],"sides":10},
+			{"shape":"lathe","paint":"gilt","line":[[0.05,0.08],[0.03,0.16],[0.035,0.5],[0.03,0.84],[0.05,0.93]],"at":[0.74,0,1.43],"sides":10}
+		]
+	}
+]

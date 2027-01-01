@@ -61,6 +61,20 @@ func _give(value: int) -> void:
 		paid.emit(TIP_IF_WRONG if _was_wrong else TIP_IF_RIGHT)
 
 
+## The numbers of the lesson about change: the bill, what was paid, and what is left to give.
+func sums() -> Array:
+	return [guest.bill, guest.bill + _change, _change - _given]
+
+
+## The middle of the biggest note that is not too much.
+func next_note() -> Vector2:
+	var best: Control = %Notes.get_child(0)
+	for note: Banknote in %Notes.get_children():
+		if note.value <= _change - _given:
+			best = note
+	return best.get_global_rect().get_center()
+
+
 func _clear() -> void:
 	_given = 0
 	_show_given()

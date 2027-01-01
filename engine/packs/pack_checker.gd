@@ -31,6 +31,25 @@ const GOAL_COUNTS := {
 	"serve": [1, 300], "money": [1, 100000], "tips": [1, 50000], "sell": [1, 150], "run": [1, 99], "perfect": [1, 30],
 	"drum": [1, 60], "joy": [1, 95], "vip": [6, 300], "lost": [0, 100],
 }
+const STAGE_KEYS: PackedStringArray = ["id", "name", "note", "floor", "wall", "dado", "backs", "chair", "table", "light", "counter"]
+## The things of a stage, and about how many triangles each may have. A phone draws up to 32
+## chairs, 8 tables and 8 lights.
+const FURNITURE := {"chair": 4500, "table": 9000, "light": 20000, "counter": 9000}
+const BOX_TRIANGLES := 12
+const BALL_TRIANGLES := 168
+const SIDES := 18
+const PIPE_SIDES := 6
+## A curve between two points is drawn in about this many steps.
+const CURVE_STEPS := 3
+const MOST_IN_RING := 24
+## How far from its middle a piece may be, and how long it may be, in metres.
+const FARTHEST := 5.0
+## The sizes a shape must have: how many numbers, or how many in each point of a line.
+const SHAPE_NUMBERS := {"box": {"size": 3}, "cylinder": {"radius": 2}, "ball": {}, "lathe": {}, "pipe": {}}
+const PIECE_KEYS: PackedStringArray = ["shape", "paint", "size", "at", "turn", "radius", "height", "sides", "stretch", "line",
+	"parts", "count", "from"]
+const LINE_NUMBERS := {"lathe": 2, "pipe": 3}
+const LINE_POINTS := [2, 24]
 const NIGHT_KEYS: PackedStringArray = ["id", "place", "title", "time", "mood", "talk", "question", "choices", "shop",
 	"reward", "goal", "shift"]
 const SHIFT_KEYS: PackedStringArray = ["seconds", "tables", "gap", "patience", "groups", "rush", "stoves", "perfect",
@@ -52,6 +71,8 @@ var _drinks: Dictionary = {}
 var _people: Dictionary = {}
 var _places: Dictionary = {}
 var _upgrades: Dictionary = {}
+## How many stages the café has with this pack.
+var _stages := 0
 var _knows_names := false
 
 
@@ -73,6 +94,7 @@ func _read(files: PackFiles, own: PackContent, before: PackContent) -> void:
 		_people = own.people.merged(before.people)
 		_places = own.places.merged(before.places)
 		_upgrades = own.upgrades.merged(before.upgrades)
+	_stages = own.stages.size() + (before.stages.size() if before else 0)
 	for part: String in PackContent.PARTS:
 		if own.get(part):
 			_uses("part." + part, part)
@@ -96,6 +118,8 @@ func _read(files: PackFiles, own: PackContent, before: PackContent) -> void:
 		_check_upgrade(own.upgrades[key], "upgrade " + key)
 		if _needs_itself(key):
 			_problem("upgrade " + key, "it waits for itself")
+	for stage: Variant in own.stages:
+		_check_stage(stage)
 	_check_pictures(files, own)
 
 
@@ -111,6 +135,10 @@ func _check_pictures(files: PackFiles, own: PackContent) -> void:
 		# Something to eat or drink has a picture already.
 		if not own.upgrades[key].has("adds"):
 			wanted.append("art/upgrades/" + key)
+	for stage: Variant in own.stages:
+		for cover: String in ["floor", "wall"]:
+			if stage is Dictionary and stage.get(cover) is Dictionary:
+				wanted.append("art/stages/" + str(stage[cover].get("picture")))
 	for key in own.places:
 		wanted.append_array(["art/places/%s_day" % key, "art/places/%s_night" % key])
 	for key in own.people:
@@ -240,6 +268,11 @@ func _check_upgrade(upgrade: Dictionary, where: String) -> void:
 	if nights is not Array or nights.size() != prices.size():
 		_problem(where, "nights must have a number for each level")
 		return
+	var is_cafe := str(upgrade.get("look")) == "stage"
+	if is_cafe != (str(upgrade.get("shelf")) == "cafe"):
+		_problem(where, "the stages of the café, and nothing else, are on the shelf cafe")
+	if is_cafe and prices.size() != _stages - 1:
+		_problem(where, "there must be a price for each stage after the first")
 	for i in prices.size():
 		_number({"price": prices[i]}, "price", where, 1, 1000000)
 		_number({"nights": nights[i]}, "nights", where, 0, 10000)
@@ -258,6 +291,104 @@ func _check_upgrade(upgrade: Dictionary, where: String) -> void:
 			_number(upgrade.effect, key, where, UPGRADE_NUMBERS[key][0], UPGRADE_NUMBERS[key][1])
 		else:
 			_problem(where, "the shop cannot sell " + str(key))
+
+
+## One look of the whole café. See [Recipe] for its furniture.
+func _check_stage(stage: Variant) -> void:
+	if stage is not Dictionary:
+		_problem("stages", "a stage must be a group of fields")
+		return
+	var where := "stage " + str(stage.get("id"))
+	_known_keys(stage, STAGE_KEYS, "stage", where)
+	for key in ["id", "name", "note"]:
+		_text(stage, key, where)
+	for cover in ["floor", "wall"]:
+		if stage.has(cover):
+			_text(stage[cover], "picture", where)
+			_number(stage[cover], "size", where, 0.1, 10)
+	if stage.has("dado") and (stage.dado is not String or not Color.html_is_valid(stage.dado)):
+		_problem(where, "dado must be written like a8380e")
+	if stage.has("backs") and stage.backs is not bool:
+		_problem(where, "backs must be true or false")
+	for thing: String in FURNITURE:
+		var place := "%s, %s" % [where, thing]
+		if stage.get(thing) is not Array or stage[thing].is_empty():
+			_problem(place, "it has no pieces")
+		elif _check_pieces(stage[thing], place) > FURNITURE[thing]:
+			_problem(place, "too much for a phone: more than %d triangles" % FURNITURE[thing])
+
+
+## Returns about how many triangles there are in the end.
+func _check_pieces(parts: Variant, where: String, is_inside := false) -> int:
+	var count := 0
+	for part: Variant in (parts if parts is Array else [null]):
+		if part is not Dictionary:
+			_problem(where, "a piece must be a group of fields")
+			continue
+		_known_keys(part, PIECE_KEYS, "piece", where)
+		_uses("shape." + str(part.get("shape")), where)
+		if part.get("shape") in ["both", "ring"]:
+			if is_inside:
+				_problem(where, "only simple pieces fit into another piece")
+				continue
+			var times := 2.0
+			if part.shape == "ring":
+				_number(part, "count", where, 1, MOST_IN_RING)
+				if part.has("from"):
+					_number(part, "from", where, -TAU, TAU)
+				times = part.count if part.get("count") is float else 1.0
+			count += int(times) * _check_pieces(part.get("parts"), where, true)
+		else:
+			_check_piece(part, where)
+			count += _triangles(part)
+	return count
+
+
+func _triangles(part: Dictionary) -> int:
+	var sides := int(part.sides) if part.get("sides") is float else SIDES
+	var line: Variant = part.get("line")
+	var steps: int = (line.size() - 1) * CURVE_STEPS if line is Array else 0
+	match str(part.get("shape")):
+		"box":
+			return BOX_TRIANGLES
+		"cylinder":
+			return sides * 4
+		"ball":
+			return BALL_TRIANGLES
+		"lathe":
+			return steps * sides * 2
+	return steps * PIPE_SIDES * 2
+
+
+func _check_piece(part: Dictionary, where: String) -> void:
+	_uses("paint." + str(part.get("paint")), where)
+	var shape := str(part.get("shape"))
+	var wanted: Dictionary = SHAPE_NUMBERS.get(shape, {}).duplicate()
+	for key in ["at", "turn", "stretch"]:
+		if part.has(key):
+			wanted[key] = 3
+	for key: String in wanted:
+		_list_of_numbers(part.get(key), wanted[key], key, where)
+	if shape in ["ball", "pipe"]:
+		_number(part, "radius", where, 0.001, FARTHEST)
+	if shape == "cylinder":
+		_number(part, "height", where, 0.001, FARTHEST)
+	if part.has("sides"):
+		_number(part, "sides", where, 3, 48)
+	if not LINE_NUMBERS.has(shape):
+		return
+	var line: Variant = part.get("line")
+	if line is not Array or line.size() < LINE_POINTS[0] or line.size() > LINE_POINTS[1]:
+		_problem(where, "a line has %d to %d points" % LINE_POINTS)
+		return
+	for point: Variant in line:
+		_list_of_numbers(point, LINE_NUMBERS[shape], "line", where)
+
+
+func _list_of_numbers(list: Variant, count: int, what: String, where: String) -> void:
+	var is_right: bool = list is Array and list.size() == count
+	if not is_right or not list.all(func(number: Variant) -> bool: return number is float and absf(number) <= FARTHEST):
+		_problem(where, "%s must be %d numbers up to %s" % [what, count, FARTHEST])
 
 
 func _check_goal(goal: Variant, where: String) -> void:

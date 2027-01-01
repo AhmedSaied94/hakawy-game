@@ -11,6 +11,8 @@ const LEAD := 1.2
 ## How far from the beat a hit still counts.
 const TOLERANCE := 0.15
 const LAST_LOOK := 0.9
+## How much softer a hit off the beat sounds, in decibels.
+const OFF_BEAT := -12.0
 
 var _time := -LEAD
 var _hits := 0
@@ -36,7 +38,10 @@ func _process(delta: float) -> void:
 func _hit() -> void:
 	var beat := roundi(_time / BEAT)
 	if beat < 0 or beat >= BEATS or beat == _last_beat_hit or absf(_time - beat * BEAT) > TOLERANCE:
+		Sounds.play("tak", OFF_BEAT)
 		return
+	Sounds.play("tak" if beat % 2 else "doum")
+	Settings.buzz(20)
 	_last_beat_hit = beat
 	_hits += 1
 	_show_hits()

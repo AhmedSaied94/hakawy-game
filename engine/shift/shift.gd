@@ -19,6 +19,8 @@ signal guest_sulked(guest: Guest)
 signal guest_left(guest: Guest, table: int)
 signal guest_paid(guest: Guest, table: int, tip: int)
 signal event_started(kind: String)
+## The player dealt with the event.
+signal event_solved(kind: String)
 ## Nobody dealt with the event in time.
 signal event_missed(kind: String)
 signal rush_started
@@ -208,6 +210,7 @@ func use_power(power: Power) -> void:
 
 ## The player dealt with the event, or it ran out. [param score] is the good hits of the drum.
 func end_event(is_won: bool, score := 0) -> void:
+	var kind := event
 	match event:
 		"ball" when is_won:
 			money += BALL_PRIZE
@@ -230,6 +233,8 @@ func end_event(is_won: bool, score := 0) -> void:
 		"drum":
 			drum(score)
 	event = ""
+	if is_won:
+		event_solved.emit(kind)
 
 
 ## Someone spoiled a finished order.

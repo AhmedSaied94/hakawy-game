@@ -20,8 +20,25 @@ var _is_done := false
 func _ready() -> void:
 	%Title.text = "%s مخصوص" % Content.drink_name(drink)
 	%Glass.target = _target
-	%Pour.button_down.connect(func() -> void: _is_pouring = not _is_done)
+	%Pour.button_down.connect(_start)
 	%Pour.button_up.connect(_stop)
+
+
+func _exit_tree() -> void:
+	Sounds.let_go()
+
+
+## The game was paused while the finger was down. The player goes on from the same level.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DISABLED and _is_pouring:
+		_is_pouring = false
+		Sounds.let_go()
+
+
+func _start() -> void:
+	if not _is_done:
+		_is_pouring = true
+		Sounds.hold("pour")
 
 
 func _process(delta: float) -> void:
@@ -38,8 +55,11 @@ func _stop() -> void:
 		return
 	_is_pouring = false
 	_is_done = true
+	Sounds.let_go()
 	var is_perfect := absf(_level - _target) <= TOLERANCE
 	if is_perfect:
+		Sounds.play("glass")
+		Settings.buzz(40)
 		%Pour.text = "الله ينوّر! مظبوطة"
 	else:
 		%Pour.text = "فاضت شوية" if _level > _target else "ناقصة شوية"

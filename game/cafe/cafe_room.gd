@@ -13,6 +13,8 @@ const FRONT := -6.6
 const BACK := 9.4
 const DOOR_HALF := 1.9
 const STREET_WIDTH := 18.0
+## The picture is there more than once, side by side, for whoever looks from an angle.
+const STREET_COPIES := 3
 ## How much of the street picture is above the ground, so that its houses stand on the road.
 const STREET_LIFT := 0.14
 const TILE_SIZE := 1.85
@@ -25,12 +27,19 @@ const PLANTS_EVERY := 3.15
 const PHOTO_SPOTS: PackedVector2Array = [Vector2(-1, -4.4), Vector2(1, -3.4), Vector2(-1, -1.2), Vector2(1, 0.6),
 	Vector2(-1, -2.8), Vector2(1, -0.7)]
 
+## Where the lamps of the café hang: how far from the wall and how high, and how far apart.
+const LAMP_PLACE := Vector2(0.5, 3.35)
+const LAMPS_EVERY := 3.9
+
 var _floor: CafeFloor
 var _depth := 0.0
+## What the café looks like now: one of the stages in a pack.
+var _stage: Dictionary
 
 
-func _init(cafe_floor: CafeFloor, street: Texture2D, is_night: bool, photos: Array[Texture2D] = []) -> void:
+func _init(cafe_floor: CafeFloor, stage: Dictionary, street: Texture2D, is_night: bool, photos: Array[Texture2D] = []) -> void:
 	_floor = cafe_floor
+	_stage = stage
 	_depth = cafe_floor.depth / 100.0
 	_build_shell()
 	_build_front()
@@ -39,6 +48,7 @@ func _init(cafe_floor: CafeFloor, street: Texture2D, is_night: bool, photos: Arr
 	_build_coal_corner()
 	_build_old_things()
 	_place_furniture()
+	_hang_lamps()
 	_hang_photos(photos)
 
 
@@ -51,19 +61,50 @@ func _build_shell() -> void:
 	var shapes := Shapes.new()
 	var length := BACK + _depth - FRONT
 	var middle := (BACK + _depth + FRONT) / 2.0
-	add_child(_solid(_sheet(CafePaint.tiles, Vector2(WIDTH, length), TILE_SIZE), Vector3(0, 0, middle), Vector3.ZERO, false))
+	add_child(_solid(_ground(Vector2(WIDTH, length)), Vector3(0, 0, middle), Vector3.ZERO, false))
 	for side: float in [-1.0, 1.0]:
 		var turn := Vector3(0, -PI / 2.0 * side, 0)
 		var x := WIDTH / 2.0 * side
-		add_child(_solid(_upright(CafePaint.dado, Vector2(length, DADO_HEIGHT), 3.4), Vector3(x, DADO_HEIGHT / 2.0, middle), turn, false))
-		add_child(_solid(_upright(CafePaint.wall, Vector2(length, WALL_HEIGHT - DADO_HEIGHT), 4.4),
-			Vector3(x, (WALL_HEIGHT + DADO_HEIGHT) / 2.0, middle), turn, false))
-		add_child(_solid(_sheet(CafePaint.border, Vector2(BORDER, length), BORDER),
-			Vector3(x - BORDER / 2.0 * side, 0.006, middle), Vector3.ZERO, false))
+		add_child(_solid(_low_wall(length), Vector3(x, DADO_HEIGHT / 2.0, middle), turn, false))
+		add_child(_solid(_high_wall(length), Vector3(x, (WALL_HEIGHT + DADO_HEIGHT) / 2.0, middle), turn, false))
+		if not _stage.has("floor"):
+			add_child(_solid(_sheet(CafePaint.border, Vector2(BORDER, length), BORDER),
+				Vector3(x - BORDER / 2.0 * side, 0.006, middle), Vector3.ZERO, false))
 		shapes.box(CafePaint.iron, Vector3(0.03, 0.035, length), Vector3(x - 0.01 * side, DADO_HEIGHT, middle))
 		shapes.box(CafePaint.dark_wood, Vector3(0.06, 0.16, length), Vector3(x - 0.02 * side, 0.08, middle))
 		shapes.box(CafePaint.plaster, Vector3(0.24, 0.05, length), Vector3(x + 0.12 * side, WALL_HEIGHT, middle))
 	add_child(_solid(shapes.build()))
+
+
+func _ground(area: Vector2) -> Mesh:
+	if not _stage.has("floor"):
+		return _sheet(CafePaint.tiles, area, TILE_SIZE)
+	return _sheet(CafePaint.cover(Content.stage_picture(_stage.floor.picture)), area, _stage.floor.size)
+
+
+func _high_wall(length: float) -> Mesh:
+	var area := Vector2(length, WALL_HEIGHT - DADO_HEIGHT)
+	return _pattern(area) if _stage.has("wall") else _upright(CafePaint.wall, area, 4.4)
+
+
+## Poor walls are the same all the way down. Others have a band that takes the dirt.
+func _low_wall(length: float) -> Mesh:
+	var area := Vector2(length, DADO_HEIGHT)
+	if _stage.has("dado"):
+		return _upright(CafePaint.plain(Color(_stage.dado)), area, 1.0)
+	return _pattern(area) if _stage.has("wall") else _upright(CafePaint.dado, area, 3.4)
+
+
+func _pattern(area: Vector2) -> Mesh:
+	var cover := CafePaint.cover(Content.stage_picture(_stage.wall.picture))
+	return _repeated(cover, area, Vector2.ONE * _stage.wall.size, Vector3.RIGHT, Vector3.DOWN)
+
+
+## What the front is made of under its windows.
+func _under_windows() -> Material:
+	if _stage.has("dado"):
+		return CafePaint.plain(Color(_stage.dado))
+	return CafePaint.dark_wood if _stage.has("wall") else CafePaint.dado
 
 
 ## Wooden windows on both sides of a wide door, under the sign.
@@ -72,7 +113,7 @@ func _build_front() -> void:
 	var span := WIDTH / 2.0 - DOOR_HALF
 	for side: float in [-1.0, 1.0]:
 		var x := (DOOR_HALF + span / 2.0) * side
-		shapes.box(CafePaint.dado, Vector3(span, 0.95, 0.2), Vector3(x, 0.475, FRONT))
+		shapes.box(_under_windows(), Vector3(span, 0.95, 0.2), Vector3(x, 0.475, FRONT))
 		shapes.box(CafePaint.wood, Vector3(span, 0.08, 0.32), Vector3(x, 0.98, FRONT))
 		shapes.box(CafePaint.old_glass, Vector3(span, 1.6, 0.02), Vector3(x, 1.8, FRONT))
 		for i in 4:
@@ -121,10 +162,11 @@ func _build_street(street: Texture2D, is_night: bool) -> void:
 		return
 	var view := MeshInstance3D.new()
 	var sheet := QuadMesh.new()
-	sheet.size = Vector2(STREET_WIDTH, STREET_WIDTH * street.get_height() / street.get_width())
+	sheet.size = Vector2(STREET_WIDTH * STREET_COPIES, STREET_WIDTH * street.get_height() / street.get_width())
 	var paint := StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.albedo_texture = street
+	paint.uv1_scale.x = STREET_COPIES
 	paint.albedo_color = Color(0.62, 0.58, 0.68) if is_night else Color(0.86, 0.84, 0.8)
 	sheet.material = paint
 	view.mesh = sheet
@@ -134,15 +176,13 @@ func _build_street(street: Texture2D, is_night: bool) -> void:
 	add_child(view)
 
 
-## Marble on wood, with the copper boiler, the sand for the coffee, and the glasses.
+## The counter of this stage, with the copper boiler, the sand for the coffee, and the glasses.
 func _build_counter() -> void:
 	var shapes := Shapes.new()
 	var c := Vector3(-2.85, 0, 5.6 + _depth)
-	shapes.box(CafePaint.dado, Vector3(1.45, 1.0, 2.9), c + Vector3(0, 0.5, 0))
-	shapes.box(CafePaint.marble, Vector3(1.6, 0.09, 3.05), c + Vector3(0, 1.05, 0))
-	shapes.box(CafePaint.brass, Vector3(0.05, 0.05, 2.9), c + Vector3(0.75, 0.96, 0))
-	for i in 3:
-		shapes.box(CafePaint.wood, Vector3(0.05, 0.7, 0.8), c + Vector3(0.73, 0.5, i * 0.95 - 0.95))
+	shapes.frame = Transform3D(Basis.IDENTITY, c)
+	Recipe.add(shapes, _stage.counter)
+	shapes.frame = Transform3D.IDENTITY
 	var boiler := c + Vector3(-0.3, 0, -0.85)
 	shapes.lathe(CafePaint.copper, [Vector2(0.001, 1.1), Vector2(0.3, 1.1), Vector2(0.32, 1.16), Vector2(0.27, 1.24),
 		Vector2(0.33, 1.45), Vector2(0.35, 1.7), Vector2(0.3, 1.94), Vector2(0.17, 2.04), Vector2(0.15, 2.1),
@@ -272,8 +312,25 @@ func _place_furniture() -> void:
 		tables.append(Transform3D(Basis(Vector3.UP, table.y), at(table)))
 		for chair in CafeFloor.CHAIRS:
 			chairs.append(Transform3D(Basis(Vector3.UP, atan2(-chair.x, -chair.y)), at(table + chair)))
-	add_child(many(Furniture.table(), tables))
-	add_child(many(Furniture.chair(), chairs))
+	var table := Shapes.new()
+	Recipe.add(table, _stage.table)
+	Furniture.add_table_things(table)
+	add_child(many(table.build(), tables))
+	add_child(many(Recipe.mesh(_stage.chair), chairs))
+
+
+## Along both walls, where they hide nobody.
+func _hang_lamps() -> void:
+	var places: Array[Transform3D] = []
+	var wires := Shapes.new()
+	for side: float in [-1.0, 1.0]:
+		var x := (WIDTH / 2.0 - LAMP_PLACE.x) * side
+		for i in int((BACK + _depth - FRONT) / LAMPS_EVERY) - 1:
+			var hook := Vector3(x, LAMP_PLACE.y, FRONT + LAMPS_EVERY * (i + 0.95))
+			places.append(Transform3D(Basis.IDENTITY, hook))
+			wires.pipe(CafePaint.iron, [Vector3(WIDTH / 2.0 * side, LAMP_PLACE.y - 0.25, hook.z), hook + Vector3(0.22 * side, 0.05, 0), hook], 0.016)
+	add_child(many(Recipe.mesh(_stage.light), places))
+	add_child(_solid(wires.build()))
 
 
 static func many(mesh: Mesh, places: Array[Transform3D]) -> MultiMeshInstance3D:

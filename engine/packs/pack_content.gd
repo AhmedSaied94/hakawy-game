@@ -1,10 +1,10 @@
 class_name PackContent
 extends RefCounted
 ## What one or more packs bring together: drinks, people, groups of friends, places, nights
-## and what the shop sells.
+## what the shop sells, and the stages of the café.
 
 ## Every part is a JSON file of the same name in the pack.
-const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades"]
+const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages"]
 
 var drinks: Dictionary[String, Dictionary] = {}
 var people: Dictionary[String, Dictionary] = {}
@@ -14,6 +14,8 @@ var places: Dictionary[String, Dictionary] = {}
 ## Night id to night, in the order they are played.
 var nights: Dictionary[String, Dictionary] = {}
 var upgrades: Dictionary[String, Dictionary] = {}
+## What the café looks like, from a few crates on a corner to a hall for pashas. See [Recipe].
+var stages: Array = []
 
 
 ## Adds everything in a pack. If anything is wrong it adds nothing and says what.
@@ -30,8 +32,11 @@ func add(files: PackFiles) -> PackedStringArray:
 	for part in ["drinks", "people", "places", "upgrades"]:
 		if parts.get(part) != null:
 			problems.append_array(_clashes(part, parts[part], get(part)))
-	if parts.get("groups") != null and parts.groups is not Array:
-		problems.append("groups.json must be a list")
+	for part in ["groups", "stages"]:
+		if parts.get(part) != null and parts[part] is not Array:
+			problems.append(part + ".json must be a list")
+	if parts.get("stages") and stages:
+		problems.append("stages: another pack has them already")
 	if parts.get("nights") != null:
 		parts.nights = _nights_by_id(parts.nights, problems)
 	if problems.is_empty():
@@ -73,6 +78,7 @@ func _take(parts: Dictionary[String, Variant]) -> void:
 	for part in ["drinks", "people", "places", "nights", "upgrades"]:
 		get(part).merge(parts.get(part, {}))
 	groups.append_array(parts.get("groups", []))
+	stages.append_array(parts.get("stages", []))
 
 
 ## A pack adds new things. To change a thing, publish a new version of the pack that brought it.

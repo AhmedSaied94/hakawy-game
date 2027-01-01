@@ -2,13 +2,15 @@ class_name CafePaint
 ## What the café is made of. Everything has been here since the sixties.
 
 const WOOD := preload("res://art/room/wood.webp")
+## Smoke and sun took the white out of everything.
+const AGED := Color("c6b79d")
 
 static var tiles := _picture(preload("res://art/room/tiles.webp"), 0.62, Color("d2cbc4"))
 static var wall := _picture(preload("res://art/room/wall.webp"), 0.95)
 static var dado := _picture(preload("res://art/room/dado.webp"), 0.5)
 static var wood := _picture(WOOD, 0.55)
 static var dark_wood := _picture(WOOD, 0.5, Color("8a6a58"))
-static var marble := _picture(preload("res://art/room/marble.webp"), 0.3, Color("e4ddd2"))
+static var marble := _picture(preload("res://art/room/marble.webp"), 0.3, Color("b8ac94"))
 static var straw := _picture(preload("res://art/room/straw.webp"), 0.9)
 static var pavement := _picture(preload("res://art/room/pavement.webp"), 0.95)
 static var border := _picture(preload("res://art/room/border.webp"), 0.6)
@@ -36,6 +38,27 @@ static var glass := _glass(Color(0.86, 0.94, 0.92, 0.22))
 static var old_glass := _glass(Color(0.62, 0.66, 0.5, 0.3))
 static var fire := _glow(Color("ff7a2a"))
 static var lamp := _glow(Color("ffe2a0"))
+static var crate := _picture(WOOD, 0.9, Color("e0aa62"))
+static var cream_wood := _picture(WOOD, 0.6, Color("f4dcae"))
+static var ebony := _picture(WOOD, 0.28, Color("4a3430"))
+static var sack := _picture(preload("res://art/room/straw.webp"), 1.0, Color("c9b48a"))
+static var blue := _picture(WOOD, 0.75, Color("86c0dc"))
+static var tin := _plain(Color("7d827c"), 0.6, 0.35)
+static var gilt := _plain(Color("d2a243"), 0.3, 0.7)
+static var marble_dark := _picture(preload("res://art/room/marble.webp"), 0.22, Color("52655f"))
+static var kilim := _plain(Color("a5362a"), 0.95)
+static var velvet := _plain(Color("7d1428"), 0.92)
+static var leather := _plain(Color("7a2b1e"), 0.42)
+static var shell := _plain(Color("efe6d6"), 0.2, 0.1)
+static var red_lac := _plain(Color("a3281f"), 0.3)
+static var enamel_green := _plain(Color("2f6b52"), 0.3)
+static var tile_green := dado
+static var milk := _glow(Color("ffeec6"))
+static var mishkat := _shining(Color("e9c98a"), 0.45)
+static var crystal := _shining(Color("eef6fb"), 0.35)
+static var glass_red := _shining(Color("d8402c"), 0.5)
+static var glass_green := _shining(Color("3a9a5a"), 0.5)
+static var glass_gold := _shining(Color("eab040"), 0.5)
 static var water := _plain(Color("5fb4c4"), 0.08)
 static var rug := _picture(preload("res://art/room/rug.webp"), 1.0)
 static var steam := _steam()
@@ -44,6 +67,8 @@ static var football := _shaded(preload("res://game/cafe/football.gdshader"))
 
 static var _drinks: Dictionary[Color, StandardMaterial3D] = {}
 static var _bulbs: Dictionary[Color, StandardMaterial3D] = {}
+static var _covers: Dictionary[Texture2D, StandardMaterial3D] = {}
+static var _plains: Dictionary[Color, StandardMaterial3D] = {}
 
 
 ## The colour of a drink, as seen through its glass.
@@ -51,6 +76,24 @@ static func drink(color: Color) -> StandardMaterial3D:
 	if not _drinks.has(color):
 		_drinks[color] = _plain(color, 0.15)
 	return _drinks[color]
+
+
+## What a pack uses for its furniture: see [Recipe]. [EngineInfo] lists the names as "paint.…".
+static func named(name: String) -> Material:
+	return (CafePaint as GDScript).get(name)
+
+
+## A floor or a wall with a picture from a pack.
+static func cover(picture: Texture2D) -> StandardMaterial3D:
+	if not _covers.has(picture):
+		_covers[picture] = _picture(picture, 0.7, AGED)
+	return _covers[picture]
+
+
+static func plain(color: Color) -> StandardMaterial3D:
+	if not _plains.has(color):
+		_plains[color] = _plain(color, 0.6)
+	return _plains[color]
 
 
 static func bulb(color: Color) -> StandardMaterial3D:
@@ -108,6 +151,15 @@ static func _steam(color := Color.WHITE) -> StandardMaterial3D:
 static func _shaded(shader: Shader) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	paint.shader = shader
+	return paint
+
+
+## Lit from behind, in part.
+static func _shining(color: Color, strength: float) -> StandardMaterial3D:
+	var paint := _plain(color, 0.2)
+	paint.emission_enabled = true
+	paint.emission = color
+	paint.emission_energy_multiplier = strength
 	return paint
 
 

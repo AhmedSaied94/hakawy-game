@@ -135,7 +135,7 @@ func test_a_faulty_pack_falls_back_to_the_one_before() -> void:
 	_server.asked.clear()
 	await _check()
 	is_true(not _server.asked.has("alex-2.zip"), "the faulty one is not fetched again")
-	_downloader.engine_level = 2
+	_downloader.engine_level += 1
 	await _check()
 	is_true(_server.asked.has("alex-2.zip"), "but a newer game gives it another chance")
 

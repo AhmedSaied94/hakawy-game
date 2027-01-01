@@ -11,38 +11,11 @@ const HOT_CUPS: PackedStringArray = ["glass", "cup", "mug", "plate"]
 static var _cups: Dictionary[String, Mesh] = {}
 
 
-## A round marble top on one iron leg with three feet.
-static func table() -> Mesh:
-	var shapes := Shapes.new()
-	shapes.cylinder(CafePaint.marble, TABLE_RADIUS, TABLE_RADIUS, 0.035, Vector3(0, TABLE_HEIGHT - 0.017, 0), Vector3.ZERO, 32)
-	shapes.cylinder(CafePaint.maroon, TABLE_RADIUS + 0.02, TABLE_RADIUS - 0.01, 0.05, Vector3(0, TABLE_HEIGHT - 0.045, 0), Vector3.ZERO, 32)
-	shapes.lathe(CafePaint.iron, [Vector2(0.16, 0.8), Vector2(0.05, 0.74), Vector2(0.035, 0.6), Vector2(0.075, 0.5),
-		Vector2(0.035, 0.4), Vector2(0.045, 0.22), Vector2(0.09, 0.14)], Vector3.ZERO, 1.0, 12)
-	# A sugar bowl and an ashtray live on every table.
+## What lives on every table: a sugar bowl and an ashtray.
+static func add_table_things(shapes: Shapes) -> void:
 	shapes.lathe(CafePaint.china, [Vector2(0.001, 0), Vector2(0.05, 0), Vector2(0.065, 0.05), Vector2(0.05, 0.08),
 		Vector2(0.001, 0.09)], Vector3(0.06, TABLE_HEIGHT, 0.02), 1.0, 10)
 	shapes.cylinder(CafePaint.brass, 0.06, 0.05, 0.025, Vector3(-0.09, TABLE_HEIGHT + 0.012, -0.04), Vector3.ZERO, 10)
-	for i in 3:
-		var turn := Vector3(0, TAU * i / 3.0 + 0.5, 0)
-		shapes.pipe(CafePaint.iron, [Vector3(0, 0.2, 0), Vector3(0.18, 0.17, 0), Vector3(0.3, 0.05, 0),
-			Vector3(0.36, 0.03, 0)], 0.03, Vector3.ZERO, turn)
-	return shapes.build()
-
-
-## A bentwood chair with a straw seat. It faces +z.
-static func chair() -> Mesh:
-	var shapes := Shapes.new()
-	shapes.cylinder(CafePaint.straw, 0.25, 0.25, 0.03, Vector3(0, SEAT_HEIGHT - 0.01, 0.02))
-	shapes.cylinder(CafePaint.wood, 0.28, 0.27, 0.05, Vector3(0, SEAT_HEIGHT - 0.04, 0.02))
-	for side: float in [-1.0, 1.0]:
-		shapes.cylinder(CafePaint.wood, 0.026, 0.02, 0.52, Vector3(0.2 * side, 0.26, 0.2), Vector3(-0.08, 0, 0.06 * side), 8)
-		shapes.cylinder(CafePaint.wood, 0.026, 0.02, 0.54, Vector3(0.18 * side, 0.26, -0.21), Vector3(0.12, 0, 0.06 * side), 8)
-	var back: PackedVector3Array = [Vector3(-0.2, 0.52, -0.18), Vector3(-0.24, 0.85, -0.25), Vector3(-0.14, 1.09, -0.3),
-		Vector3(0.14, 1.09, -0.3), Vector3(0.24, 0.85, -0.25), Vector3(0.2, 0.52, -0.18)]
-	shapes.pipe(CafePaint.wood, back, 0.026)
-	shapes.pipe(CafePaint.wood, [Vector3(-0.09, 0.53, -0.2), Vector3(-0.1, 0.8, -0.26), Vector3(0, 0.96, -0.29),
-		Vector3(0.1, 0.8, -0.26), Vector3(0.09, 0.53, -0.2)], 0.018)
-	return shapes.build()
 
 
 static func tray() -> Mesh:

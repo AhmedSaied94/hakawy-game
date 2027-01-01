@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/cafe_page.gd" id="1"]
+[ext_resource type="Script" path="res://game/cafe/cafe_preview.gd" id="2"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="3"]
+
+[node name="CafePage" type="VBoxContainer"]
+size_flags_vertical = 3
+theme_override_constants/separation = 9
+script = ExtResource("1")
+
+[node name="Window" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SegmentWell"
+
+[node name="Preview" type="SubViewportContainer" parent="Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+script = ExtResource("2")
+
+[node name="Tag" type="Label" parent="Window"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_type_variation = &"NewsTag"
+
+[node name="Steps" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"BoardRow"
+
+[node name="Words" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Card/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+
+[node name="Note" type="Label" parent="Card/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Gain" type="Label" parent="Card/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+autowrap_mode = 3
+
+[node name="Buy" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+script = ExtResource("3")

@@ -5,6 +5,9 @@ extends RefCounted
 
 const SMOOTH := 18
 
+## Everything added from now on is moved and turned by this.
+var frame := Transform3D.IDENTITY
+
 var _tools: Dictionary[Material, SurfaceTool] = {}
 
 
@@ -88,7 +91,7 @@ func add(material: Material, mesh: Mesh, at: Vector3, turn := Vector3.ZERO, stre
 	if not _tools.has(material):
 		_tools[material] = SurfaceTool.new()
 		_tools[material].begin(Mesh.PRIMITIVE_TRIANGLES)
-	_tools[material].append_from(mesh, 0, Transform3D(Basis.from_euler(turn) * Basis.from_scale(stretch), at))
+	_tools[material].append_from(mesh, 0, frame * Transform3D(Basis.from_euler(turn) * Basis.from_scale(stretch), at))
 	return self
 
 

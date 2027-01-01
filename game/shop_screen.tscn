@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://art/icons/coin.png" id="2"]
 [ext_resource type="Script" path="res://ui/sign_button.gd" id="4"]
 [ext_resource type="Material" path="res://ui/worn_paint.tres" id="5"]
+[ext_resource type="PackedScene" path="res://game/cafe_page.tscn" id="6"]
 
 [node name="ShopScreen" type="MarginContainer"]
 anchors_preset = 15
@@ -70,7 +71,13 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="CafePage" parent="Column" instance=ExtResource("6")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="Scroll" type="ScrollContainer" parent="Column"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0

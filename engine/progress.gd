@@ -8,6 +8,13 @@ const FILE := "user://progress.json"
 ## A night that was lost, or won before, brings only this part of its money.
 const SHARE := 0.6
 const FAME_PER_STAR := 3
+## Lessons of the first night. Whoever won a night before there were lessons knows them.
+const FIRST_LESSONS: PackedStringArray = ["order", "pay", "change"]
+## Whoever won this many nights needs no lessons at all.
+const OLD_HAND := 6
+## The café of everybody who played before it could be rebuilt looked like its third stage.
+const CAFE := "cafe"
+const CAFE_OF_OLD_PLAYERS := 2
 
 var money := 0
 var fame := 0
@@ -19,6 +26,8 @@ var losses: Dictionary[String, int] = {}
 var upgrades: Dictionary[String, int] = {}
 ## Id of something in the shop to the highest level the player has seen for sale, counted from 1.
 var seen: Dictionary[String, int] = {}
+## What the player was shown how to do, each with a 1.
+var lessons: Dictionary[String, int] = {}
 
 var _file := FILE
 
@@ -145,13 +154,25 @@ func buy(id: String, content: PackContent) -> bool:
 	return true
 
 
+## Does the player know how this is done?
+func knows(lesson: String) -> bool:
+	return lessons.has(lesson) or stars.size() >= OLD_HAND or (FIRST_LESSONS.has(lesson) and not stars.is_empty())
+
+
+func learn(lesson: String) -> void:
+	if not lessons.has(lesson):
+		lessons[lesson] = 1
+		save()
+
+
 ## Written beside the old file first, so a crash in the middle cannot lose everything.
 func save() -> void:
 	var file := FileAccess.open(_file + ".new", FileAccess.WRITE)
 	if file == null:
 		push_error("Cannot save the game: " + error_string(FileAccess.get_open_error()))
 		return
-	var text := JSON.stringify({"money": money, "fame": fame, "stars": stars, "losses": losses, "upgrades": upgrades, "seen": seen})
+	var text := JSON.stringify({"money": money, "fame": fame, "stars": stars, "losses": losses, "upgrades": upgrades, "seen": seen,
+		"lessons": lessons})
 	file.store_string(text)
 	file.close()
 	# On a full phone the file ends up empty or cut short, and Godot reports no error. The old
@@ -177,6 +198,9 @@ func restore() -> void:
 	_take_numbers(data.get("losses"), losses)
 	_take_numbers(data.get("upgrades"), upgrades)
 	_take_numbers(data.get("seen"), seen)
+	_take_numbers(data.get("lessons"), lessons)
+	if not data.has("lessons") and not stars.is_empty() and not upgrades.has(CAFE):
+		upgrades[CAFE] = CAFE_OF_OLD_PLAYERS
 
 
 func _take_numbers(from: Variant, to: Dictionary[String, int]) -> void:

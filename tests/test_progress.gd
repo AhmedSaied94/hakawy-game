@@ -73,10 +73,12 @@ func test_money_of_a_night() -> void:
 
 func test_progress_survives_a_restart() -> void:
 	_settle("cairo-01", 0, true)
+	_progress.learn("power")
 	var again: Node = PROGRESS.new()
 	again._file = FILE
 	again.restore()
 	equal(again.money, _progress.money)
+	is_true(again.lessons.has("power"), "the lesson is not given again")
 	equal(again.stars, _progress.stars)
 	again.free()
 
@@ -177,3 +179,10 @@ func test_a_save_from_before_the_shop_had_news() -> void:
 	equal(_progress.money, 5)
 	equal(_progress.seen.size(), 0, "nothing seen:")
 	is_true(_progress.news(_content).size() > 0, "so there are news")
+	equal(_progress.upgrades.get("cafe"), 2, "the café keeps the look it had:")
+
+
+func test_a_new_player_starts_with_the_first_cafe() -> void:
+	_progress.save()
+	_progress.restore()
+	is_true(not _progress.upgrades.has("cafe"), "a few crates on a corner")

@@ -123,3 +123,4 @@ theme_override_constants/separation = 12
 
 [node name="Voice" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
+bus = &"Voices"

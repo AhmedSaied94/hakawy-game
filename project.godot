@@ -15,11 +15,14 @@ config/name.ios="حكاوي القهاوي"
 run/main_scene="res://game/game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://art/icon.svg"
+config/quit_on_go_back=false
 
 [autoload]
 
 Content="*res://engine/content.gd"
 Progress="*res://engine/progress.gd"
+Settings="*res://engine/settings.gd"
+Sounds="*res://game/sounds.gd"
 MCPScreenshot="*res://addons/godot_mcp/mcp_screenshot_service.gd"
 MCPInputService="*res://addons/godot_mcp/mcp_input_service.gd"
 MCPGameInspector="*res://addons/godot_mcp/mcp_game_inspector_service.gd"

@@ -110,7 +110,7 @@ func test_the_tray_carries_what_the_waiter_has() -> void:
 
 func test_the_room_can_be_built_for_every_number_of_tables() -> void:
 	for count in range(2, CafeFloor.MAX_TABLES + 1):
-		var room := CafeRoom.new(CafeFloor.new(count), null, count % 2 == 0)
+		var room := CafeRoom.new(CafeFloor.new(count), Content.stage(count), null, count % 2 == 0)
 		add_child(room)
 		is_true(room.get_child_count() > 10, "there is a room")
 
@@ -121,11 +121,12 @@ func test_everything_the_shop_sells_can_be_shown() -> void:
 		var look := feature.trim_prefix("look.")
 		for tables in [2, 8]:
 			var seen := 0
-			for kind: GDScript in [BoughtThings, DecorThings]:
-				var things: Node3D = kind.new(CafeFloor.new(tables), {look: 8} as Dictionary[String, int])
+			var plan := CafeFloor.new(tables)
+			var looks: Dictionary[String, int] = {look: 8}
+			for things: Node3D in [BoughtThings.new(plan, looks, Content.stage(0)), DecorThings.new(plan, looks)]:
 				seen += things.get_child_count()
 				things.free()
-			is_true(seen > 0, "%s with %d tables" % [look, tables])
+			is_true(seen > 0 or look == "stage", "%s with %d tables" % [look, tables])
 
 
 func test_every_event_can_be_seen() -> void:

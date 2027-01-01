@@ -112,6 +112,14 @@ func _add_choices() -> void:
 	_states(&"Segment", empty, empty, brass, empty)
 	_text(&"Segment", _bold, 16, _colors.cream, Color("3a1406"))
 
+	# One step of a long way: behind the player, or still ahead.
+	_button(&"StepDone", _colors.amber, Color("6e3f10"), Color("3a1c06"), 24, [6, 6, 6, 8], 4)
+	_button(&"StepAhead", _colors.card2, _colors.dark, _colors.cream, 24, [6, 6, 6, 8], 4)
+	for type: StringName in [&"StepDone", &"StepAhead"]:
+		_theme.set_stylebox(&"pressed", type, picked)
+		for key in ["font_pressed_color", "font_hover_pressed_color"]:
+			_theme.set_color(key, type, _colors.ink)
+
 
 func _add_bars() -> void:
 	var knob: Texture2D = load("res://art/ui/knob.svg")

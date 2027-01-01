@@ -34,6 +34,7 @@ script = ExtResource("glass")
 [node name="Pour" type="Button" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2
+metadata/is_heard = true
 custom_minimum_size = Vector2(0, 76)
 text = "دوس وافضل دايس"
 script = ExtResource("sign")
