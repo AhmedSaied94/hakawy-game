@@ -1,0 +1,383 @@
+class_name PackChecker
+extends RefCounted
+## Reads through a pack before it is used and lists everything that is wrong with it.
+##
+## It also finds the lowest engine level the pack needs, from what the pack uses. The
+## pack builder writes that number down, so nobody has to remember it.
+
+## Lowest and highest allowed value of every number.
+const NIGHT_NUMBERS := {"reward": [0, 100000]}
+const SHIFT_NUMBERS := {
+	"seconds": [20, 600], "tables": [2, 8], "gap": [0.5, 60], "patience": [0.1, 10], "groups": [0, 1],
+	"stoves": [1, 8], "perfect": [0, 1], "combo": [1, 99], "happy": [0, 100],
+}
+const EFFECT_NUMBERS := {
+	"patience": [0.1, 10], "gap": [0.1, 10], "tips": [0, 10], "young_tips": [0, 10], "speed": [-0.9, 5],
+	"seconds": [-60, 300], "cost": [0, 10000], "bonus": [0, 10000], "fame": [-100, 100], "stoves": [0, 5],
+	"tables": [-3, 3], "torch": [0, 1], "goal": [0.1, 5], "tray": [0, 3], "brewing": [0.2, 3], "rounds": [0, 1],
+	"helper": [0, 1], "cashier": [0, 1],
+}
+## What the shop may sell, for each level. Nothing here can hurt, because it cannot be sold back.
+## Money, time and goals belong to one night, so they are not for sale.
+const UPGRADE_NUMBERS := {
+	"patience": [1, 1.5], "gap": [0.8, 1], "tips": [1, 2], "young_tips": [1, 2], "speed": [0, 0.5], "stoves": [0, 3],
+	"tables": [0, 3], "torch": [0, 1], "tray": [0, 3], "brewing": [0.7, 1], "rounds": [0, 0.5],
+	"helper": [0, 1], "cashier": [0, 1],
+}
+const UPGRADE_KEYS: PackedStringArray = ["name", "note", "prices", "nights", "effect", "look", "shelf", "adds", "needs"]
+const MOST_LEVELS := 8
+## Lowest and highest count that a good player can reach, for each kind of goal.
+const GOAL_COUNTS := {
+	"serve": [1, 300], "money": [1, 100000], "tips": [1, 50000], "sell": [1, 150], "run": [1, 99], "perfect": [1, 30],
+	"drum": [1, 60], "joy": [1, 95], "vip": [6, 300], "lost": [0, 100],
+}
+const NIGHT_KEYS: PackedStringArray = ["id", "place", "title", "time", "mood", "talk", "question", "choices", "shop", "reward", "goal", "shift"]
+const SHIFT_KEYS: PackedStringArray = ["seconds", "tables", "gap", "patience", "groups", "rush", "stoves", "perfect", "combo", "happy", "menu", "people", "events", "vip"]
+
+## A table has four chairs.
+const MOST_FRIENDS := 4
+## All icons of drinks are in memory at the same time.
+const MOST_DRINKS := 60
+const ICON_PIXELS := 512
+const PORTRAIT_PIXELS := 1024
+
+var problems: PackedStringArray = []
+## The lowest engine level that knows everything the pack uses.
+var level := 1
+
+## Names the pack may use: its own and those of the packs before it.
+var _drinks: Dictionary = {}
+var _people: Dictionary = {}
+var _places: Dictionary = {}
+var _upgrades: Dictionary = {}
+var _knows_names := false
+
+
+## Checks a whole pack. [param content] holds what the packs before it bring; leave it out to
+## check the pack alone, without looking up names that may live in another pack.
+static func check(files: PackFiles, content: PackContent = null) -> PackChecker:
+	var checker := PackChecker.new()
+	var own := PackContent.new()
+	checker.problems.append_array(own.add(files))
+	if checker.problems.is_empty():
+		checker._read(files, own, content)
+	return checker
+
+
+func _read(files: PackFiles, own: PackContent, before: PackContent) -> void:
+	_knows_names = before != null
+	if before:
+		_drinks = own.drinks.merged(before.drinks)
+		_people = own.people.merged(before.people)
+		_places = own.places.merged(before.places)
+		_upgrades = own.upgrades.merged(before.upgrades)
+	for part: String in PackContent.PARTS:
+		if own.get(part):
+			_uses("part." + part, part)
+	if own.drinks.size() > MOST_DRINKS:
+		_problem("drinks", "at most %d in one pack" % MOST_DRINKS)
+	for key in own.drinks:
+		_check_drink(own.drinks[key], "drink " + key)
+	for key in own.people:
+		_check_person(own.people[key], "person " + key)
+	for group: Variant in own.groups:
+		_names(group, _people, "groups")
+		if group is Array and group.size() > MOST_FRIENDS:
+			_problem("groups", "at most %d can sit at a table" % MOST_FRIENDS)
+	for key in own.places:
+		_text(own.places[key], "name", "place " + key)
+		_text(own.places[key], "area", "place " + key)
+		_number(own.places[key], "order", "place " + key, 1, 1000)
+	for key in own.nights:
+		_check_night(own.nights[key], key)
+	for key in own.upgrades:
+		_check_upgrade(own.upgrades[key], "upgrade " + key)
+		if _needs_itself(key):
+			_problem("upgrade " + key, "it waits for itself")
+	_check_pictures(files, own)
+
+
+## Everything new must come with its picture, and people with their body too.
+func _check_pictures(files: PackFiles, own: PackContent) -> void:
+	var wanted: PackedStringArray = []
+	for key in own.drinks:
+		if not CafeArt.DRINKS.has(key):
+			wanted.append("art/drinks/" + key)
+	for key in own.people:
+		wanted.append("art/people/" + key)
+	for key in own.upgrades:
+		# Something to eat or drink has a picture already.
+		if not own.upgrades[key].has("adds"):
+			wanted.append("art/upgrades/" + key)
+	for key in own.places:
+		wanted.append_array(["art/places/%s_day" % key, "art/places/%s_night" % key])
+	for key in own.people:
+		if not files.has("art/people/%s.person" % key):
+			_problem("person " + key, "the body is missing: art/people/%s.person" % key)
+	for name in wanted:
+		if not files.has_picture(name):
+			_problem(name, "the picture is missing")
+			continue
+		var most := PORTRAIT_PIXELS if name.begins_with("art/people/") else ICON_PIXELS
+		if name.begins_with("art/places/"):
+			most = PackFiles.MOST_PIXELS
+		var pixels := files.picture_size(name)
+		if pixels.x < 1 or pixels.y < 1 or maxi(pixels.x, pixels.y) > most:
+			_problem(name, "the picture must be a webp or png of at most %d pixels" % most)
+
+
+func _check_drink(drink: Dictionary, where: String) -> void:
+	_text(drink, "name", where)
+	_number(drink, "price", where, 1, 10000)
+	_number(drink, "time", where, 0.1, 60)
+	if drink.has("cup"):
+		_uses("cup." + str(drink.cup), where)
+	if drink.has("color") and (drink.color is not String or not Color.html_is_valid(drink.color)):
+		_problem(where, "color must be written like a8380e")
+
+
+func _check_person(person: Dictionary, where: String) -> void:
+	_text(person, "name", where)
+	for key in ["patience", "tips"]:
+		if person.has(key):
+			_number(person, key, where, 0.1, 10)
+
+
+func _check_night(night: Dictionary, where: String) -> void:
+	_known_keys(night, NIGHT_KEYS, "night", where)
+	for key in ["place", "title", "question", "shop"]:
+		_text(night, key, where)
+	_known(night.get("place"), _places, where)
+	_numbers(night, NIGHT_NUMBERS, where)
+	if night.get("time") not in ["day", "night"]:
+		_problem(where, "time must be day or night")
+	if night.has("mood"):
+		_uses("mood." + str(night.mood), where)
+	_check_talk(night.get("talk"), where)
+	_check_choices(night.get("choices"), where)
+	_check_goal(night.get("goal"), where)
+	_check_shift(night.get("shift"), where)
+	if problems.is_empty():
+		_check_can_be_won(night, where)
+
+
+func _check_talk(talk: Variant, where: String) -> void:
+	if talk is not Array or talk.is_empty():
+		_problem(where, "talk is empty")
+		return
+	for line: Variant in talk:
+		_check_line(line, where)
+
+
+## One spoken line: [who, words].
+func _check_line(line: Variant, where: String) -> void:
+	if line is not Array or line.size() != 2 or line[0] is not String or line[1] is not String or line[1].is_empty():
+		_problem(where, "a line must be [who, words]")
+		return
+	_known(line[0], _people, where)
+
+
+func _check_choices(choices: Variant, where: String) -> void:
+	if choices is not Array or choices.size() < 2 or choices.size() > 3:
+		_problem(where, "there must be two or three choices")
+		return
+	for choice: Variant in choices:
+		if choice is not Dictionary or choice.get("effect") is not Dictionary:
+			_problem(where, "a choice needs text, note, reply and effect")
+			continue
+		_text(choice, "text", where)
+		_text(choice, "note", where)
+		_check_line(choice.get("reply"), where)
+		_check_effect(choice.effect, where)
+
+
+## Other things that must be bought first: their id to their level.
+func _check_needs(needs: Variant, where: String) -> void:
+	if needs is not Dictionary:
+		_problem(where, "needs must be a group of levels")
+		return
+	for id: Variant in needs:
+		_known(id, _upgrades, where)
+		var prices: Variant = _upgrades[id].get("prices") if _upgrades.get(id) is Dictionary else null
+		_number(needs, id, where, 1, prices.size() if prices is Array and prices else MOST_LEVELS)
+
+
+## Two things that wait for each other could never be bought.
+func _needs_itself(id: String) -> bool:
+	var found: Array = []
+	var next: Array = [id]
+	while next:
+		var upgrade: Variant = _upgrades.get(next.pop_back())
+		var needs: Variant = upgrade.get("needs") if upgrade is Dictionary else null
+		for other: Variant in (needs if needs is Dictionary else {}):
+			if other is String and other == id:
+				return true
+			if other not in found:
+				found.append(other)
+				next.append(other)
+	return false
+
+
+func _check_effect(effect: Dictionary, where: String) -> void:
+	for key: Variant in effect:
+		_uses("effect." + str(key), where)
+		if EFFECT_NUMBERS.has(key):
+			_number(effect, key, where, EFFECT_NUMBERS[key][0], EFFECT_NUMBERS[key][1])
+
+
+## Something the shop sells. Its effect counts once for every level.
+func _check_upgrade(upgrade: Dictionary, where: String) -> void:
+	_known_keys(upgrade, UPGRADE_KEYS, "upgrade", where)
+	_text(upgrade, "name", where)
+	_text(upgrade, "note", where)
+	var prices: Variant = upgrade.get("prices")
+	if prices is not Array or prices.is_empty() or prices.size() > MOST_LEVELS:
+		_problem(where, "there must be a price for each of 1 to %d levels" % MOST_LEVELS)
+		return
+	var nights: Variant = upgrade.get("nights", prices.map(func(_price: Variant) -> int: return 0))
+	if nights is not Array or nights.size() != prices.size():
+		_problem(where, "nights must have a number for each level")
+		return
+	for i in prices.size():
+		_number({"price": prices[i]}, "price", where, 1, 1000000)
+		_number({"nights": nights[i]}, "nights", where, 0, 10000)
+	for key in ["look", "shelf"]:
+		if upgrade.has(key):
+			_uses("%s.%s" % [key, upgrade[key]], where)
+	if upgrade.has("adds"):
+		_known(upgrade.adds, _drinks, where)
+	_check_needs(upgrade.get("needs", {}), where)
+	if upgrade.get("effect") is not Dictionary or upgrade.effect.is_empty():
+		_problem(where, "effect is missing")
+		return
+	for key: Variant in upgrade.effect:
+		_uses("effect." + str(key), where)
+		if UPGRADE_NUMBERS.has(key):
+			_number(upgrade.effect, key, where, UPGRADE_NUMBERS[key][0], UPGRADE_NUMBERS[key][1])
+		else:
+			_problem(where, "the shop cannot sell " + str(key))
+
+
+func _check_goal(goal: Variant, where: String) -> void:
+	if goal is not Dictionary:
+		_problem(where, "goal is missing")
+		return
+	_uses("goal." + str(goal.get("kind")), where)
+	var counts: Array = GOAL_COUNTS.get(goal.get("kind"), [1, 1])
+	_number(goal, "count", where, counts[0], counts[1])
+	_text(goal, "text", where)
+	if goal.get("kind") == "sell" or goal.has("drink"):
+		_known(goal.get("drink"), _drinks, where)
+	if goal.has("lost_max"):
+		_number(goal, "lost_max", where, 0, 100)
+
+
+func _check_shift(shift: Variant, where: String) -> void:
+	if shift is not Dictionary:
+		_problem(where, "shift is missing")
+		return
+	_known_keys(shift, SHIFT_KEYS, "shift", where)
+	_numbers(shift, SHIFT_NUMBERS, where)
+	if shift.get("rush") is not bool:
+		_problem(where, "rush must be true or false")
+	_names(shift.get("menu"), _drinks, where)
+	_names(shift.get("people"), _people, where)
+	if shift.get("events") is not Array:
+		_problem(where, "events must be a list")
+		return
+	for event: Variant in shift.events:
+		if event is not Dictionary:
+			_problem(where, "an event needs kind and at")
+			continue
+		_uses("event." + str(event.get("kind")), where)
+		_number(event, "at", where, 0, 600)
+	if shift.has("vip"):
+		_check_vip(shift.vip, where)
+
+
+## A night nobody can win would close every night after it.
+func _check_can_be_won(night: Dictionary, where: String) -> void:
+	var goal: Dictionary = night.goal
+	var shift: Dictionary = night.shift
+	var vip: Dictionary = shift.get("vip", {})
+	# An answer of the player can make the night shorter.
+	var shortest: float = shift.seconds + night.choices.map(func(choice: Dictionary) -> float: return choice.effect.get("seconds", 0.0)).min()
+	match goal.kind:
+		"vip" when vip.is_empty():
+			_problem(where, "a vip goal needs a vip")
+		"drum" when not shift.events.any(func(event: Dictionary) -> bool: return event.kind == "drum"):
+			_problem(where, "a drum goal needs a drum event")
+		"sell" when goal.get("drink") not in shift.menu:
+			_problem(where, "what is to be sold must be on the menu")
+		"perfect" when shift.perfect <= 0 and not vip.get("perfect", false):
+			_problem(where, "a perfect goal needs orders to pour")
+	for event: Dictionary in shift.events:
+		if event.at >= shortest:
+			_problem(where, "an event comes after the end")
+	if vip and vip.after * shift.gap > shortest / 2.0:
+		_problem(where, "the vip comes too late to be served")
+
+
+func _check_vip(vip: Variant, where: String) -> void:
+	if vip is not Dictionary:
+		_problem(where, "vip must be a group of fields")
+		return
+	_text(vip, "who", where)
+	_known(vip.get("who"), _people, where)
+	_number(vip, "after", where, 0, 100)
+	if vip.has("drink"):
+		_known(vip.drink, _drinks, where)
+	for key in ["perfect", "double"]:
+		if vip.get(key, false) is not bool:
+			_problem(where, "vip.%s must be true or false" % key)
+
+
+## Remembers the engine level of a feature. A feature no engine knows is a mistake in the pack.
+func _uses(feature: String, where: String) -> void:
+	var needed := EngineInfo.level_of(feature)
+	if needed == 0:
+		_problem(where, "the engine does not know " + feature)
+	level = maxi(level, needed)
+
+
+## A field that is not in [param keys] came with a later engine, or is a typing mistake.
+func _known_keys(data: Dictionary, keys: PackedStringArray, part: String, where: String) -> void:
+	for key: Variant in data:
+		if key not in keys:
+			_uses("%s.%s" % [part, key], where)
+
+
+func _numbers(data: Dictionary, ranges: Dictionary, where: String) -> void:
+	for key: String in ranges:
+		_number(data, key, where, ranges[key][0], ranges[key][1])
+
+
+func _number(data: Variant, key: String, where: String, low: float, high: float) -> void:
+	var value: Variant = data.get(key) if data is Dictionary else null
+	if (value is not float and value is not int) or value < low or value > high:
+		_problem(where, "%s must be a number from %s to %s" % [key, low, high])
+
+
+func _text(data: Variant, key: String, where: String) -> void:
+	var value: Variant = data.get(key) if data is Dictionary else null
+	if value is not String or value.is_empty():
+		_problem(where, key + " is missing")
+
+
+func _names(list: Variant, pool: Dictionary, where: String) -> void:
+	if list is not Array or list.is_empty():
+		_problem(where, "a list of names is empty")
+		return
+	for name: Variant in list:
+		_known(name, pool, where)
+
+
+func _known(name: Variant, pool: Dictionary, where: String) -> void:
+	if name is not String:
+		_problem(where, "a name must be text")
+	elif _knows_names and not pool.has(name):
+		_problem(where, "nobody and nothing is called " + name)
+
+
+func _problem(where: String, what: String) -> void:
+	problems.append("%s: %s" % [where, what])

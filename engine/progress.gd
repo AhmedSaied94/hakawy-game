@@ -1,0 +1,190 @@
+extends Node
+## What the player has reached: money, fame, the stars of every night and what was bought.
+## Autoloaded as Progress.
+
+signal changed
+
+const FILE := "user://progress.json"
+## A night that was lost, or won before, brings only this part of its money.
+const SHARE := 0.6
+const FAME_PER_STAR := 3
+
+var money := 0
+var fame := 0
+## Night id to its best stars. A night that is not here was never won.
+var stars: Dictionary[String, int] = {}
+## Night id to how often it was lost since it was last won.
+var losses: Dictionary[String, int] = {}
+## Id of something from the shop to its level.
+var upgrades: Dictionary[String, int] = {}
+## Id of something in the shop to the highest level the player has seen for sale, counted from 1.
+var seen: Dictionary[String, int] = {}
+
+var _file := FILE
+
+
+func _ready() -> void:
+	restore()
+
+
+## A night opens when the one before it is won. The first night of a place needs the last
+## one of the place before, so nothing can be skipped while a pack is still on its way.
+func is_open(night_id: String, content: PackContent) -> bool:
+	var place: String = content.nights[night_id].place
+	var nights := content.nights_of(place)
+	var number := nights.find(night_id)
+	if number > 0:
+		return stars.has(nights[number - 1])
+	var order := int(content.places[place].order)
+	if order == 1:
+		return true
+	for other in content.places:
+		if int(content.places[other].order) == order - 1:
+			var before := content.nights_of(other)
+			return not before.is_empty() and stars.has(before[-1])
+	return false
+
+
+## Books a finished night. Returns the money lines to show: [[what, how much], ...].
+func settle(night: Dictionary, setup: ShiftSetup, result: ShiftResult) -> Array:
+	var is_first_win := result.is_won and not stars.has(night.id)
+	var earned := result.money if is_first_win else roundi(result.money * SHARE)
+	var lines := [["مكسب الوردية", earned]]
+	if result.is_won and setup.bonus:
+		lines.append(["مكافأة قرارك", setup.bonus])
+	if setup.cost:
+		lines.append(["مصاريف قرارك", -setup.cost])
+	if is_first_win:
+		lines.append(["جايزة الليلة", int(night.reward)])
+	for line: Array in lines:
+		money += line[1]
+	money = maxi(0, money)
+	if result.is_won:
+		fame += FAME_PER_STAR * result.stars() + (setup.fame if is_first_win else 0)
+		stars[night.id] = maxi(result.stars(), stars.get(night.id, 0))
+		losses.erase(night.id)
+	else:
+		fame -= 1
+		losses[night.id] = losses.get(night.id, 0) + 1
+	fame = maxi(0, fame)
+	save()
+	changed.emit()
+	return lines
+
+
+## Pictures of the places where every night is won, oldest first.
+func photos(from: Node) -> Array[Texture2D]:
+	var found: Array[Texture2D] = []
+	for place: String in from.all.places_in_order():
+		var nights: PackedStringArray = from.all.nights_of(place)
+		if nights and Array(nights).all(func(id: String) -> bool: return stars.has(id)):
+			var picture: Texture2D = from.place_picture(place, "day")
+			if picture:
+				found.append(picture)
+	return found
+
+
+func all_stars() -> int:
+	return stars.values().reduce(func(sum: int, count: int) -> int: return sum + count, 0)
+
+
+## What the next level of something in the shop costs, or -1 if there is none.
+func price_of(id: String, content: PackContent) -> int:
+	var prices: Array = content.upgrades[id].prices
+	var level: int = upgrades.get(id, 0)
+	return int(prices[level]) if level < prices.size() else -1
+
+
+## How many more nights must be won before the shop has the next level.
+func nights_until(id: String, content: PackContent) -> int:
+	var nights: Array = content.upgrades[id].get("nights", [])
+	var level: int = upgrades.get(id, 0)
+	return maxi(0, int(nights[level]) - stars.size()) if level < nights.size() else 0
+
+
+func can_buy(id: String, content: PackContent) -> bool:
+	var price := price_of(id, content)
+	return price > 0 and price <= money and is_for_sale(id, content)
+
+
+## Could it be bought with enough money?
+func is_for_sale(id: String, content: PackContent) -> bool:
+	return price_of(id, content) > 0 and nights_until(id, content) == 0 and missing_for(id, content).is_empty()
+
+
+## What must be bought before it, as [id, level], or an empty list.
+func missing_for(id: String, content: PackContent) -> Array:
+	var needs: Dictionary = content.upgrades[id].get("needs", {})
+	for other: String in needs:
+		if upgrades.get(other, 0) < needs[other]:
+			return [other, int(needs[other])]
+	return []
+
+
+## Things for sale that the player has not seen in the shop yet.
+func news(content: PackContent) -> PackedStringArray:
+	return PackedStringArray(content.upgrades.keys().filter(func(id: String) -> bool:
+		return is_for_sale(id, content) and seen.get(id, 0) <= upgrades.get(id, 0)))
+
+
+## The player looked around in the shop.
+func see_all(content: PackContent) -> void:
+	for id in news(content):
+		seen[id] = upgrades.get(id, 0) + 1
+	save()
+
+
+## Returns false if it is not for sale, or too expensive.
+func buy(id: String, content: PackContent) -> bool:
+	if not can_buy(id, content):
+		return false
+	money -= price_of(id, content)
+	upgrades[id] = upgrades.get(id, 0) + 1
+	save()
+	changed.emit()
+	return true
+
+
+## Written beside the old file first, so a crash in the middle cannot lose everything.
+func save() -> void:
+	var file := FileAccess.open(_file + ".new", FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot save the game: " + error_string(FileAccess.get_open_error()))
+		return
+	var text := JSON.stringify({"money": money, "fame": fame, "stars": stars, "losses": losses, "upgrades": upgrades, "seen": seen})
+	file.store_string(text)
+	file.close()
+	# On a full phone the file ends up empty or cut short, and Godot reports no error. The old
+	# file is worth more than that, so read the new one back first.
+	if FileAccess.get_file_as_string(_file + ".new") != text:
+		push_error("Cannot save the game: the file could not be written")
+		return
+	var error := DirAccess.rename_absolute(_file + ".new", _file)
+	if error != OK:
+		push_error("Cannot save the game: " + error_string(error))
+
+
+func restore() -> void:
+	if not FileAccess.file_exists(_file):
+		return
+	var data: Variant = PackFiles.parse(FileAccess.get_file_as_bytes(_file))
+	if data is not Dictionary:
+		push_error("The saved game cannot be read. Starting over.")
+		return
+	money = maxi(0, _number(data.get("money")))
+	fame = maxi(0, _number(data.get("fame")))
+	_take_numbers(data.get("stars"), stars)
+	_take_numbers(data.get("losses"), losses)
+	_take_numbers(data.get("upgrades"), upgrades)
+	_take_numbers(data.get("seen"), seen)
+
+
+func _take_numbers(from: Variant, to: Dictionary[String, int]) -> void:
+	to.clear()
+	if from is Dictionary:
+		for id: String in from:
+			to[id] = maxi(0, _number(from[id]))
+
+
+func _number(value: Variant) -> int:
+	return int(value) if value is float or value is int else 0

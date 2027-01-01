@@ -1,0 +1,153 @@
+{
+	"slip": {
+		"name": "شبشب زيكا",
+		"note": "زيكا يجري أسرع",
+		"shelf": "tools",
+		"prices": [60, 700, 4400, 7000, 9300, 12500, 15500],
+		"nights": [0, 4, 22, 70, 176, 260, 308],
+		"effect": {"speed": 0.13}
+	},
+	"tray": {
+		"name": "صينية نحاس",
+		"note": "زيكا يشيل طلب زيادة",
+		"shelf": "tools",
+		"prices": [90, 850, 6000, 14000, 17500],
+		"nights": [0, 6, 34, 118, 224],
+		"effect": {"tray": 1}
+	},
+	"grind": {
+		"name": "مطحنة بن",
+		"note": "كل الطلبات تجهز أسرع",
+		"shelf": "tools",
+		"prices": [750, 1250, 6000, 12500, 15500, 19500],
+		"nights": [2, 10, 52, 166, 257, 305],
+		"effect": {"brewing": 0.9},
+		"look": "grinder"
+	},
+	"table": {
+		"name": "ترابيزة وكراسي",
+		"note": "مكان لزباين زيادة. القهوة تساع 8",
+		"shelf": "tools",
+		"prices": [800, 1450, 6900],
+		"nights": [3, 11, 28],
+		"effect": {"tables": 1}
+	},
+	"stove": {
+		"name": "وابور تاني",
+		"note": "طلب زيادة على النار في نفس الوقت",
+		"shelf": "tools",
+		"prices": [850, 3100, 16000, 21000, 29500],
+		"nights": [4, 17, 94, 202, 286],
+		"effect": {"stoves": 1},
+		"look": "stove"
+	},
+	"lantern": {
+		"name": "فوانيس نحاس",
+		"note": "القهوة تنوّر لما الكهربا تقطع",
+		"shelf": "tools",
+		"prices": [600],
+		"nights": [5],
+		"effect": {"torch": 1},
+		"look": "lanterns"
+	},
+	"fan": {
+		"name": "مروحة سقف",
+		"note": "الجو يروق، والزبون يستنى أكتر",
+		"shelf": "tools",
+		"prices": [800, 5200, 15500, 19500, 24500],
+		"nights": [6, 40, 142, 227, 275],
+		"effect": {"patience": 1.07},
+		"look": "fan"
+	},
+	"cush": {
+		"name": "كراسي بمساند",
+		"note": "الزبون يرتاح ويطلب تاني وتالت",
+		"shelf": "tools",
+		"prices": [850, 5800, 9000, 12500],
+		"nights": [7, 58, 173, 269],
+		"effect": {"rounds": 0.1},
+		"look": "cushions"
+	},
+	"till": {
+		"name": "ماكينة حساب",
+		"note": "البقشيش يزيد",
+		"shelf": "tools",
+		"prices": [1000, 13500, 17000, 21000, 26000],
+		"nights": [8, 82, 179, 263, 311],
+		"effect": {"tips": 1.1},
+		"look": "till"
+	},
+	"tv": {
+		"name": "تليفزيون",
+		"note": "زباين أكتر تيجي على الماتش",
+		"shelf": "tools",
+		"prices": [1250, 15000, 19000],
+		"nights": [10, 106, 221],
+		"effect": {"gap": 0.95},
+		"look": "tv"
+	},
+	"grill": {
+		"name": "شواية فحم",
+		"note": "عم صابر يشوي، وأكلات جديدة تنزل المنيو",
+		"shelf": "tools",
+		"prices": [2050, 15500, 26000],
+		"nights": [13, 154, 238],
+		"effect": {"brewing": 0.97},
+		"look": "grill"
+	},
+	"case": {
+		"name": "فاترينة حلويات",
+		"note": "تتفرج عليها، وحلويات جديدة تنزل المنيو",
+		"shelf": "tools",
+		"prices": [4100, 6700, 15500],
+		"nights": [18, 64, 214],
+		"effect": {"tips": 1.04},
+		"look": "case"
+	},
+	"helper": {
+		"name": "سمير، صبي تاني",
+		"note": "ياخد الطلبات لو نسيت ترابيزة",
+		"shelf": "tools",
+		"prices": [8600, 24000, 30000],
+		"nights": [46, 190, 272],
+		"effect": {"helper": 1},
+		"look": "helper"
+	},
+	"cashier": {
+		"name": "عواطف على الكاشير",
+		"note": "تحاسب الزباين لو انشغلت",
+		"shelf": "tools",
+		"prices": [19500, 24500, 30500],
+		"nights": [130, 250, 298],
+		"effect": {"cashier": 1},
+		"look": "cashier"
+	},
+	"make_yansoon": {
+		"name": "ينسون",
+		"note": "ينزل المنيو في كل محافظة، الطلب بـ 14 ج",
+		"shelf": "menu",
+		"adds": "yansoon",
+		"prices": [490],
+		"nights": [1],
+		"effect": {"tips": 1.01}
+	},
+	"make_helba": {
+		"name": "حلبة",
+		"note": "ينزل المنيو في كل محافظة، الطلب بـ 18 ج",
+		"shelf": "menu",
+		"adds": "helba",
+		"prices": [600],
+		"nights": [5],
+		"effect": {"tips": 1.01}
+	},
+	"make_mahwg": {
+		"name": "قهوة محوّجة",
+		"note": "ينزل المنيو في كل محافظة، الطلب بـ 24 ج",
+		"shelf": "menu",
+		"adds": "mahwg",
+		"prices": [900],
+		"nights": [9],
+		"effect": {"tips": 1.01},
+		"needs": {"grind": 1}
+	}
+}

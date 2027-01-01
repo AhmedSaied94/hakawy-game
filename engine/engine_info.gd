@@ -1,0 +1,32 @@
+class_name EngineInfo
+## What this copy of the game can play. Packs are matched against it.
+##
+## A pack may only use what is listed here. When the engine learns something new,
+## raise [constant LEVEL] by one and list the new thing with that number. Never remove
+## or change an old line: packs that are already on players' phones depend on it.
+
+## Goes up by one with every game release that can do more than the one before.
+const LEVEL := 1
+
+## Everything a pack can ask for, and the engine level that brought it.
+const FEATURES: Dictionary[String, int] = {
+	"part.drinks": 1, "part.people": 1, "part.groups": 1, "part.places": 1, "part.nights": 1, "part.upgrades": 1,
+	"cup.glass": 1, "cup.tall": 1, "cup.cup": 1, "cup.mug": 1, "cup.shisha": 1, "cup.plate": 1, "cup.slice": 1, "cup.bowl": 1,
+	"goal.serve": 1, "goal.money": 1, "goal.perfect": 1, "goal.vip": 1, "goal.lost": 1, "goal.drum": 1, "goal.joy": 1,
+	"goal.run": 1, "goal.tips": 1, "goal.sell": 1,
+	"event.ball": 1, "event.cat": 1, "event.dark": 1, "event.drum": 1,
+	"event.bus": 1, "event.goat": 1, "event.coal": 1, "event.inspector": 1, "event.wind": 1, "event.hawi": 1,
+	"mood.rain": 1, "mood.party": 1, "mood.dark": 1, "mood.sand": 1,
+	"effect.patience": 1, "effect.gap": 1, "effect.tips": 1, "effect.young_tips": 1, "effect.speed": 1,
+	"effect.seconds": 1, "effect.cost": 1, "effect.bonus": 1, "effect.fame": 1, "effect.stoves": 1,
+	"effect.tables": 1, "effect.torch": 1, "effect.goal": 1, "effect.tray": 1, "effect.brewing": 1, "effect.rounds": 1, "effect.helper": 1, "effect.cashier": 1,
+	"shelf.tools": 1, "shelf.menu": 1, "shelf.decor": 1,
+	"look.grinder": 1, "look.fan": 1, "look.lanterns": 1, "look.stove": 1, "look.cushions": 1, "look.till": 1, "look.tv": 1,
+	"look.grill": 1, "look.case": 1, "look.helper": 1, "look.cashier": 1, "look.plants": 1, "look.lights": 1, "look.sign": 1,
+	"look.gramophone": 1, "look.lamps": 1, "look.rug": 1, "look.fountain": 1,
+}
+
+
+## The engine level that can do [param feature], or 0 if no engine can.
+static func level_of(feature: String) -> int:
+	return FEATURES.get(feature, 0)

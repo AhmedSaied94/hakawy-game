@@ -1,0 +1,163 @@
+class_name ShiftSetup
+extends RefCounted
+## Everything a shift needs to know before the door opens.
+##
+## Comes from a night in a pack, the player's choice, and how often the night was lost.
+
+## Losing a night makes it a little easier, up to this many times.
+const MAX_HELP := 4
+## Part of the goal for each kind that gets smaller when a night was lost.
+const HELP_STEP := 0.1
+## The same for the drum: beginners lose those nights the most.
+const DRUM_HELP_STEP := 0.2
+
+var seconds := 80.0
+var tables := 3
+## Average seconds between two parties.
+var gap := 4.6
+## Times the usual patience.
+var patience := 1.0
+## How often people come with friends, from 0 to 1.
+var groups := 0.6
+## Two busy stretches during the shift.
+var rush := false
+## Orders on the stove at one time.
+var stoves := 1
+## Orders the waiter can carry.
+var tray := 2
+## Times the usual time on the stove.
+var brewing := 1.0
+## How often a party orders again, from 0 to 1.
+var rounds := 0.35
+## How often an order must be poured by hand.
+var perfect := 0.0
+## The best run of orders and the joy that earn a star each.
+var combo := 8
+var happy := 80
+var tips := 1.0
+var young_tips := 1.0
+## The second waiter and the cashier, from 0 to 3. See [Shift].
+var helper := 0
+var cashier := 0
+## Added to the waiter's speed: 0.15 is 15% faster.
+var speed := 0.0
+## A power cut is easier to bear.
+var torch := false
+## Money that goes out or comes in when the night ends.
+var cost := 0
+var bonus := 0
+var fame := 0
+
+var goal_kind := "serve"
+var goal_count := 1
+## The most guests that may walk out, or -1 if it does not matter.
+var lost_max := -1
+var goal_text := ""
+## What a "sell" goal counts.
+var goal_drink := ""
+
+var menu: PackedStringArray = []
+## What the player learned to make, and offers everywhere beside the menu of the night.
+var recipes: PackedStringArray = []
+var people: PackedStringArray = []
+## [{kind, at}], earliest first.
+var events: Array = []
+var vip: Dictionary = {}
+## What the player bought and can see in the café: its look to its level.
+var looks: Dictionary[String, int] = {}
+
+## Facts about the drinks and the people, from the packs.
+var content: PackContent
+
+
+## [param choice] is the number of the player's answer, [param losses] how often in a row
+## this night was lost, [param owned] the level of everything bought in the shop.
+static func from_night(night: Dictionary, choice: int, from: PackContent, losses := 0, owned: Dictionary[String, int] = {}) -> ShiftSetup:
+	var setup := ShiftSetup.new()
+	setup.content = from
+	setup._read_shift(night.shift)
+	setup._read_goal(night.goal)
+	setup._use_upgrades(owned)
+	setup._apply(night.choices[choice].effect)
+	setup._help(mini(losses, MAX_HELP))
+	return setup
+
+
+## The goal in words, with the present numbers.
+func goal_sentence() -> String:
+	return goal_text.format({
+		"n": goal_count,
+		"orders": ArabicCount.of(goal_count, "طلب", "طلبين", "طلبات"),
+		"drink": content.drinks.get(goal_drink, {}).get("name", ""),
+		"guests": ArabicCount.of(goal_count, "زبون", "زبونين", "زباين"),
+		"tables": ArabicCount.of(goal_count, "ترابيزة", "ترابيزتين", "ترابيزات"),
+		"hits": ArabicCount.of(goal_count, "ضربة", "ضربتين", "ضربات"),
+		"drinks": ArabicCount.of(goal_count, "مشروب", "مشروبين", "مشاريب"),
+	})
+
+
+func _read_shift(shift: Dictionary) -> void:
+	for key in ["seconds", "gap", "patience", "groups", "rush", "perfect"]:
+		set(key, shift[key])
+	for key in ["tables", "stoves", "combo", "happy"]:
+		set(key, int(shift[key]))
+	menu = PackedStringArray(shift.menu)
+	people = PackedStringArray(shift.people)
+	events = shift.events.duplicate(true)
+	events.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at < b.at)
+	vip = shift.get("vip", {})
+
+
+func _read_goal(goal: Dictionary) -> void:
+	goal_kind = goal.kind
+	goal_count = int(goal.count)
+	goal_text = goal.text
+	goal_drink = goal.get("drink", "")
+	lost_max = int(goal.get("lost_max", -1))
+
+
+func _use_upgrades(owned: Dictionary[String, int]) -> void:
+	for id in owned:
+		# The pack that sold it may be gone, or may sell fewer levels now.
+		var upgrade: Dictionary = content.upgrades.get(id, {})
+		var level := mini(owned[id], upgrade.get("prices", []).size())
+		for i in level:
+			_apply(upgrade.effect)
+		if level == 0:
+			continue
+		if upgrade.has("look"):
+			looks[upgrade.look] = level
+		if upgrade.has("adds"):
+			recipes.append(upgrade.adds)
+
+
+## What the player's choice changes, or one level of something bought.
+func _apply(effect: Dictionary) -> void:
+	for key in ["patience", "gap", "tips", "young_tips", "brewing"]:
+		set(key, get(key) * effect.get(key, 1.0))
+	for key in ["seconds", "speed", "rounds"]:
+		set(key, get(key) + effect.get(key, 0.0))
+	for key in ["cost", "bonus", "fame", "stoves", "tables", "tray", "helper", "cashier"]:
+		set(key, get(key) + int(effect.get(key, 0)))
+	torch = torch or effect.get("torch", 0) > 0
+	goal_count = maxi(1, roundi(_eased(effect.get("goal", 1.0))))
+
+
+## The goal when it is [param part] as hard. More guests may leave, or they may wait longer.
+func _eased(part: float) -> float:
+	return goal_count / part if goal_kind in ["vip", "lost"] else goal_count * part
+
+
+func _help(losses: int) -> void:
+	patience *= 1.0 + 0.1 * losses
+	match goal_kind:
+		"vip":
+			goal_count += 3 * losses
+		"lost":
+			goal_count += ceili(losses / 2.0)
+		"perfect":
+			goal_count = maxi(mini(2, goal_count), goal_count - losses)
+		"drum":
+			goal_count = maxi(1, roundi(goal_count * (1.0 - DRUM_HELP_STEP * losses)))
+		_:
+			goal_count = maxi(1, roundi(goal_count * (1.0 - HELP_STEP * losses)))
