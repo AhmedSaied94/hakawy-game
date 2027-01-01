@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://game/tap_ring.gd" id="tap_ring"]
 [ext_resource type="Texture2D" path="res://art/icons/pause.png" id="pause"]
 [ext_resource type="Script" path="res://game/teacher.gd" id="teacher"]
+[ext_resource type="PackedScene" path="res://game/party/party_show.tscn" id="show"]
 
 [sub_resource type="Gradient" id="shade"]
 colors = PackedColorArray(0.09, 0.04, 0.03, 0.86, 0.09, 0.04, 0.03, 0)
@@ -66,7 +67,8 @@ mouse_filter = 2
 texture = SubResource("from_bottom")
 expand_mode = 1
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Hud" type="MarginContainer" parent="."]
+unique_name_in_owner = true
 mouse_filter = 2
 layout_mode = 1
 anchors_preset = 15
@@ -77,21 +79,21 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 10
 
-[node name="Column" type="VBoxContainer" parent="Margin"]
+[node name="Column" type="VBoxContainer" parent="Hud"]
 mouse_filter = 2
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TopMargin" type="MarginContainer" parent="Margin/Column"]
+[node name="TopMargin" type="MarginContainer" parent="Hud/Column"]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_right = 12
 
-[node name="Top" type="HBoxContainer" parent="Margin/Column/TopMargin"]
+[node name="Top" type="HBoxContainer" parent="Hud/Column/TopMargin"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Pause" type="TextureButton" parent="Margin/Column/TopMargin/Top"]
+[node name="Pause" type="TextureButton" parent="Hud/Column/TopMargin/Top"]
 unique_name_in_owner = true
 texture_filter = 4
 custom_minimum_size = Vector2(48, 48)
@@ -102,27 +104,27 @@ texture_normal = ExtResource("pause")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Goal" type="Label" parent="Margin/Column/TopMargin/Top"]
+[node name="Goal" type="Label" parent="Hud/Column/TopMargin/Top"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 horizontal_alignment = 1
 theme_type_variation = &"StrongLabel"
 
-[node name="Clock" type="Label" parent="Margin/Column/TopMargin/Top"]
+[node name="Clock" type="Label" parent="Hud/Column/TopMargin/Top"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"StrongLabel"
 text_direction = 1
 
-[node name="Pill" type="PanelContainer" parent="Margin/Column/TopMargin/Top"]
+[node name="Pill" type="PanelContainer" parent="Hud/Column/TopMargin/Top"]
 layout_mode = 2
 theme_type_variation = &"MoneyPill"
 
-[node name="Row" type="HBoxContainer" parent="Margin/Column/TopMargin/Top/Pill"]
+[node name="Row" type="HBoxContainer" parent="Hud/Column/TopMargin/Top/Pill"]
 layout_mode = 2
 
-[node name="Coin" type="TextureRect" parent="Margin/Column/TopMargin/Top/Pill/Row"]
+[node name="Coin" type="TextureRect" parent="Hud/Column/TopMargin/Top/Pill/Row"]
 layout_mode = 2
 texture_filter = 4
 custom_minimum_size = Vector2(26, 26)
@@ -130,12 +132,12 @@ texture = ExtResource("coin")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Money" type="Label" parent="Margin/Column/TopMargin/Top/Pill/Row"]
+[node name="Money" type="Label" parent="Hud/Column/TopMargin/Top/Pill/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Money"
 
-[node name="Time" type="ProgressBar" parent="Margin/Column"]
+[node name="Time" type="ProgressBar" parent="Hud/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 8)
@@ -144,57 +146,57 @@ step = 0.0
 value = 1.0
 show_percentage = false
 
-[node name="Room" type="Control" parent="Margin/Column"]
+[node name="Room" type="Control" parent="Hud/Column"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="RailMargin" type="MarginContainer" parent="Margin/Column"]
+[node name="RailMargin" type="MarginContainer" parent="Hud/Column"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_right = 12
 
-[node name="RailScroll" type="ScrollContainer" parent="Margin/Column/RailMargin"]
+[node name="RailScroll" type="ScrollContainer" parent="Hud/Column/RailMargin"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 66)
 vertical_scroll_mode = 0
 horizontal_scroll_mode = 3
 
-[node name="Rail" type="HBoxContainer" parent="Margin/Column/RailMargin/RailScroll"]
+[node name="Rail" type="HBoxContainer" parent="Hud/Column/RailMargin/RailScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 script = ExtResource("rail")
 
-[node name="PowerRow" type="HBoxContainer" parent="Margin/Column"]
+[node name="PowerRow" type="HBoxContainer" parent="Hud/Column"]
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="PowerCount" type="Label" parent="Margin/Column/PowerRow"]
+[node name="PowerCount" type="Label" parent="Hud/Column/PowerRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"StrongLabel"
 
-[node name="Powers" type="HBoxContainer" parent="Margin/Column/PowerRow"]
+[node name="Powers" type="HBoxContainer" parent="Hud/Column/PowerRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Fast" type="Button" parent="Margin/Column/PowerRow/Powers"]
+[node name="Fast" type="Button" parent="Hud/Column/PowerRow/Powers"]
 layout_mode = 2
 theme_type_variation = &"BuyButton"
 text = "زيكا يجري"
 script = ExtResource("sign")
 
-[node name="Calm" type="Button" parent="Margin/Column/PowerRow/Powers"]
+[node name="Calm" type="Button" parent="Hud/Column/PowerRow/Powers"]
 layout_mode = 2
 theme_type_variation = &"BuyButton"
 text = "روّقهم"
 script = ExtResource("sign")
 
-[node name="BigTray" type="Button" parent="Margin/Column/PowerRow/Powers"]
+[node name="BigTray" type="Button" parent="Hud/Column/PowerRow/Powers"]
 layout_mode = 2
 theme_type_variation = &"BuyButton"
 text = "صينية كبيرة"
@@ -242,6 +244,11 @@ offset_bottom = 45.0
 texture_normal = ExtResource("tabla")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="Show" parent="." instance=ExtResource("show")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="Message" type="Label" parent="."]
 unique_name_in_owner = true

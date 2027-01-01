@@ -33,6 +33,10 @@ const ASK_CHANCE := 0.55
 ## Who talks when a drink arrives: the guest, or else the waiter.
 const THANKS_CHANCE := 0.45
 const TIP_CHANCE := 0.4
+## How often somebody calls "ahwagi!" when they sit down, if there are recordings of it.
+const CALL_CHANCE := 0.3
+## Who has a song of their own is heard for this many seconds.
+const SONG_OF_GUEST := 20.0
 ## Below this part of their patience somebody says that they are waiting.
 const IMPATIENT := 0.42
 ## From this many orders in a row the waiter praises the work.
@@ -68,7 +72,7 @@ func _ready() -> void:
 	_shift.event_missed.connect(_event.bind(MISSED, Speech.Urgency.ANSWER))
 	_shift.finished.connect(_finish)
 	Sounds.play("open")
-	_later(AFTER_DOOR, _say.bind("boss", "start", Speech.Urgency.ANSWER))
+	_later(AFTER_DOOR, _welcome)
 
 
 func _process(_delta: float) -> void:
@@ -76,6 +80,14 @@ func _process(_delta: float) -> void:
 		if guest and guest.is_waiting() and guest.mood() < IMPATIENT and not _impatient.has(guest.id):
 			if _say(guest.who, "wait"):
 				_impatient[guest.id] = true
+
+
+func _welcome() -> void:
+	_say("boss", "start", Speech.Urgency.ANSWER)
+
+
+func _farewell(result: ShiftResult) -> void:
+	_say("boss", "win" if result.is_won else "lose", Speech.Urgency.ANSWER)
 
 
 ## The player used a power.
@@ -95,9 +107,7 @@ func poured(is_perfect: bool) -> void:
 
 
 func _listen_to_guests() -> void:
-	_shift.guest_sat.connect(func(guest: Guest) -> void:
-		if guest.is_vip:
-			_say(guest.who, "hi", Speech.Urgency.ANSWER))
+	_shift.guest_sat.connect(_greet)
 	_shift.another_round.connect(func(guest: Guest) -> void:
 		_impatient.erase(guest.id)
 		_say(guest.who, "again"))
@@ -110,6 +120,18 @@ func _listen_to_guests() -> void:
 		Settings.buzz(TOUCH)
 		if tip > 0 and randf() < TIP_CHANCE:
 			_later(AFTER_COINS, _say.bind(guest.who, "tip")))
+
+
+func _greet(guest: Guest) -> void:
+	if guest.is_vip:
+		_say(guest.who, "hi", Speech.Urgency.ANSWER)
+	elif randf() < CALL_CHANCE:
+		Sounds.speech.say(OwnSongs.any("call"), guest.who, Speech.Urgency.CALL)
+	var song := OwnSongs.find("people/" + guest.who)
+	# At a party somebody else is singing.
+	if song and _shift.party == null:
+		Sounds.perform(song)
+		_later(SONG_OF_GUEST, Sounds.stop_performing)
 
 
 func _listen_to_work() -> void:
@@ -179,7 +201,7 @@ func _finish(result: ShiftResult) -> void:
 		Settings.buzz(JOY)
 		if result.stars() == 3:
 			_later(AFTER_RESULT / 3.0, Sounds.play.bind("cheer"))
-	_later(AFTER_RESULT, _say.bind("boss", "win" if result.is_won else "lose", Speech.Urgency.ANSWER))
+	_later(AFTER_RESULT, _farewell.bind(result))
 
 
 ## Returns false if nobody will hear it, or nobody recorded it.

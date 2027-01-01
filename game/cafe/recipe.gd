@@ -13,9 +13,6 @@ class_name Recipe
 ##   ring      parts, count, from: around the middle, starting at an angle
 
 const SIDES := 18
-## Nobody sees how round a bead is: the smaller a piece, the fewer sides it gets.
-const BALL_SIDES := Vector2i(6, 12)
-const SIDES_BY_SIZE := 40.0
 const PIPE_SIDES := 6
 const WIRE_SIDES := 4
 const WIRE := 0.0145
@@ -58,17 +55,13 @@ static func _add_piece(shapes: Shapes, part: Dictionary, paint: Material) -> voi
 		"cylinder":
 			shapes.cylinder(paint, part.radius[0], part.radius[1], part.height, at, turn, sides)
 		"ball":
-			shapes.ball(paint, part.radius, at, _point(part.get("stretch", [1, 1, 1])), _sides_of_ball(part.radius))
+			shapes.ball(paint, part.radius, at, _point(part.get("stretch", [1, 1, 1])), Shapes.sides_of_ball(part.radius))
 		"lathe":
 			shapes.lathe(paint, PackedVector2Array(part.line.map(func(at_line: Array) -> Vector2: return Vector2(at_line[0], at_line[1]))),
 				at, 1.0, sides)
 		"pipe":
 			shapes.pipe(paint, PackedVector3Array(part.line.map(_point)), part.radius, at, turn,
 				WIRE_SIDES if part.radius < WIRE else PIPE_SIDES)
-
-
-static func _sides_of_ball(radius: float) -> int:
-	return clampi(roundi(sqrt(radius) * SIDES_BY_SIZE), BALL_SIDES.x, BALL_SIDES.y)
 
 
 ## The same piece on the other side. Every shape looks the same from the left and the right, so

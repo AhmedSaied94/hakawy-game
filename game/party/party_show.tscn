@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/party/party_show.gd" id="main"]
+[ext_resource type="Script" path="res://game/party/joy_bar.gd" id="joy"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+
+[node name="PartyShow" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("main")
+
+[node name="Joy" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 80.0
+offset_right = -16.0
+offset_bottom = 110.0
+mouse_filter = 2
+script = ExtResource("joy")
+
+[node name="Join" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(230, 64)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -115.0
+offset_top = -222.0
+offset_right = 115.0
+offset_bottom = -158.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 26
+script = ExtResource("sign")
+
+[node name="Poem" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 116.0
+offset_right = -18.0
+offset_bottom = 200.0
+mouse_filter = 2
+theme_type_variation = &"PaperCard"
+
+[node name="Verses" type="Label" parent="Poem"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PaperText"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3

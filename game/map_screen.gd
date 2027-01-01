@@ -6,6 +6,7 @@ signal night_chosen(night_id: String)
 signal shop_opened
 signal settings_opened
 signal street_opened
+signal party_opened
 
 const NIGHT_ROW := preload("res://game/night_row.tscn")
 
@@ -29,6 +30,7 @@ func _ready() -> void:
 	%Shop.pressed.connect(shop_opened.emit)
 	%Settings.pressed.connect(settings_opened.emit)
 	%Street.pressed.connect(street_opened.emit)
+	%Party.pressed.connect(party_opened.emit)
 	_previous.pressed.connect(_turn.bind(-1))
 	_next.pressed.connect(_turn.bind(1))
 	Content.changed.connect(_refresh)
@@ -47,8 +49,20 @@ func _refresh() -> void:
 	%News.visible = news > 0
 	%News.text = "%d جديد" % news
 	_show_street()
+	_show_party()
 	_show_place()
 	_show_status()
+
+
+## A big night that was agreed on waits here until the player is ready for it.
+func _show_party() -> void:
+	# The pack may have changed since.
+	Progress.bookings.check(Content.all)
+	var plan := Progress.bookings.plan
+	%Party.visible = plan != null
+	if plan:
+		%PartyName.text = Content.all.parties[plan.id].title
+		%PartyState.text = "ابدأ" if plan.is_ready else "جهّزها"
 
 
 func _show_street() -> void:

@@ -12,12 +12,15 @@ const STAFF: Dictionary[String, Array] = {
 }
 
 var _depth := 0.0
+## On a big night everyone who works here looks towards the door, as the viewer is there.
+var _is_party := false
 var _staff: Array[Person3D] = []
 var _record: Node3D
 
 
 func _init(cafe_floor: CafeFloor, looks: Dictionary[String, int]) -> void:
 	_depth = cafe_floor.depth / 100.0
+	_is_party = cafe_floor.has_stage
 	for look in looks:
 		match look:
 			"grill":
@@ -56,8 +59,8 @@ func _hire(look: String) -> void:
 		return
 	var person := Person3D.new(model)
 	person.position = about[1] + (Vector3(0, 0, _depth) if about[1].z > 0.0 else Vector3.ZERO)
-	person.facing = about[2]
-	person.rotation.y = about[2]
+	person.facing = PI - about[2] if _is_party else about[2]
+	person.rotation.y = person.facing
 	person.act = about[3]
 	add_child(person)
 	_staff.append(person)
@@ -146,7 +149,7 @@ func _light_the_sign() -> void:
 		for i in 3:
 			shapes.ball(CafePaint.lamp, 0.045, Vector3(2.0 * side, 2.94 + i * 0.18, CafeRoom.FRONT + 0.25), Vector3.ONE, 7)
 		shapes.box(CafePaint.brass, Vector3(0.05, 0.8, 0.12), Vector3(2.07 * side, 3.13, CafeRoom.FRONT + 0.16), Vector3(-0.12, 0, 0))
-	_add(shapes)
+	CafeRoom.hang_over_door(_add(shapes))
 
 
 func _place_gramophone() -> void:
@@ -179,7 +182,7 @@ func _place_lamps() -> void:
 			Vector2(0.035, 3.7)], foot, 1.0, 10)
 		shapes.cylinder(CafePaint.lamp, 0.19, 0.11, 0.42, foot + Vector3(0, 3.95, 0), Vector3.ZERO, 6)
 		shapes.cylinder(CafePaint.brass, 0.02, 0.24, 0.2, foot + Vector3(0, 4.26, 0), Vector3.ZERO, 6)
-	_add(shapes)
+	CafeRoom.hang_over_door(_add(shapes))
 	for side: float in [-1.0, 1.0]:
 		var light := OmniLight3D.new()
 		light.position = Vector3(2.4 * side, 3.4, CafeRoom.FRONT + 0.8)

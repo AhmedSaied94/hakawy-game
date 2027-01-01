@@ -24,6 +24,14 @@ func _init(thing: Dictionary, depth: float) -> void:
 	_move()
 
 
+## How high it reaches.
+func top() -> float:
+	var highest := 0.0
+	for part: MeshInstance3D in get_children():
+		highest = maxf(highest, (transform * part.transform * part.mesh.get_aabb()).end.y)
+	return highest
+
+
 func _process(delta: float) -> void:
 	if _moving:
 		_time += delta

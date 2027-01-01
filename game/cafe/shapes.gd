@@ -4,6 +4,8 @@ extends RefCounted
 ## so a whole room is drawn in a few steps.
 
 const SMOOTH := 18
+const BALL_SIDES := Vector2i(6, 12)
+const SIDES_BY_SIZE := 40.0
 
 ## Everything added from now on is moved and turned by this.
 var frame := Transform3D.IDENTITY
@@ -25,6 +27,11 @@ func cylinder(material: Material, top: float, bottom: float, height: float, at: 
 	mesh.radial_segments = sides
 	mesh.rings = 0
 	return add(material, mesh, at, turn)
+
+
+## Nobody sees how round a bead is: the smaller a ball, the fewer sides it gets.
+static func sides_of_ball(radius: float) -> int:
+	return clampi(roundi(sqrt(radius) * SIDES_BY_SIZE), BALL_SIDES.x, BALL_SIDES.y)
 
 
 func ball(material: Material, radius: float, at: Vector3, stretch := Vector3.ONE, sides := 12) -> Shapes:

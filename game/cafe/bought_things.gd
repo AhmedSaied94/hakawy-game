@@ -8,6 +8,10 @@ const WALL := CafeRoom.WIDTH / 2.0
 const FAN_SPEED := 5.0
 const LANTERN_LIGHT := Color("ffb45e")
 const TV_FLICKER := 0.18
+const TV_TURN := 0.55
+## Where the fans hang on a big night: behind the banner and near the door, so that they hide
+## neither the stage nor its banner from there.
+const FANS_AT_PARTY: PackedFloat32Array = [8.2, -2.6, -4.9]
 
 var _floor: CafeFloor
 var _depth := 0.0
@@ -107,8 +111,11 @@ func _place_till(level: int) -> void:
 
 ## They hang from a thin pipe across the room, over the walkway and clear of the tables.
 func _hang_fans(count: int) -> void:
-	for i in mini(count, 3):
-		var top := Vector3(0, 3.3, [3.9 + _depth, -2.6, 0.7 + _depth / 2.0][i])
+	var along: PackedFloat32Array = [3.9 + _depth, -2.6, 0.7 + _depth / 2.0]
+	if _floor.has_stage:
+		along = FANS_AT_PARTY
+	for i in mini(count, along.size()):
+		var top := Vector3(0, 3.3, along[i])
 		var pipe := Shapes.new()
 		pipe.cylinder(CafePaint.brass, 0.05, 0.09, 0.08, top - Vector3(0, 0.09, 0), Vector3.ZERO, 12)
 		pipe.cylinder(CafePaint.iron, 0.02, 0.02, 0.4, top - Vector3(0, 0.22, 0), Vector3.ZERO, 6)
@@ -147,8 +154,10 @@ func _place_tvs(count: int) -> void:
 			shapes.cylinder(CafePaint.steel, 0.006, 0.01, 0.55, Vector3(0, 0.53, lean * 0.42), Vector3(lean, 0, 0), 5)
 		var node := _add(shapes)
 		node.position = Vector3((WALL - 0.32) * side, 2.35, -1.4 if i == 0 else 0.9)
-		# The screen looks into the room and a little towards the viewer.
-		node.rotation = Vector3(0, PI + 0.55 if side > 0.0 else -0.55, 0)
+		# The screen looks into the room and a little towards the viewer, who is at the door on a
+		# big night.
+		var turn := -TV_TURN if _floor.has_stage else TV_TURN
+		node.rotation.y = PI + turn if side > 0.0 else -turn
 
 
 ## Brass lanterns with coloured glass. They burn oil, so a blown fuse does not matter.

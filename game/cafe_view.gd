@@ -17,6 +17,19 @@ const EYE := Vector3(0, 11.6, 12.6)
 const LOOK_AT := Vector3(0, 0, -1.0)
 ## A deeper room is seen from further away.
 const DEEPER := Vector3(0, 0.5, 0.75)
+## On a big night the viewer goes around to the door, and looks over the guests to the stage.
+const DOOR_EYE := Vector3(0, 11.6, -12.4)
+const DOOR_LOOK_AT := Vector3(0, 0, 1.6)
+const BEFORE_TURN := 0.7
+const TURN_TIME := 2.8
+## Halfway around the viewer is nearer to everything, so as not to look over the walls: how much
+## of the way out to the side, and how much lower.
+const TURN_ASIDE := 0.34
+const TURN_DIP := 0.24
+## What is this near to the front and reaches this high, in metres, belongs to the door. The
+## viewer looks over everything else.
+const AT_DOOR := 0.8
+const IN_THE_WAY := 1.5
 const BUBBLE_ZOOM := 1.15
 ## Where the ball and the cat go, in the units of [CafeFloor].
 const INTRUDER_WAYS: Dictionary[String, Array] = {
@@ -26,6 +39,14 @@ const INTRUDER_WAYS: Dictionary[String, Array] = {
 	"inspector": [Vector2(420, 110), Vector2(0, 150), Vector2(20, 700), Vector2(0, 980)],
 	"hawi": [Vector2(-420, 110), Vector2(0, 150), Vector2(0, 760)],
 }
+
+## How long the viewer takes to walk up to something and back.
+const WALK_TIME := 0.8
+## From where the stage is looked at closely: from the side of the guests, a little from above.
+const CLOSE_VIEW := Vector3(0, 0.46, -0.89)
+
+## The stage of a big night, or null.
+var stage: PartyStage
 
 var is_dark := false:
 	set(value):
@@ -48,6 +69,8 @@ var _bubbles: Array[OrderBubble] = []
 var _intruder: Intruder
 var _bus: StreetBus
 var _ashes: Node3D
+## The bubbles are in the way when the viewer looks at something closely, or goes around.
+var _is_away := false
 
 
 ## Builds the room. [param street] is the picture of what is outside, [param photos] those of
@@ -58,21 +81,30 @@ func open(shift: Shift, street: Texture2D, is_night: bool, photos: Array[Texture
 	_light = CafeLight.new(is_night, depth)
 	_crowd = CafeCrowd.new(shift)
 	add_child(_light)
-	var stage := Content.stage(shift.setup.looks.get("stage", 0))
-	add_child(CafeRoom.new(shift.floor_plan, stage, street, is_night, photos))
-	add_child(BoughtThings.new(shift.floor_plan, shift.setup.looks, stage))
+	var standing := Content.stage(shift.setup.looks.get("stage", 0))
+	add_child(CafeRoom.new(shift.floor_plan, standing, street, is_night, photos))
+	add_child(BoughtThings.new(shift.floor_plan, shift.setup.looks, standing))
 	add_child(DecorThings.new(shift.floor_plan, shift.setup.looks))
 	for thing in shift.setup.things:
-		add_child(CafeThing.new(Content.all.things[thing], depth))
+		var node := CafeThing.new(Content.all.things[thing], depth)
+		if node.position.z < CafeRoom.FRONT + AT_DOOR and node.top() > IN_THE_WAY:
+			CafeRoom.hang_over_door(node)
+		add_child(node)
+	if shift.party:
+		stage = PartyStage.new(shift.party.plan, shift.setup.content)
+		add_child(stage)
 	_ashes = _make_ashes()
 	add_child(_ashes)
 	add_child(_crowd)
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
 	_camera.near = 0.5
 	_camera.far = 60.0
-	_camera.look_at_from_position(EYE + DEEPER * depth, LOOK_AT + Vector3(0, 0, DEEPER.z * depth))
+	_camera.transform = _counter_view()
+	CafeRoom.look_in(_camera, false)
 	add_child(_camera)
 	_camera.make_current()
+	if stage:
+		_go_to_door()
 	resized.connect(_fit)
 	_fit()
 	_add_bubbles()
@@ -81,6 +113,8 @@ func open(shift: Shift, street: Texture2D, is_night: bool, photos: Array[Texture
 ## Moves everyone on. Slower or not at all while the player is busy with something else.
 func step(delta: float) -> void:
 	_crowd.step(delta)
+	if stage:
+		stage.step(delta)
 	if _intruder:
 		_intruder.step(delta)
 	if _bus:
@@ -113,6 +147,56 @@ func let_in(kind: String, seconds := 1.0) -> void:
 	add_child(_intruder)
 
 
+## Walks up to a point of the room, until [method look_back].
+func look_closer(at: Vector3, distance: float) -> void:
+	_is_away = true
+	_show_bubbles()
+	_crowd.make_way(true)
+	_walk_to(Transform3D(Basis.IDENTITY, at + CLOSE_VIEW * distance).looking_at(at))
+
+
+func look_back() -> void:
+	_is_away = false
+	_crowd.make_way(false)
+	_walk_to(_door_view() if stage else _counter_view())
+
+
+func _walk_to(view: Transform3D) -> void:
+	var from := _camera.transform
+	var walk := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	walk.tween_method(func(part: float) -> void: _camera.transform = from.interpolate_with(view, part), 0.0, 1.0, WALK_TIME)
+
+
+## The evening begins as always. Then the viewer goes around the café, to where they see the
+## stage from the front.
+func _go_to_door() -> void:
+	_is_away = true
+	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_method(_turn_around, 0.0, 1.0, TURN_TIME).set_delay(BEFORE_TURN)
+	turn.tween_callback(func() -> void: _is_away = false)
+
+
+## [param part] is 0 at the counter and 1 at the door.
+func _turn_around(part: float) -> void:
+	var depth := _shift.floor_plan.depth / 100.0
+	var first := LOOK_AT + Vector3(0, 0, DEEPER.z * depth)
+	var middle := first.lerp(DOOR_LOOK_AT, part)
+	var away := (EYE + DEEPER * depth - first).lerp((DOOR_EYE - DOOR_LOOK_AT) * Vector3(1, 1, -1), part)
+	var aside := sin(part * PI)
+	var eye := middle + Vector3(aside * away.z * TURN_ASIDE, away.y * (1.0 - aside * TURN_DIP), cos(part * PI) * away.z)
+	_camera.transform = Transform3D(Basis.IDENTITY, eye).looking_at(middle)
+	CafeRoom.look_in(_camera, part > 0.5)
+
+
+func _counter_view() -> Transform3D:
+	var depth := _shift.floor_plan.depth / 100.0
+	return Transform3D(Basis.IDENTITY, EYE + DEEPER * depth).looking_at(LOOK_AT + Vector3(0, 0, DEEPER.z * depth))
+
+
+func _door_view() -> Transform3D:
+	return Transform3D(Basis.IDENTITY, DOOR_EYE).looking_at(DOOR_LOOK_AT)
+
+
 func has_intruder() -> bool:
 	return _intruder != null
 
@@ -129,6 +213,8 @@ func event_at(kind: String) -> Vector2:
 			return to_view(_ashes.position + Vector3.UP * 0.5)
 		"wind":
 			return to_view(Vector3(0, 1.6, CafeRoom.FRONT))
+		"quarrel" when stage:
+			return to_view(stage.middle())
 	return size / 2.0
 
 
@@ -192,7 +278,7 @@ func _show_bubbles() -> void:
 	for table in _bubbles.size():
 		var bubble := _bubbles[table]
 		var party := _shift.guests[table]
-		bubble.visible = party != null and (party.is_waiting() or party.state == Guest.State.PAYING)
+		bubble.visible = not _is_away and party != null and (party.is_waiting() or party.state == Guest.State.PAYING)
 		if not bubble.visible:
 			continue
 		if bubble.drinks != party.drinks:

@@ -45,7 +45,8 @@ const BIG_TRAY := 3
 const CALM_SHARE := 0.45
 const PERFECT_TIP := 6.0
 ## Seconds the player has to deal with an event. The others last until they are dealt with.
-const EVENT_TIMES: Dictionary[String, float] = {"ball": 5.5, "cat": 6.0, "goat": 7.0, "inspector": 8.0, "hawi": 8.0, "bus": BUS_TIME}
+const EVENT_TIMES: Dictionary[String, float] = {"ball": 5.5, "cat": 6.0, "goat": 7.0, "inspector": 8.0, "hawi": 8.0, "bus": BUS_TIME,
+	"quarrel": 9.0}
 ## A bus stops outside: for this long, guests come this many times as fast.
 const BUS_TIME := 9.0
 const BUS_PACE := 3.5
@@ -104,6 +105,8 @@ var event := ""
 var vip_wait := -1.0
 ## Set when the night is over.
 var result: ShiftResult
+## What goes on besides at a big night, or null.
+var party: Party
 
 var _random := RandomNumberGenerator.new()
 var _next_id := 1
@@ -127,10 +130,12 @@ var _joy_count := 0
 
 func _init(from: ShiftSetup, random_seed := -1) -> void:
 	setup = from
-	floor_plan = CafeFloor.new(from.tables)
+	floor_plan = CafeFloor.new(from.tables, from.plan != null)
 	waiter = Waiter.new(floor_plan)
 	guests.resize(floor_plan.tables.size())
 	_events = from.events.duplicate()
+	if from.plan:
+		party = Party.new(from.plan, from.content)
 	if random_seed >= 0:
 		_random.seed = random_seed
 
@@ -150,6 +155,8 @@ func step(delta: float) -> void:
 		return
 	_let_in(delta)
 	_run_event(delta)
+	if party:
+		party.step(time / setup.seconds)
 	for table in guests.size():
 		if guests[table]:
 			_run_guest(guests[table], table, delta)
@@ -232,6 +239,8 @@ func end_event(is_won: bool, score := 0) -> void:
 					guest.patience = minf(guest.full_patience, guest.patience + guest.full_patience * HAWI_JOY)
 		"drum":
 			drum(score)
+		"quarrel" when party:
+			party.end_quarrel(is_won)
 	event = ""
 	if is_won:
 		event_solved.emit(kind)
@@ -274,6 +283,8 @@ func goal() -> Array:
 			return [lost, setup.goal_count, lost <= setup.goal_count and served >= FEWEST_SERVED]
 		"joy":
 			return [joy(), setup.goal_count, joy() >= setup.goal_count and served >= FEWEST_SERVED]
+		"party":
+			return [floori(party.joy), setup.goal_count, party.joy >= setup.goal_count]
 	return [served, setup.goal_count, served >= setup.goal_count and (setup.lost_max < 0 or lost <= setup.lost_max)]
 # gdlint: enable=max-returns
 
@@ -341,6 +352,8 @@ func serve(order: DrinkOrder) -> void:
 	to.was_served = true
 	to.state = Guest.State.DRINKING
 	to.time_left = SHISHA_TIME if to.drinks.has(SHISHA) else DRINKING_TIME
+	if party:
+		party.serve(to.mood())
 	order_served.emit(to)
 	if run % RUN_FOR_POWER == 0 and powers < MOST_POWERS:
 		powers += 1
@@ -416,9 +429,10 @@ func _pick_party() -> PackedStringArray:
 			here.append(party.who)
 			here.append_array(party.friends)
 	var is_away := func(name: String) -> bool: return not here.has(name)
+	var can_come := func(name: String) -> bool: return not here.has(name) and not setup.on_stage.has(name)
 	if _random.randf() < setup.groups:
 		var parties := setup.content.groups.filter(func(names: Array) -> bool:
-			return setup.people.has(names[0]) and names.all(is_away))
+			return setup.people.has(names[0]) and names.all(can_come))
 		if parties:
 			return PackedStringArray(parties[_random.randi() % parties.size()])
 	var alone := Array(setup.people).filter(is_away)
@@ -497,6 +511,7 @@ func _anger() -> float:
 func _finish_round(at: Guest) -> void:
 	if at.more_rounds == 0 or time >= setup.seconds - 4.0:
 		at.state = Guest.State.PAYING
+		_let_host_pay(at)
 		return
 	at.more_rounds -= 1
 	at.drinks = _pick_drinks(at.drinks.size())
@@ -505,6 +520,13 @@ func _finish_round(at: Guest) -> void:
 	at.waited = 0.0
 	at.state = Guest.State.WAITING
 	another_round.emit(at)
+
+
+## At a party the drinks are on the host. The guests only leave a tip, and get up.
+func _let_host_pay(at: Guest) -> void:
+	if setup.is_on_the_house:
+		at.bill = 0
+		pay(table_of(at.id))
 
 
 ## Only while the order has not reached the stove.
@@ -525,10 +547,13 @@ func _lose(at: Guest, table: int) -> void:
 	counter = counter.filter(is_other)
 	waiter.forget(at.id)
 	run = 0
+	if party:
+		party.lose_guest(at.was_served)
 	if at.was_served:
 		at.state = Guest.State.PAYING
 		at.tip = 0.0
 		guest_sulked.emit(at)
+		_let_host_pay(at)
 		return
 	lost += 1
 	_joy_count += 1
@@ -594,6 +619,7 @@ func _close() -> void:
 	for table in guests.size():
 		if guests[table] and guests[table].was_served:
 			guests[table].state = Guest.State.PAYING
+			_let_host_pay(guests[table])
 			pay(table)
 		guests[table] = null
 	_finish()
@@ -610,4 +636,8 @@ func _finish() -> void:
 	result.tips = tips
 	result.served = served
 	result.lost = lost
+	if party:
+		result.joy = floori(party.joy)
+		result.has_run_star = party.stars() > 1
+		result.has_joy_star = party.stars() > 2
 	finished.emit(result)

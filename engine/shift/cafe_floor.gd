@@ -18,6 +18,13 @@ const CHAIRS: PackedVector2Array = [Vector2(-100, 0), Vector2(100, 0), Vector2(0
 const ROWS: Array[Array] = [[-150], [-320, 40], [-390, -75, 240], [-430, -160, 110, 380]]
 ## Four rows need a deeper room.
 const EXTRA_DEPTH := 140.0
+## At a party there is a stage between the last tables and the counter. It faces the guests and the
+## door, and its acts stand on both sides of it, with room for the waiter in between.
+const STAGE_DEPTH := 200.0
+const STAGE_MIDDLE := Vector2(0, 1400)
+const STAGE_HALF := Vector2(160, 120)
+const ACT_SIDE := 340.0
+const ACT_HALF := Vector2(80, 100)
 ## Chairs taken by one to four people. The first one faces the viewer. Left and right are
 ## swapped at the tables on the right, so that nobody sits with their back to the aisle first.
 const SEATS: Array[Array] = [[2], [2, 0], [2, 0, 1], [2, 0, 1, 3]]
@@ -35,12 +42,16 @@ const REACH := Vector2(97, 82)
 
 var tables: PackedVector2Array = []
 var depth := 0.0
+var has_stage := false
 
 var _grid := AStarGrid2D.new()
 
 
-func _init(table_count: int) -> void:
+func _init(table_count: int, for_party := false) -> void:
+	has_stage = for_party
 	_place_tables(clampi(table_count, 2, MAX_TABLES))
+	if has_stage:
+		depth += STAGE_DEPTH
 	_grid.region = Rect2i(0, 0, COLUMNS, ceili((1700.0 + depth - TOP) / CELL))
 	_grid.cell_size = Vector2(CELL, CELL)
 	_grid.offset = Vector2(LEFT, TOP) + _grid.cell_size / 2.0
@@ -48,6 +59,10 @@ func _init(table_count: int) -> void:
 	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.update()
 	_block_furniture()
+	if has_stage:
+		_block(STAGE_MIDDLE, STAGE_HALF)
+		for side: float in [-1.0, 1.0]:
+			_block(STAGE_MIDDLE + Vector2(ACT_SIDE * side, 0), ACT_HALF)
 
 
 ## Where the waiter picks up orders and rests.

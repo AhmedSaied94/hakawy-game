@@ -1,11 +1,12 @@
 class_name PackContent
 extends RefCounted
 ## What one or more packs bring together: drinks, people, groups of friends, places, nights
-## what the shop sells, the stages of the café, things to decorate it with, and the rival.
+## what the shop sells, the stages of the café, things to decorate it with, the rival,
+## and the big nights.
 
 ## Every part is a JSON file of the same name in the pack.
 const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages", "things", "street",
-	"moves"]
+	"moves", "parties", "acts"]
 
 var drinks: Dictionary[String, Dictionary] = {}
 var people: Dictionary[String, Dictionary] = {}
@@ -24,6 +25,11 @@ var things: Dictionary[String, Dictionary] = {}
 var street: Dictionary = {}
 ## What the rival does from time to time: id to what is said and the answers.
 var moves: Dictionary[String, Dictionary] = {}
+## Big nights that people book: id to who comes to ask, who is on the stage and what happens at the
+## height of the night. See [Party].
+var parties: Dictionary[String, Dictionary] = {}
+## Who and what the player can hire for a big night. See [PartyPlan].
+var acts: Dictionary[String, Dictionary] = {}
 
 
 ## Adds everything in a pack. If anything is wrong it adds nothing and says what.
@@ -37,7 +43,7 @@ func add(files: PackFiles) -> PackedStringArray:
 				problems.append(part + ".json cannot be read")
 	if parts.is_empty():
 		problems.append("the pack is empty")
-	for part in ["drinks", "people", "places", "upgrades", "things", "moves"]:
+	for part in ["drinks", "people", "places", "upgrades", "things", "moves", "parties", "acts"]:
 		if parts.get(part) != null:
 			problems.append_array(_clashes(part, parts[part], get(part)))
 	for part in ["groups", "stages"]:
@@ -85,7 +91,7 @@ func places_in_order() -> Array[String]:
 
 
 func _take(parts: Dictionary[String, Variant]) -> void:
-	for part in ["drinks", "people", "places", "nights", "upgrades", "things", "street", "moves"]:
+	for part in ["drinks", "people", "places", "nights", "upgrades", "things", "street", "moves", "parties", "acts"]:
 		get(part).merge(parts.get(part, {}))
 	groups.append_array(parts.get("groups", []))
 	stages.append_array(parts.get("stages", []))

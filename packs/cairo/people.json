@@ -30,5 +30,10 @@
 	"hawi": {"name": "الحاوي", "patience": 1.2, "tips": 1.2},
 	"samir": {"name": "سمير"},
 	"sultan": {"name": "المعلم سلطان"},
-	"awatef": {"name": "عواطف"}
+	"awatef": {"name": "عواطف"},
+	"duff": {"name": "عم إدريس"},
+	"duff_2": {"name": "عثمان"},
+	"mizmar": {"name": "عم شلبي"},
+	"tabla": {"name": "حمادة"},
+	"singer": {"name": "زغلول الفرح"}
 }

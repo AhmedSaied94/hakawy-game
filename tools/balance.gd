@@ -2,6 +2,9 @@ extends SceneTree
 ## Plays every night many times by itself and prints how hard it is:
 ##   godot --headless --path . --script tools/balance.gd -- <pack folder> [rounds]
 ##
+## Or holds every big night, with everything the deposit can buy, with one thing, and with nothing:
+##   ... -- parties <number of nights won before> [rounds]
+##
 ## Or plays the whole game from the first night, buying things on the way, and prints how
 ## often each night had to be played and what was owned:
 ##   ... -- campaign <folder with packs> <good|middle|new> [rounds] [last place]
@@ -14,6 +17,8 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args[0] == "campaign":
 		_play_campaign(args[1], args[2], int(args[3]) if args.size() > 3 else 3, int(args[4]) if args.size() > 4 else 1000)
+	elif args[0] == "parties":
+		_hold_parties(int(args[1]), int(args[2]) if args.size() > 2 else 30)
 	else:
 		_play_pack(args[0], int(args[1]) if args.size() > 1 else 30)
 	quit()
@@ -42,6 +47,30 @@ func _summary(player: AutoPlayer, content: PackContent, id: String, rounds: int)
 		stars += result.stars()
 		reached += float(player.shift.goal()[0]) / player.shift.goal()[1]
 	return "win %3d%% stars %.1f goal %3d%%" % [100 * wins / rounds, float(stars) / rounds, 100 * reached / rounds]
+
+
+func _hold_parties(nights_won: int, rounds: int) -> void:
+	var content := PackContent.new()
+	content.add(PackFiles.open(PackStore.BUILT_IN.path_join("cairo")))
+	var ids := content.nights_of("cairo")
+	var night := content.nights[ids[mini(nights_won, ids.size()) - 1]]
+	for id in content.parties:
+		for way: String in ["all", "one", "nothing"]:
+			var plan := PartyPlan.new()
+			plan.id = id
+			plan.price = Street.price_of(content.parties[id], nights_won)
+			if way != "nothing":
+				AutoPlayer.prepare(plan, content, way == "one")
+			var row := "%-11s %-8s %4d kept %4d" % [id, way, plan.price, plan.left(content.acts)]
+			for kind: String in AutoPlayer.KINDS:
+				var joy := 0.0
+				var stars := 0.0
+				for i in rounds:
+					var result := AutoPlayer.new(kind).play(ShiftSetup.from_party(plan, night, content), i)
+					joy += float(result.joy) / rounds
+					stars += float(result.stars()) / rounds
+				row += "  %s %3d joy %.1f stars" % [kind, joy, stars]
+			print(row, "  ", " ".join(plan.picks))
 
 
 func _play_campaign(folder: String, kind: String, rounds: int, last: int) -> void:
@@ -90,6 +119,7 @@ func _play_until_won(progress: Node, content: PackContent, id: String, kind: Str
 		var result := AutoPlayer.new(kind).play(setup, hash(id) % 10000 + round * 100 + tries)
 		progress.settle(night, setup, result)
 		AutoPlayer.look_at_street(progress, content, round)
+		AutoPlayer.hold_party(progress, content, kind, round)
 		AutoPlayer.go_shopping(progress, content)
 		if result.is_won:
 			return tries

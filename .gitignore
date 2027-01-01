@@ -3,5 +3,9 @@
 /android/
 *.translation
 
+# Songs that belong to others. They stay on the computer of whoever has them: see
+# tools/sounds/take_private.py
+/private/
+
 # Builds
 /build/

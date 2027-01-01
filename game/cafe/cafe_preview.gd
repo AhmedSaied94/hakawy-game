@@ -20,6 +20,7 @@ const LOW_VIEW := -0.18
 ## How fast the viewer goes over to another piece.
 const PACE := 4.0
 
+var _floor := CafeFloor.new(TABLES)
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
 var _room: CafeRoom
@@ -41,7 +42,7 @@ func _ready() -> void:
 	_view.own_world_3d = true
 	_view.msaa_3d = Viewport.MSAA_4X
 	add_child(_view)
-	_view.add_child(CafeLight.new(true, 0.0))
+	_view.add_child(CafeLight.new(true, _floor.depth / 100.0))
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
 	_camera.fov = SEEN_WIDTH
 	_camera.near = 0.3
@@ -66,7 +67,7 @@ func show_stage(level: int, street: Texture2D) -> void:
 	_sign = Progress.cafe_name
 	if _room:
 		_room.queue_free()
-	_room = CafeRoom.new(CafeFloor.new(TABLES), Content.stage(level), street, true)
+	_room = CafeRoom.new(_floor, Content.stage(level), street, true)
 	_view.add_child(_room)
 
 
@@ -76,12 +77,11 @@ func show_decor(setup: ShiftSetup) -> void:
 		_decor.free()
 	_decor = Node3D.new()
 	_pieces.clear()
-	var cafe_floor := CafeFloor.new(TABLES)
 	for look in setup.looks:
 		var only: Dictionary[String, int] = {look: setup.looks[look]}
 		var piece := Node3D.new()
-		piece.add_child(BoughtThings.new(cafe_floor, only, Content.stage(_level)))
-		piece.add_child(DecorThings.new(cafe_floor, only))
+		piece.add_child(BoughtThings.new(_floor, only, Content.stage(_level)))
+		piece.add_child(DecorThings.new(_floor, only))
 		_pieces["look " + look] = piece
 	for thing in setup.things:
 		_pieces["thing " + thing] = CafeThing.new(Content.all.things[thing], 0.0)

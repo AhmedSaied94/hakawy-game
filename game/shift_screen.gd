@@ -15,26 +15,34 @@ const PACE_AT_THE_TILL := 0.3
 ## A slow frame must not jump over anything.
 const LONGEST_STEP := 0.1
 ## How often some events must be tapped. The others need one tap.
-const EVENT_TAPS: Dictionary[String, int] = {"dark": 3, "coal": 3, "wind": 3}
+const EVENT_TAPS: Dictionary[String, int] = {"dark": 3, "coal": 3, "wind": 3, "quarrel": 4}
 const CHEER_TIME := 4.0
+## The bar of a big night is where the messages are otherwise.
+const JOY_BAR_ROOM := 32.0
 const EVENT_SIZE := 110.0
+const MESSAGE_TIME := 1.4
 ## The ball and the cat are in the room themselves, so they only get a ring around them.
 const EVENT_PICTURES := {"dark": preload("res://art/icons/fuse.png")}
 const EVENT_WORDS := {
 	"ball": "الكورة جاية! امسكها", "cat": "القطة عينها على الصينية!", "dark": "النور قطع! دوس على الكهربا",
 	"goat": "معزة داخلة على الطلبات! هشّها", "coal": "الفحم طفى! ولّعه بسرعة", "wind": "هبّة تراب! اقفل الشيش",
 	"inspector": "مفتشة الصحة هنا! استقبلها", "hawi": "الحاوي وصل! نادي عليه", "bus": "أتوبيس رحلة وقف قدام القهوة!",
+	"quarrel": "خناقة على الماتش! حوش بينهم",
 }
 const MISSED_WORDS := {
 	"ball": "الكورة خبطت الترابيزات!", "cat": "القطة خدت طلب!", "goat": "المعزة أكلت طلب!",
 	"inspector": "المفتشة زعلت وكتبت مخالفة!", "hawi": "الحاوي مشي",
+	"quarrel": "الخناقة قلبت الكراسي!",
 }
-const DONE_WORDS := {"dark": "نوّرت!", "coal": "ولّع!", "wind": "راق الجو", "inspector": "المفتشة مبسوطة", "hawi": "الناس كلها بتتفرج!"}
+const DONE_WORDS := {"dark": "نوّرت!", "coal": "ولّع!", "wind": "راق الجو", "inspector": "المفتشة مبسوطة", "hawi": "الناس كلها بتتفرج!",
+	"quarrel": "صافي يا لبن!"}
 const GOAL_WORDS := {"serve": "طلبات", "money": "المكسب", "perfect": "مظبوط", "vip": "استنّت", "lost": "مشيوا",
-	"drum": "الطبلة", "joy": "الرضا", "run": "ورا بعض", "tips": "البقشيش", "sell": "طلبات"}
+	"drum": "الطبلة", "joy": "الرضا", "run": "ورا بعض", "tips": "البقشيش", "sell": "طلبات", "party": "الهيصة"}
 
 var night: Dictionary
 var choice := 0
+## Set for a big night. Then [member night] only says how busy it is and where.
+var plan: PartyPlan
 
 var _shift: Shift
 var _sounds: ShiftSounds
@@ -45,11 +53,13 @@ var _is_lesson := false
 ## Orders that wait for the player to pour them.
 var _to_pour: Array[DrinkOrder] = []
 var _event_taps := 0
+var _fade: Tween
 var _drum_was_played := false
 ## The drummers are here, but the player is busy with something else.
 var _drum_is_due := false
 
 @onready var _cafe: CafeView = %Cafe
+@onready var _hud: Control = %Hud
 @onready var _money: Label = %Money
 @onready var _clock: Label = %Clock
 @onready var _goal: Label = %Goal
@@ -60,16 +70,18 @@ var _drum_is_due := false
 @onready var _drum: TextureButton = %Drum
 @onready var _mood: Mood = %Mood
 @onready var _message: Label = %Message
+@onready var _show: PartyShow = %Show
 @onready var _dim: ColorRect = %Dim
 @onready var _panels: CenterContainer = %Panels
 @onready var _teacher: Teacher = %Teacher
 
 
 func _ready() -> void:
-	var setup := ShiftSetup.from_night(night, choice, Content.all, Progress.losses.get(night.id, 0), Progress.upgrades)
+	var setup := _plan_evening()
 	setup.put_away(Progress.hidden.keys())
 	_shift = Shift.new(setup)
-	_cafe.open(_shift, Content.place_picture(night.place, night.time), night.time == "night", Progress.photos(Content))
+	var time: String = "night" if plan else night.time
+	_cafe.open(_shift, Content.place_picture(night.place, time), time == "night", CafeRoom.photos_of_places())
 	_rail.shift = _shift
 	_mood.kind = _weather()
 	_cafe.table_tapped.connect(_tap)
@@ -79,9 +91,19 @@ func _ready() -> void:
 	for i in _powers.get_child_count():
 		_powers.get_child(i).pressed.connect(_use_power.bind(i))
 	_listen()
-	_sounds = ShiftSounds.new(_shift)
+	_sounds = PartySounds.new(_shift) if plan else ShiftSounds.new(_shift)
 	add_child(_sounds)
+	if plan:
+		_show.told.connect(_say)
+		_message.offset_top += JOY_BAR_ROOM
+		_show.open(_shift, _cafe, _sounds)
 	_say(setup.goal_sentence())
+
+
+func _plan_evening() -> ShiftSetup:
+	if plan:
+		return ShiftSetup.from_party(plan, night, Content.all, Progress.upgrades)
+	return ShiftSetup.from_night(night, choice, Content.all, Progress.losses.get(night.id, 0), Progress.upgrades)
 
 
 ## Stops the night until the player comes back.
@@ -91,8 +113,7 @@ func pause() -> void:
 	_pause = PAUSE.instantiate()
 	_pause.goal = _shift.setup.goal_sentence()
 	# The glass must not fill and the drum must not go on behind it.
-	_panels.process_mode = Node.PROCESS_MODE_DISABLED
-	_sounds.process_mode = Node.PROCESS_MODE_DISABLED
+	_let_go_on(Node.PROCESS_MODE_DISABLED)
 	add_child(_pause)
 	Sounds.go_to("pause")
 	_pause.resumed.connect(_resume)
@@ -113,9 +134,13 @@ func go_back() -> void:
 func _resume() -> void:
 	_pause.queue_free()
 	_pause = null
-	_panels.process_mode = Node.PROCESS_MODE_INHERIT
-	_sounds.process_mode = Node.PROCESS_MODE_INHERIT
+	_let_go_on(Node.PROCESS_MODE_INHERIT)
 	Sounds.go_to("shift")
+
+
+func _let_go_on(mode: Node.ProcessMode) -> void:
+	for node: Node in [_cafe, _panels, _sounds, _show]:
+		node.process_mode = mode
 
 
 ## A number that keeps its sign on the left inside Arabic text.
@@ -147,8 +172,9 @@ func _process(delta: float) -> void:
 	_is_lesson = _teach()
 	var step := minf(delta, LONGEST_STEP) * _pace()
 	_shift.step(step)
-	# When the night is over the last guests still walk home behind the result.
-	_cafe.step(minf(delta, LONGEST_STEP) if _shift.result else step)
+	# When the night is over the last guests still walk home behind the result, and nobody stops
+	# clapping because the player is busy with the candles.
+	_cafe.step(minf(delta, LONGEST_STEP) if _shift.result or _show.is_at_its_height() else step)
 	_show_state()
 
 
@@ -193,7 +219,7 @@ func _use_power(power: int) -> void:
 
 
 func _pace() -> float:
-	if _is_lesson:
+	if _is_lesson or _show.is_at_its_height():
 		return 0.0
 	if _panel == null:
 		return 1.0
@@ -202,6 +228,8 @@ func _pace() -> float:
 
 
 func _show_state() -> void:
+	_hud.visible = not _show.is_at_its_height()
+	_message.visible = _hud.visible and not _show.is_reciting()
 	if _event.visible:
 		var spot := _cafe.intruder_at() if _cafe.has_intruder() else _cafe.event_at(_shift.event)
 		_event.position = spot - _event.size / 2.0
@@ -219,7 +247,7 @@ func _show_state() -> void:
 
 func _tap(table: int) -> void:
 	var guest := _shift.guests[table]
-	if _panel or _pause or guest == null:
+	if _panel or _pause or _show.is_at_its_height() or guest == null:
 		return
 	Sounds.play("tap")
 	if guest.state == Guest.State.WAITING:
@@ -274,7 +302,9 @@ func _show_result(result: ShiftResult) -> void:
 	var panel: ResultPanel = RESULT.instantiate()
 	panel.result = result
 	panel.goal = _shift.setup.goal_sentence()
-	if result.is_won and not Progress.stars.has(night.id):
+	if plan:
+		panel.party = Content.all.parties[plan.id]
+	elif result.is_won and not Progress.stars.has(night.id):
 		panel.arrivals = Content.all.arrivals(Progress.stars.size() + 1)
 	panel.lines = Progress.settle(night, _shift.setup, result)
 	_open(panel)
@@ -305,6 +335,8 @@ func _start_event(kind: String) -> void:
 	if kind == "wind":
 		_mood.kind = "sand"
 	_cafe.let_in(kind, Shift.EVENT_TIMES.get(kind, 1.0))
+	if kind == "quarrel":
+		_cafe.stage.quarrel(true)
 	_event.texture_normal = EVENT_PICTURES.get(kind)
 	%Ring.visible = _event.texture_normal == null
 	_event.size = Vector2.ONE * EVENT_SIZE
@@ -317,6 +349,8 @@ func _deal_with_event() -> void:
 	var kind := _shift.event
 	_event_taps += 1
 	var left_to_do: int = EVENT_TAPS.get(kind, 1) - _event_taps
+	if kind == "quarrel" and _shift.party.has("is_calm"):
+		left_to_do = 0
 	if left_to_do > 0:
 		_say("%d كمان" % left_to_do)
 		return
@@ -333,18 +367,23 @@ func _clear_event() -> void:
 	_cafe.let_in("")
 	_cafe.is_dark = false
 	_cafe.is_coal_out = false
+	if plan:
+		_cafe.stage.quarrel(false)
 	_mood.kind = _weather()
 
 
 ## A dark night is dark in the café itself.
 func _weather() -> String:
 	var kind: String = night.get("mood", "")
-	return "" if kind == "dark" else kind
+	return "" if kind == "dark" or plan else kind
 
 
 func _say(words: String) -> void:
 	_message.text = words
 	_message.modulate.a = 1.0
-	var fade := create_tween()
-	fade.tween_interval(1.3)
-	fade.tween_property(_message, "modulate:a", 0.0, 0.5)
+	if _fade:
+		# It belongs to what was said before.
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_interval(MESSAGE_TIME)
+	_fade.tween_property(_message, "modulate:a", 0.0, 0.5)

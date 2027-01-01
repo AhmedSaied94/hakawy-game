@@ -1,0 +1,309 @@
+{
+	"aragoz": {
+		"name": "الأراجوز",
+		"note": "العيال بتموت فيه",
+		"part": 0.145,
+		"joy": 9,
+		"stand": {
+			"at": [0.0, 0, 0],
+			"parts": [
+				{"shape":"box","paint":"red","size":[0.165,1.16,0.05],"at":[-0.577,0.58,0.36]},
+				{"shape":"box","paint":"cream","size":[0.165,1.16,0.05],"at":[-0.412,0.58,0.36]},
+				{"shape":"box","paint":"red","size":[0.165,1.16,0.05],"at":[-0.247,0.58,0.36]},
+				{"shape":"box","paint":"cream","size":[0.165,1.16,0.05],"at":[-0.083,0.58,0.36]},
+				{"shape":"box","paint":"red","size":[0.165,1.16,0.05],"at":[0.083,0.58,0.36]},
+				{"shape":"box","paint":"cream","size":[0.165,1.16,0.05],"at":[0.248,0.58,0.36]},
+				{"shape":"box","paint":"red","size":[0.165,1.16,0.05],"at":[0.413,0.58,0.36]},
+				{"shape":"box","paint":"cream","size":[0.165,1.16,0.05],"at":[0.578,0.58,0.36]},
+				{"shape":"both","parts":[{"shape":"box","paint":"cream","size":[0.05,2,0.16],"at":[0.64,1,0.28]},{"shape":"box","paint":"red","size":[0.05,2,0.16],"at":[0.64,1,0.12]},{"shape":"box","paint":"cream","size":[0.05,2,0.16],"at":[0.64,1,-0.04]},{"shape":"box","paint":"red","size":[0.05,2,0.16],"at":[0.64,1,-0.2]},{"shape":"box","paint":"cream","size":[0.05,2,0.16],"at":[0.64,1,-0.36]}]},
+				{"shape":"box","paint":"dark_wood","size":[1.36,0.07,0.22],"at":[0,1.18,0.4]},
+				{"shape":"both","parts":[{"shape":"box","paint":"wood","size":[0.07,2.1,0.07],"at":[0.64,1.05,0.36]}]},
+				{"shape":"box","paint":"velvet","size":[1.24,0.9,0.03],"at":[0,1.64,0.02]},
+				{"shape":"box","paint":"dark_wood","size":[1.42,0.07,0.5],"at":[0,2.1,0.14]},
+				{"shape":"box","paint":"teal","size":[1.4,0.34,0.05],"at":[0,2.3,0.38]},
+				{"shape":"box","paint":"gilt","size":[1.46,0.035,0.07],"at":[0,2.48,0.38]},
+				{"shape":"box","paint":"gilt","size":[1.46,0.035,0.07],"at":[0,2.13,0.38]},
+				{"shape":"ball","paint":"lamp","radius":0.032,"at":[-0.57,2.3,0.42]},
+				{"shape":"ball","paint":"lamp","radius":0.032,"at":[-0.38,2.3,0.42]},
+				{"shape":"ball","paint":"lamp","radius":0.032,"at":[-0.19,2.3,0.42]},
+				{"shape":"ball","paint":"lamp","radius":0.032,"at":[0,2.3,0.42]},
+				{"shape":"ball","paint":"lamp","radius":0.032,"at":[0.19,2.3,0.42]},
+				{"shape":"ball","paint":"lamp","radius":0.032,"at":[0.38,2.3,0.42]},
+				{"shape":"ball","paint":"lamp","radius":0.032,"at":[0.57,2.3,0.42]},
+				{"shape":"both","parts":[{"shape":"pipe","paint":"velvet","line":[[0.6,2.06,0.34],[0.42,1.96,0.36],[0.5,1.6,0.36],[0.6,1.24,0.36]],"radius":0.055},{"shape":"ball","paint":"gilt","radius":0.03,"at":[0.53,1.58,0.4]}]},
+				{"shape":"ring","count":2,"parts":[{"shape":"cylinder","paint":"red","radius":[0.001,0.2],"height":0.3,"at":[0,2.62,0.14],"sides":4}]},
+				{"shape":"ball","paint":"gilt","radius":0.035,"at":[0,2.79,0.14]}
+			],
+			"moving": [
+				{
+					"motion": "swing",
+					"size": 0.28,
+					"seconds": 0.9,
+					"at": [-0.2, 1.24, 0.3],
+					"parts": [
+						{"shape":"cylinder","paint":"red","radius":[0.065,0.156],"height":0.312,"at":[0.0,0.156,0.0],"sides":12},
+						{"shape":"ring","count":8,"parts":[{"shape":"ball","paint":"canary","radius":0.021,"at":[0.153,0.013,0.0]}]},
+						{"shape":"ball","paint":"honey","radius":0.088,"at":[0.0,0.39,0.0],"stretch":[1,1.1,1]},
+						{"shape":"both","parts":[{"shape":"pipe","paint":"red","line":[[0.065,0.26,0.0],[0.169,0.26,0.039],[0.221,0.364,0.065]],"radius":0.031,"at":[0.0,0.0,0.0]},{"shape":"ball","paint":"honey","radius":0.034,"at":[0.221,0.39,0.072]},{"shape":"ball","paint":"iron","radius":0.012,"at":[0.034,0.41,0.082]}]},
+						{"shape":"ball","paint":"red_lac","radius":0.021,"at":[0.0,0.384,0.091]},
+						{"shape":"cylinder","paint":"canary","radius":[0.005,0.081],"height":0.26,"at":[0.0,0.572,-0.013],"turn":[0.1,0,-0.12],"sides":12},
+						{"shape":"ball","paint":"cream","radius":0.026,"at":[0.018,0.709,-0.026]},
+						{"shape":"both","parts":[{"shape":"box","paint":"iron","size":[0.058,0.016,0.016],"at":[0.034,0.354,0.086],"turn":[0,0,-0.35]}]},
+						{"shape":"ring","count":10,"parts":[{"shape":"ball","paint":"cream","radius":0.018,"at":[0.081,0.468,0.0]}]}
+					]
+				},
+				{
+					"motion": "swing",
+					"size": 0.22,
+					"seconds": 1.3,
+					"at": [0.24, 1.24, 0.22],
+					"parts": [
+						{"shape":"cylinder","paint":"teal","radius":[0.065,0.156],"height":0.312,"at":[0.0,0.156,0.0],"sides":12},
+						{"shape":"ring","count":8,"parts":[{"shape":"ball","paint":"pink","radius":0.021,"at":[0.153,0.013,0.0]}]},
+						{"shape":"ball","paint":"honey","radius":0.088,"at":[0.0,0.39,0.0],"stretch":[1,1.1,1]},
+						{"shape":"both","parts":[{"shape":"pipe","paint":"teal","line":[[0.065,0.26,0.0],[0.169,0.26,0.039],[0.221,0.364,0.065]],"radius":0.031,"at":[0.0,0.0,0.0]},{"shape":"ball","paint":"honey","radius":0.034,"at":[0.221,0.39,0.072]},{"shape":"ball","paint":"iron","radius":0.012,"at":[0.034,0.41,0.082]}]},
+						{"shape":"ball","paint":"red_lac","radius":0.021,"at":[0.0,0.384,0.091]},
+						{"shape":"ball","paint":"pink","radius":0.099,"at":[0.0,0.423,-0.023],"stretch":[1.02,1,0.95]},
+						{"shape":"ball","paint":"canary","radius":0.018,"at":[0.091,0.351,0.026]}
+					]
+				}
+			]
+		},
+		"cheer": "سقّف للأراجوز",
+		"throws": [
+			{"shape":"cylinder","paint":"brass","radius":[0.045,0.045],"height":0.012,"at":[0,0,0],"turn":[1.571,0,0],"sides":16}
+		]
+	},
+	"cassette": {
+		"name": "كاسيتا",
+		"note": "رقص الشباب للصبح",
+		"part": 0.2,
+		"joy": 11,
+		"people": [{"who": "dj", "pose": "dance", "at": [0.3, 0, 0.65], "turn": 0.1}],
+		"stand": {
+			"at": [-0.3, 0, -0.25],
+			"parts": [
+				{"shape":"box","paint":"crate","size":[0.7,0.46,0.42],"at":[0,0.23,0]},
+				{"shape":"box","paint":"dark_wood","size":[0.74,0.03,0.46],"at":[0,0.47,0]},
+				{"shape":"box","paint":"tin","size":[0.66,0.32,0.15],"at":[0,0.665,0.02]},
+				{"shape":"box","paint":"iron","size":[0.62,0.28,0.01],"at":[0,0.665,0.096]},
+				{"shape":"both","parts":[{"shape":"cylinder","paint":"steel","radius":[0.11,0.11],"height":0.02,"at":[0.2,0.645,0.1],"turn":[1.571,0,0],"sides":20},{"shape":"cylinder","paint":"iron","radius":[0.092,0.092],"height":0.022,"at":[0.2,0.645,0.101],"turn":[1.571,0,0],"sides":20},{"shape":"cylinder","paint":"steel","radius":[0.03,0.03],"height":0.03,"at":[0.2,0.645,0.102],"turn":[1.571,0,0],"sides":12}]},
+				{"shape":"box","paint":"glass_gold","size":[0.14,0.09,0.012],"at":[0,0.625,0.1]},
+				{"shape":"box","paint":"steel","size":[0.5,0.035,0.012],"at":[0,0.775,0.1]},
+				{"shape":"box","paint":"red_lac","size":[0.02,0.035,0.014],"at":[0.06,0.775,0.103]},
+				{"shape":"box","paint":"steel","size":[0.022,0.02,0.05],"at":[-0.05,0.835,0.04]},
+				{"shape":"box","paint":"steel","size":[0.022,0.02,0.05],"at":[-0.024,0.835,0.04]},
+				{"shape":"box","paint":"steel","size":[0.022,0.02,0.05],"at":[0.002,0.835,0.04]},
+				{"shape":"box","paint":"steel","size":[0.022,0.02,0.05],"at":[0.028,0.835,0.04]},
+				{"shape":"box","paint":"steel","size":[0.022,0.02,0.05],"at":[0.054,0.835,0.04]},
+				{"shape":"pipe","paint":"steel","line":[[-0.3,0.3,0],[-0.28,0.43,0],[0.28,0.43,0],[0.3,0.3,0]],"radius":0.013,"at":[0,0.485,0.02]},
+				{"shape":"pipe","paint":"steel","line":[[0.28,0.34,-0.05],[0.45,0.78,-0.06]],"radius":0.005,"at":[0,0.485,0.02]},
+				{"shape":"box","paint":"cream","size":[0.11,0.016,0.07],"at":[-0.24,0.494,0.17],"turn":[0,0.2,0]},
+				{"shape":"box","paint":"honey","size":[0.11,0.016,0.07],"at":[-0.21,0.51,0.17],"turn":[0,0.45,0]},
+				{"shape":"box","paint":"teal","size":[0.11,0.016,0.07],"at":[-0.18,0.526,0.17],"turn":[0,0.7,0]}
+			]
+		},
+		"cheer": "ارقص معاهم",
+		"throws": [
+			{"shape":"box","paint":"canary","size":[0.05,0.004,0.035],"at":[0,0,0]}
+		]
+	},
+	"duffs": {
+		"name": "الزفة النوبي",
+		"note": "دفوف تصحّي الشارع",
+		"part": 0.3,
+		"joy": 15,
+		"people": [
+			{
+				"who": "duff",
+				"pose": "drum",
+				"at": [-0.35, 0, -0.1],
+				"turn": 0.1,
+				"holds": {
+					"grip": "left",
+					"parts": [
+						{"shape":"cylinder","paint":"wood","radius":[0.2,0.2],"height":0.07,"at":[0,0,0],"turn":[1.571,0,0],"sides":24},
+						{"shape":"cylinder","paint":"cream","radius":[0.192,0.192],"height":0.078,"at":[0,0,0],"turn":[1.571,0,0],"sides":24},
+						{"shape":"ring","count":1,"parts":[{"shape":"ball","paint":"brass","radius":0.02,"at":[0.2,0,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[0.124,0.157,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.045,0.195,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.181,0.085,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.179,-0.089,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.042,-0.196,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[0.127,-0.155,0],"stretch":[1,1,0.6]}]}
+					]
+				}
+			},
+			{
+				"who": "duff_2",
+				"pose": "drum",
+				"at": [0.4, 0, 0.45],
+				"turn": 0.1,
+				"holds": {
+					"grip": "left",
+					"parts": [
+						{"shape":"cylinder","paint":"wood","radius":[0.2,0.2],"height":0.07,"at":[0,0,0],"turn":[1.571,0,0],"sides":24},
+						{"shape":"cylinder","paint":"cream","radius":[0.192,0.192],"height":0.078,"at":[0,0,0],"turn":[1.571,0,0],"sides":24},
+						{"shape":"ring","count":1,"parts":[{"shape":"ball","paint":"brass","radius":0.02,"at":[0.2,0,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[0.124,0.157,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.045,0.195,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.181,0.085,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.179,-0.089,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[-0.042,-0.196,0],"stretch":[1,1,0.6]},{"shape":"ball","paint":"brass","radius":0.02,"at":[0.127,-0.155,0],"stretch":[1,1,0.6]}]}
+					]
+				}
+			}
+		],
+		"cheer": "سقّف مع الزفة",
+		"throws": [
+			{"shape":"cylinder","paint":"brass","radius":[0.045,0.045],"height":0.012,"at":[0,0,0],"turn":[1.571,0,0],"sides":16}
+		]
+	},
+	"singer": {
+		"name": "المطرب الشعبي",
+		"note": "ومعاه طبلة ومزمار",
+		"part": 0.335,
+		"joy": 16,
+		"people": [
+			{"who": "singer", "pose": "sing", "at": [0, 0, 0.35], "turn": 0},
+			{
+				"who": "tabla",
+				"pose": "drum",
+				"at": [-0.6, 0, -0.35],
+				"turn": 0.2,
+				"holds": {
+					"grip": "belly",
+					"parts": [
+						{"shape":"cylinder","paint":"crate","radius":[0.27,0.27],"height":0.36,"at":[0,0,0],"turn":[0,0,1.571],"sides":24},
+						{"shape":"both","parts":[{"shape":"cylinder","paint":"cream","radius":[0.262,0.262],"height":0.012,"at":[0.184,0,0],"turn":[0,0,1.571],"sides":24},{"shape":"cylinder","paint":"red","radius":[0.285,0.285],"height":0.04,"at":[0.165,0,0],"turn":[0,0,1.571],"sides":24}]},
+						{"shape":"ring","count":1,"parts":[{"shape":"pipe","paint":"cream","line":[[-0.16,0.276,0],[0.16,0.255,0.105]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,0.195,0.195],[0.16,0.106,0.255]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,0,0.276],[0.16,-0.105,0.255]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.195,0.195],[0.16,-0.255,0.107]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.276,0],[0.16,-0.255,-0.105]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.196,-0.195],[0.16,-0.107,-0.254]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.001,-0.276],[0.16,0.104,-0.256]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,0.195,-0.196],[0.16,0.254,-0.107]],"radius":0.006}]},
+						{"shape":"pipe","paint":"leather","line":[[-0.15,0.24,-0.02],[-0.16,0.36,-0.16],[-0.12,0.44,-0.34],[0,0.43,-0.47],[0.12,0.44,-0.34],[0.16,0.36,-0.16],[0.15,0.24,-0.02]],"radius":0.02}
+					]
+				}
+			},
+			{
+				"who": "mizmar",
+				"pose": "blow",
+				"at": [0.6, 0, -0.35],
+				"turn": -0.1,
+				"holds": {
+					"grip": "mouth",
+					"parts": [
+						{"shape":"lathe","paint":"wood","line":[[0.001,0],[0.014,0],[0.016,0.05],[0.02,0.3],[0.035,0.36],[0.085,0.46],[0.08,0.46]],"at":[0,0,0],"sides":14},
+						{"shape":"ring","count":1,"parts":[{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.08,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.125,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.17,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.215,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.26,0.019]}]},
+						{"shape":"cylinder","paint":"brass","radius":[0.022,0.022],"height":0.02,"at":[0,0.32,0],"sides":12},
+						{"shape":"cylinder","paint":"iron","radius":[0.07,0.04],"height":0.05,"at":[0,0.425,0],"sides":14},
+						{"shape":"cylinder","paint":"brass","radius":[0.004,0.004],"height":0.05,"at":[0,-0.025,0],"sides":6}
+					]
+				}
+			}
+		],
+		"stand": {
+			"at": [0.13, 0, 0.7],
+			"parts": [
+				{"shape":"lathe","paint":"steel","line":[[0.001,0],[0.15,0],[0.16,0.015],[0.05,0.04],[0.014,0.06],[0.001,0.06]],"at":[0,0,0],"sides":20},
+				{"shape":"cylinder","paint":"steel","radius":[0.011,0.011],"height":1.42,"at":[0,0.76,0],"sides":8},
+				{"shape":"cylinder","paint":"iron","radius":[0.02,0.02],"height":0.05,"at":[0,1.12,0],"sides":8},
+				{"shape":"cylinder","paint":"steel","radius":[0.045,0.032],"height":0.13,"at":[0,1.52,0],"turn":[-0.5,0,0],"sides":14},
+				{"shape":"ball","paint":"tin","radius":0.047,"at":[0,1.586,-0.036],"stretch":[1,0.8,1]}
+			]
+		},
+		"cheer": "نقّط المطرب",
+		"throws": [
+			{"shape":"cylinder","paint":"brass","radius":[0.045,0.045],"height":0.012,"at":[0,0,0],"turn":[1.571,0,0],"sides":16}
+		]
+	},
+	"badria": {
+		"name": "بدرية الحلواني",
+		"note": "الشارع كله هييجي",
+		"part": 0.38,
+		"joy": 19,
+		"people": [{"who": "guest", "pose": "sing", "at": [0, 0, 0.3], "turn": 0}],
+		"stand": {
+			"at": [0.13, 0, 0.65],
+			"parts": [
+				{"shape":"lathe","paint":"steel","line":[[0.001,0],[0.15,0],[0.16,0.015],[0.05,0.04],[0.014,0.06],[0.001,0.06]],"at":[0,0,0],"sides":20},
+				{"shape":"cylinder","paint":"steel","radius":[0.011,0.011],"height":1.42,"at":[0,0.76,0],"sides":8},
+				{"shape":"cylinder","paint":"iron","radius":[0.02,0.02],"height":0.05,"at":[0,1.12,0],"sides":8},
+				{"shape":"cylinder","paint":"steel","radius":[0.045,0.032],"height":0.13,"at":[0,1.52,0],"turn":[-0.5,0,0],"sides":14},
+				{"shape":"ball","paint":"tin","radius":0.047,"at":[0,1.586,-0.036],"stretch":[1,0.8,1]}
+			]
+		},
+		"cheer": "ارمي ورد للست",
+		"throws": [
+			{"shape":"ball","paint":"red","radius":0.034,"at":[0,0,0],"stretch":[1,0.25,0.8]}
+		]
+	},
+	"drummers": {
+		"name": "طبلة المشجعين",
+		"note": "تشجيعك بيسمّع الملعب",
+		"part": 0.3,
+		"joy": 9,
+		"is_extra": true,
+		"is_loud": true,
+		"people": [
+			{
+				"who": "tabla",
+				"pose": "drum",
+				"at": [-0.3, 0, 0.1],
+				"turn": 0.2,
+				"holds": {
+					"grip": "belly",
+					"parts": [
+						{"shape":"cylinder","paint":"crate","radius":[0.27,0.27],"height":0.36,"at":[0,0,0],"turn":[0,0,1.571],"sides":24},
+						{"shape":"both","parts":[{"shape":"cylinder","paint":"cream","radius":[0.262,0.262],"height":0.012,"at":[0.184,0,0],"turn":[0,0,1.571],"sides":24},{"shape":"cylinder","paint":"red","radius":[0.285,0.285],"height":0.04,"at":[0.165,0,0],"turn":[0,0,1.571],"sides":24}]},
+						{"shape":"ring","count":1,"parts":[{"shape":"pipe","paint":"cream","line":[[-0.16,0.276,0],[0.16,0.255,0.105]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,0.195,0.195],[0.16,0.106,0.255]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,0,0.276],[0.16,-0.105,0.255]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.195,0.195],[0.16,-0.255,0.107]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.276,0],[0.16,-0.255,-0.105]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.196,-0.195],[0.16,-0.107,-0.254]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,-0.001,-0.276],[0.16,0.104,-0.256]],"radius":0.006},{"shape":"pipe","paint":"cream","line":[[-0.16,0.195,-0.196],[0.16,0.254,-0.107]],"radius":0.006}]},
+						{"shape":"pipe","paint":"leather","line":[[-0.15,0.24,-0.02],[-0.16,0.36,-0.16],[-0.12,0.44,-0.34],[0,0.43,-0.47],[0.12,0.44,-0.34],[0.16,0.36,-0.16],[0.15,0.24,-0.02]],"radius":0.02}
+					]
+				}
+			},
+			{
+				"who": "mizmar",
+				"pose": "blow",
+				"at": [0.5, 0, 0.3],
+				"turn": 0.1,
+				"holds": {
+					"grip": "mouth",
+					"parts": [
+						{"shape":"lathe","paint":"wood","line":[[0.001,0],[0.014,0],[0.016,0.05],[0.02,0.3],[0.035,0.36],[0.085,0.46],[0.08,0.46]],"at":[0,0,0],"sides":14},
+						{"shape":"ring","count":1,"parts":[{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.08,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.125,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.17,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.215,0.019]},{"shape":"ball","paint":"iron","radius":0.006,"at":[0,0.26,0.019]}]},
+						{"shape":"cylinder","paint":"brass","radius":[0.022,0.022],"height":0.02,"at":[0,0.32,0],"sides":12},
+						{"shape":"cylinder","paint":"iron","radius":[0.07,0.04],"height":0.05,"at":[0,0.425,0],"sides":14},
+						{"shape":"cylinder","paint":"brass","radius":[0.004,0.004],"height":0.05,"at":[0,-0.025,0],"sides":6}
+					]
+				}
+			}
+		]
+	},
+	"bouncer": {
+		"name": "فتوة على الباب",
+		"note": "الخناقة تخلص من أول نظرة",
+		"part": 0.15,
+		"joy": 5,
+		"is_extra": true,
+		"is_calm": true,
+		"people": [{"who": "n3", "pose": "hip", "at": [0, 0, 0.3], "turn": 0}]
+	},
+	"decor": {"name": "زينة وبلالين", "note": "القهوة تنوّر من برّه", "part": 0.12, "joy": 8, "is_extra": true, "is_decor": true},
+	"cake": {
+		"name": "تورتة كبيرة",
+		"note": "تلات أدوار كريمة",
+		"part": 0.145,
+		"joy": 8,
+		"is_extra": true,
+		"stand": {
+			"at": [0.95, 0, 0.8],
+			"parts": [
+				{"shape":"cylinder","paint":"marble","radius":[0.42,0.42],"height":0.026,"at":[0.0,0.632,0.0],"sides":32},
+				{"shape":"cylinder","paint":"maroon","radius":[0.435,0.413],"height":0.038,"at":[0.0,0.611,0.0],"sides":32},
+				{"shape":"lathe","paint":"iron","line":[[0.12,0.6],[0.038,0.555],[0.026,0.45],[0.056,0.375],[0.026,0.3],[0.034,0.165],[0.068,0.105]],"at":[0.0,0.0,0.0],"sides":12},
+				{"shape":"ring","count":3,"from":0.5,"parts":[{"shape":"pipe","paint":"iron","line":[[0.0,0.15,0.0],[0.135,0.128,0.0],[0.225,0.038,0.0],[0.27,0.022,0.0]],"radius":0.022,"at":[0.0,0.0,0.0]}]},
+				{"shape":"lathe","paint":"brass","line":[[0.001,0.0],[0.17,0.0],[0.06,0.025],[0.043,0.085],[0.34,0.111],[0.374,0.119],[0.357,0.128],[0.001,0.123]],"at":[0.0,0.585,0.0],"sides":28},
+				{"shape":"cylinder","paint":"pink","radius":[0.302,0.306],"height":0.145,"at":[0.0,0.785,0.0],"sides":28},
+				{"shape":"cylinder","paint":"cream","radius":[0.275,0.306],"height":0.025,"at":[0.0,0.865,0.0],"sides":28},
+				{"shape":"ring","count":18,"parts":[{"shape":"ball","paint":"cream","radius":0.04,"at":[0.294,0.853,0.0]}]},
+				{"shape":"ring","count":18,"from":0.17,"parts":[{"shape":"ball","paint":"cream","radius":0.031,"at":[0.306,0.73,0.0]}]},
+				{"shape":"cylinder","paint":"cream","radius":[0.226,0.23],"height":0.128,"at":[0.0,0.929,0.0],"sides":28},
+				{"shape":"cylinder","paint":"cream","radius":[0.207,0.23],"height":0.025,"at":[0.0,1.002,0.0],"sides":28},
+				{"shape":"ring","count":18,"parts":[{"shape":"ball","paint":"cream","radius":0.03,"at":[0.22,0.989,0.0]}]},
+				{"shape":"ring","count":18,"from":0.17,"parts":[{"shape":"ball","paint":"cream","radius":0.023,"at":[0.23,0.882,0.0]}]},
+				{"shape":"cylinder","paint":"honey","radius":[0.15,0.153],"height":0.111,"at":[0.0,1.057,0.0],"sides":28},
+				{"shape":"cylinder","paint":"cream","radius":[0.138,0.153],"height":0.025,"at":[0.0,1.12,0.0],"sides":28},
+				{"shape":"ring","count":18,"parts":[{"shape":"ball","paint":"cream","radius":0.02,"at":[0.147,1.108,0.0]}]},
+				{"shape":"ring","count":18,"from":0.17,"parts":[{"shape":"ball","paint":"cream","radius":0.015,"at":[0.153,1.018,0.0]}]},
+				{"shape":"ring","count":14,"parts":[{"shape":"ball","paint":"red_lac","radius":0.022,"at":[0.264,0.882,0.0]}]},
+				{"shape":"ring","count":10,"parts":[{"shape":"ball","paint":"red_lac","radius":0.022,"at":[0.187,1.018,0.0]}]},
+				{"shape":"ring","count":7,"parts":[{"shape":"ball","paint":"red_lac","radius":0.022,"at":[0.111,1.137,0.0]}]}
+			]
+		}
+	}
+}

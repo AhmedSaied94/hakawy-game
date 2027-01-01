@@ -134,8 +134,13 @@ func place_picture(place: String, time: String) -> Texture2D:
 
 ## The recording of one line of a night's story, or null if nobody recorded it.
 func voice(night_id: String, line: int) -> AudioStream:
+	return recording("%s-%d" % [night_id, line + 1])
+
+
+## A recording by its name, such as "cards/beaten-3" or "parties/whistle", or null.
+func recording(name: String) -> AudioStream:
 	for files in _files:
-		var sound := files.sound("sound/%s-%d" % [night_id, line + 1])
+		var sound := files.sound("sound/" + name)
 		if sound:
 			return sound
 	return null

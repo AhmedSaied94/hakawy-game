@@ -134,7 +134,8 @@ func test_every_event_can_be_seen() -> void:
 	var view := CafeView.new()
 	add_child(view)
 	view.open(Shift.new(setup, 1), null, false)
-	for kind: String in Shift.EVENT_TIMES:
+	# A quarrel needs the stage of a match. See test_party_screens.gd.
+	for kind: String in Shift.EVENT_TIMES.keys().filter(func(event: String) -> bool: return event != "quarrel"):
 		view.let_in(kind, Shift.EVENT_TIMES[kind])
 		for i in 20:
 			view.step(STEP)

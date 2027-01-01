@@ -34,6 +34,8 @@ jobs:
         run: pip install "gdtoolkit==4.8.0"
       - name: Scripts of the game
         run: gdlint .
+      - name: No songs of others
+        run: test -z "$(git ls-files private)"
       - name: Shell scripts
         run: git ls-files -z '*.sh' | xargs -0 shellcheck
 

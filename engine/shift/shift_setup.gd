@@ -11,6 +11,13 @@ const HELP_STEP := 0.1
 ## The same for the drum: beginners lose those nights the most.
 const DRUM_HELP_STEP := 0.2
 
+## The newest night that was won is what a party is like, but longer and with calmer guests.
+const PARTY_SECONDS := 100.0
+const PARTY_PATIENCE := 1.35
+const PARTY_GROUPS := 0.85
+## The stage needs room.
+const PARTY_TABLES := 6
+
 var seconds := 80.0
 var tables := 3
 ## Average seconds between two parties.
@@ -60,6 +67,8 @@ var menu: PackedStringArray = []
 ## What the player learned to make, and offers everywhere beside the menu of the night.
 var recipes: PackedStringArray = []
 var people: PackedStringArray = []
+## Who is on the stage of a big night, and so at no table.
+var on_stage: PackedStringArray = []
 ## [{kind, at}], earliest first.
 var events: Array = []
 var vip: Dictionary = {}
@@ -70,6 +79,10 @@ var things: Array[String] = []
 
 ## The number of the player's answer before the night.
 var choice := 0
+## What was agreed on with whoever booked the café for a big night, or null.
+var plan: PartyPlan
+## The guests pay nothing for what they drink.
+var is_on_the_house := false
 ## Facts about the drinks and the people, from the packs.
 var content: PackContent
 
@@ -85,6 +98,29 @@ static func from_night(night: Dictionary, choice: int, from: PackContent, losses
 	setup._use_upgrades(owned)
 	setup._apply(night.choices[choice].effect)
 	setup._help(mini(losses, MAX_HELP))
+	return setup
+
+
+## A big night. [param night] says how busy the café is: the newest one that was won.
+static func from_party(agreed: PartyPlan, night: Dictionary, from: PackContent, owned: Dictionary[String, int] = {}) -> ShiftSetup:
+	var setup := ShiftSetup.new()
+	setup.content = from
+	setup.plan = agreed
+	setup.is_on_the_house = true
+	setup._read_shift(night.shift)
+	setup.seconds = PARTY_SECONDS
+	setup.patience *= PARTY_PATIENCE
+	setup.groups = PARTY_GROUPS
+	setup.perfect = 0.0
+	setup.rush = false
+	setup.vip = {}
+	setup.events = []
+	setup.goal_kind = "party"
+	setup.goal_count = Party.STARS[0]
+	setup.goal_text = "وصّل الهيصة لـ {n} قبل ما الليلة تخلص"
+	setup._use_upgrades(owned)
+	setup.tables = mini(setup.tables, PARTY_TABLES)
+	setup._send_to_stage(from.parties[agreed.id])
 	return setup
 
 
@@ -115,6 +151,22 @@ func goal_sentence() -> String:
 		"hits": ArabicCount.of(goal_count, "ضربة", "ضربتين", "ضربات"),
 		"drinks": ArabicCount.of(goal_count, "مشروب", "مشروبين", "مشاريب"),
 	})
+
+
+## Nobody is at a table and on the stage at the same time.
+func _send_to_stage(party: Dictionary) -> void:
+	var performers: Array = party.hosts.duplicate()
+	for pick in plan.picks:
+		performers.append_array(content.acts.get(pick, {}).get("people", []))
+	for person: Dictionary in performers:
+		on_stage.append(person.who)
+	var others := Array(people).filter(func(name: String) -> bool: return not on_stage.has(name))
+	# They may be the only ones who come to this place.
+	if others:
+		people = PackedStringArray(others)
+	if party.has("match"):
+		for at in Party.QUARRELS_AT:
+			events.append({"kind": "quarrel", "at": at * seconds})
 
 
 func _read_shift(shift: Dictionary) -> void:

@@ -17,6 +17,9 @@ const STROLL_FROM := 6.5
 const CUP_REACH := 0.36
 const PIPE_REACH := Vector2(0.62, 0.58)
 const MOST_ON_TRAY := 6
+## The way down the middle of the café, and how near to the stage nobody is in front of it.
+const AISLE := 1.5
+const BEFORE_STAGE := 1.6
 
 var _shift: Shift
 var _people: Dictionary[String, Dictionary]
@@ -33,6 +36,8 @@ var _served: Array[Node3D] = []
 var _time := 0.0
 var _until_stroller := 1.0
 var _cheer_left := 0.0
+## Nobody in the aisle is shown while the viewer looks at the stage from close.
+var _is_aisle_clear := false
 ## Guests who left angry walk faster.
 var _angry: Dictionary[int, bool] = {}
 
@@ -63,6 +68,8 @@ static func who_may_come(setup: ShiftSetup) -> PackedStringArray:
 	for party in setup.content.groups:
 		if setup.people.has(party[0]):
 			names.append_array(PackedStringArray(party))
+	if setup.plan:
+		names.append_array(PartyStage.who_comes(setup.plan, setup.content))
 	for event: Dictionary in setup.events:
 		if Intruder.PEOPLE.has(event.kind):
 			names.append(Intruder.PEOPLE[event.kind][0])
@@ -94,6 +101,7 @@ func step(delta: float) -> void:
 		person.step(delta)
 	_step_strollers(delta)
 	_lay_tables()
+	_clear_aisle()
 
 
 ## Everyone claps along.
@@ -257,7 +265,7 @@ func _step_strollers(delta: float) -> void:
 
 
 func _send_stroller() -> void:
-	var here: PackedStringArray = ["waiter", "boss", "coal", "bride", "groom"]
+	var here := PackedStringArray(["waiter", "boss", "coal", "bride", "groom"]) + _shift.setup.on_stage
 	for role: Array in Intruder.PEOPLE.values() + DecorThings.STAFF.values():
 		here.append(role[0])
 	for guest in _shift.guests:
@@ -279,11 +287,25 @@ func _send_stroller() -> void:
 	_strollers.append(person)
 
 
+## Lets the viewer see the stage from close, or everyone again.
+func make_way(is_clear: bool) -> void:
+	_is_aisle_clear = is_clear
+	_clear_aisle()
+
+
+func _clear_aisle() -> void:
+	var end := CafeRoom.at(CafeFloor.STAGE_MIDDLE).z - BEFORE_STAGE
+	for person in get_children():
+		if person is Person3D:
+			person.visible = not _is_aisle_clear or absf(person.position.x) > AISLE or person.position.z > end
+
+
 func _hire(name: String, place: Vector2, facing: float, act: Act) -> void:
 	var person := _add(name, place)
 	if person:
-		person.facing = facing
-		person.rotation.y = facing
+		# On a big night the viewer is at the door.
+		person.facing = PI - facing if _shift.floor_plan.has_stage else facing
+		person.rotation.y = person.facing
 		person.act = act
 		_staff.append(person)
 

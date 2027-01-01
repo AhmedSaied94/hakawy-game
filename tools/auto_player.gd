@@ -35,12 +35,47 @@ func play(setup: ShiftSetup, random_seed: int) -> ShiftResult:
 	shift.order_ready.connect(_pour)
 	# A lambda would keep the shift and this player alive for ever, as each would hold the other.
 	shift.event_started.connect(_look_up)
+	if shift.party:
+		shift.party.part_started.connect(_take_part)
 	while shift.result == null:
 		shift.step(STEP)
 		_mind_event()
 		if shift.time >= _next_action:
 			_next_action = shift.time + _act() * _random.randf_range(0.7, 1.3)
 	return shift.result
+
+
+## Hires what the guests hope for and then the best of the rest, as long as the deposit lasts.
+## With [param is_greedy] only one thing, to keep more of the money.
+static func prepare(plan: PartyPlan, content: PackContent, is_greedy := false) -> void:
+	var party := content.parties[plan.id]
+	var wishes: Array = party.picks.duplicate()
+	wishes.sort_custom(func(a: String, b: String) -> bool:
+		if (a == party.loves) != (b == party.loves):
+			return a == party.loves
+		return content.acts[a].joy > content.acts[b].joy)
+	for pick: String in wishes:
+		if plan.can_add(pick, content.acts) and not (is_greedy and plan.picks):
+			plan.picks.append(pick)
+	plan.is_ready = true
+
+
+## Agrees to whatever somebody books, and holds the big night right away.
+static func hold_party(progress: Node, content: PackContent, kind: String, round: int) -> void:
+	var nights: int = progress.stars.size()
+	var evenings: int = progress.street.evenings
+	var card: EveningCard = progress.bookings.next_card(content, nights, evenings, progress.fame)
+	if card == null:
+		return
+	progress.close_card(card, content, round % 2)
+	var plan: PartyPlan = progress.bookings.plan
+	if plan == null:
+		return
+	prepare(plan, content, round % 3 == 2)
+	progress.earn({"money": plan.left(content.acts)})
+	var night := content.nights[progress.stars.keys()[-1]]
+	var setup := ShiftSetup.from_party(plan, night, content, progress.upgrades)
+	progress.settle(night, setup, AutoPlayer.new(kind).play(setup, evenings * 100 + round))
 
 
 ## Buys the cheapest thing in the shop again and again, while there is money.
@@ -74,6 +109,11 @@ static func look_at_street(progress: Node, content: PackContent, round: int) -> 
 func _look_up(_event: String) -> void:
 	_event_time = 0.0
 	_is_missed = _random.randf() < _kind.miss
+
+
+func _take_part(part: Dictionary) -> void:
+	if part.kind == Party.MOMENT:
+		shift.party.finish_moment(_kind.beat)
 
 
 func _pour(order: DrinkOrder) -> void:
@@ -117,6 +157,8 @@ func _act() -> float:
 		return _kind.pace * 2.5
 	elif shift.powers and _is_somebody_angry():
 		shift.use_power(Shift.Power.CALM)
+	elif shift.party and shift.party.join():
+		return _kind.pace * 1.5
 	else:
 		return 0.15
 	return _kind.pace

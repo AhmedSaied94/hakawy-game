@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/party/prepare_screen.gd" id="1"]
+[ext_resource type="Script" path="res://game/party/party_preview.gd" id="2"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="3"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="4"]
+
+[node name="PrepareScreen" type="MarginContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 18
+script = ExtResource("1")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Top" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Leave" type="Button" parent="Column/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "الخريطة"
+script = ExtResource("3")
+
+[node name="Title" type="Label" parent="Column/Top"]
+unique_name_in_owner = true
+material = ExtResource("4")
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+
+[node name="Pill" type="PanelContainer" parent="Column/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"MoneyPill"
+
+[node name="Deposit" type="Label" parent="Column/Top/Pill"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Money"
+
+[node name="Window" type="PanelContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SegmentWell"
+
+[node name="Preview" type="SubViewportContainer" parent="Column/Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+script = ExtResource("2")
+
+[node name="Hint" type="Label" parent="Column"]
+layout_mode = 2
+text = "لحد فقرتين، واللي يفضل من العربون ليك"
+horizontal_alignment = 1
+
+[node name="Picks" type="GridContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="Agree" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+script = ExtResource("3")

@@ -1,6 +1,6 @@
 class_name Game
 extends Control
-## Moves between the map, the shop, the street, a night's story and its shift.
+## Moves between the map, the shop, the street, a night's story and its shift, and the big nights.
 
 const MAP := preload("res://game/map_screen.tscn")
 const SHOP := preload("res://game/shop_screen.tscn")
@@ -8,6 +8,7 @@ const STORY := preload("res://game/story_screen.tscn")
 const SHIFT := preload("res://game/shift_screen.tscn")
 const CARD := preload("res://game/street/card_screen.tscn")
 const STREET := preload("res://game/street/street_screen.tscn")
+const PREPARE := preload("res://game/party/prepare_screen.tscn")
 const PAUSE := preload("res://game/pause_screen.tscn")
 ## Seconds until the old man at the coals says welcome.
 const UNTIL_WELCOME := 1.5
@@ -68,7 +69,7 @@ func _close_settings() -> void:
 
 ## The map, unless something happened in the street that the player should hear about first.
 func show_map() -> void:
-	var card := Progress.street.next_card(Content.all, Progress.stars.size())
+	var card := _next_card()
 	if card:
 		show_card(card)
 		return
@@ -78,8 +79,19 @@ func show_map() -> void:
 	map.shop_opened.connect(show_shop)
 	map.settings_opened.connect(show_settings)
 	map.street_opened.connect(show_street)
+	map.party_opened.connect(show_party)
 	Sounds.go_to("map")
 	_use_new_packs()
+
+
+## What happens in the street comes first. Whoever wants to book waits for a quiet evening.
+func _next_card() -> EveningCard:
+	var street := Progress.street
+	Progress.bookings.check(Content.all)
+	var card := street.next_card(Content.all, Progress.stars.size())
+	if card or street.last_card >= street.evenings:
+		return card
+	return Progress.bookings.next_card(Content.all, Progress.stars.size(), street.evenings, Progress.fame)
 
 
 func show_shop() -> void:
@@ -102,9 +114,48 @@ func show_card(card: EveningCard) -> void:
 	_show(screen)
 	Sounds.open_cafe(true, false)
 	Sounds.go_to("card")
+	if card.is_booking():
+		screen.left.connect(show_party)
+		return
 	# The rival is new here. Show the player what it is about.
 	var is_first_move := card.is_move() and Progress.street.answers.is_empty()
 	screen.left.connect(show_street if is_first_move else show_map)
+
+
+## The big night that was agreed on: first it is prepared, then it is held.
+func show_party() -> void:
+	Progress.bookings.check(Content.all)
+	var plan := Progress.bookings.plan
+	if plan == null:
+		show_map()
+	elif plan.is_ready:
+		_hold_party(plan)
+	else:
+		var screen: PrepareScreen = PREPARE.instantiate()
+		screen.plan = plan
+		_show(screen)
+		Sounds.go_to("map")
+		screen.left.connect(show_map)
+		screen.agreed.connect(show_party)
+
+
+func _hold_party(plan: PartyPlan) -> void:
+	var screen: ShiftScreen = SHIFT.instantiate()
+	# It is as busy as the newest night the player can manage.
+	screen.night = Content.night(newest_won_night())
+	screen.plan = plan
+	_show(screen)
+	Sounds.open_party(PartySounds.song_of(plan.id))
+	Sounds.go_to("shift")
+	screen.left.connect(show_map)
+	screen.again.connect(show_party)
+
+
+## The first night of all if none was won yet.
+static func newest_won_night() -> String:
+	var nights := Array(Content.all.all_nights())
+	var won := nights.filter(func(id: String) -> bool: return Progress.stars.has(id))
+	return won[-1] if won else nights[0]
 
 
 func show_story(night_id: String) -> void:

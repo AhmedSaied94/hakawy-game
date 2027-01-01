@@ -21,6 +21,15 @@ const HAND := Vector3(0, -0.29, 0)
 const LIDS_OPEN := -0.5
 const LIDS_CLOSED := 1.15
 const JAW_DROP := Vector3(0, -0.0165, -0.004)
+## Where somebody can hold something: the bone it moves with, its place from there and its turn.
+const GRIPS: Dictionary[String, Array] = {
+	"left": [Bone.FOREARM_L, Vector3(-0.02, -0.47, 0.05), Vector3(-1.25, 0.45, 0)],
+	"right": [Bone.FOREARM_R, Vector3(0.03, -0.36, 0.05), Vector3.ZERO],
+	"mouth": [Bone.HEAD, Vector3(0, 0.085, 0.15), Vector3(1.9, 0, 0)],
+	# Over the head, for somebody whose arms are up.
+	"high": [Bone.FOREARM_R, Vector3(0, 0.06, 0.03), Vector3(PI, 0, 0)],
+	"belly": [Bone.SPINE, Vector3(0, 0.06, 0.36), Vector3(0.1, 0, 0)],
+}
 
 var act := Act.NONE
 var is_seated := false
@@ -67,6 +76,16 @@ func _init(model: PersonModel, is_close := false) -> void:
 	_skeleton.add_child(body)
 	body.skeleton = NodePath("..")
 	scale = Vector3.ONE * SCALE * model.height
+
+
+## Takes something along, in one of [constant GRIPS]. Unlike [member carried] it turns with the body.
+func hold(thing: Node3D, grip: String) -> void:
+	var holder := BoneAttachment3D.new()
+	_skeleton.add_child(holder)
+	holder.bone_idx = GRIPS[grip][0]
+	thing.position = GRIPS[grip][1]
+	thing.rotation = GRIPS[grip][2]
+	holder.add_child(thing)
 
 
 ## Walks along points in the room, then emits [signal arrived].

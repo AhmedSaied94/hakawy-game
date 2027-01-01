@@ -29,6 +29,14 @@ const PHOTO_SPOTS: PackedVector2Array = [Vector2(-1, -4.4), Vector2(1, -3.4), Ve
 ## Where the lamps of the café hang: how far from the wall and how high, and how far apart.
 const LAMP_PLACE := Vector2(0.5, 3.35)
 const LAMPS_EVERY := 3.9
+## What only a camera at the counter draws, and what only one at the door does. Each of them would
+## be looking at the back of it otherwise. See [method look_in].
+const OVER_DOOR := 2
+const BEHIND_COUNTER := 3
+## The shelves on the wall behind the counter: how high, how long, and what stands on them.
+const SHELVES: PackedFloat32Array = [1.62, 2.3]
+const SHELF := Vector3(2.7, 0.06, 0.3)
+const ON_SHELF := 9
 
 var _floor: CafeFloor
 var _depth := 0.0
@@ -41,6 +49,8 @@ func _init(cafe_floor: CafeFloor, stage: Dictionary, street: Texture2D, is_night
 	_stage = stage
 	_depth = cafe_floor.depth / 100.0
 	_build_shell()
+	if cafe_floor.has_stage:
+		_build_back()
 	_build_front()
 	_build_street(street, is_night)
 	_build_counter()
@@ -54,6 +64,36 @@ func _init(cafe_floor: CafeFloor, stage: Dictionary, street: Texture2D, is_night
 ## A point of [CafeFloor] in the room.
 static func at(point: Vector2, height := 0.0) -> Vector3:
 	return Vector3(point.x, height * 100.0, point.y - CafeFloor.CENTER_Y) / 100.0
+
+
+## What hangs over the door, or stands before it, would hide the café from whoever looks in from
+## there.
+static func hang_over_door(node: Node) -> void:
+	_put_on_layer(node, OVER_DOOR)
+
+
+## Tells a camera whether it looks in from the door or from the counter.
+static func look_in(camera: Camera3D, is_at_door: bool) -> void:
+	camera.set_cull_mask_value(OVER_DOOR, not is_at_door)
+	camera.set_cull_mask_value(BEHIND_COUNTER, is_at_door)
+
+
+static func _put_on_layer(node: Node, layer: int) -> void:
+	if node is VisualInstance3D:
+		node.layers = 1 << (layer - 1)
+	for child in node.get_children():
+		_put_on_layer(child, layer)
+
+
+## Pictures of the places where the player won every night, oldest first.
+static func photos_of_places() -> Array[Texture2D]:
+	var found: Array[Texture2D] = []
+	for place in Content.all.places_in_order():
+		var nights := Array(Content.all.nights_of(place))
+		var picture := Content.place_picture(place, "day")
+		if picture and nights and nights.all(func(id: String) -> bool: return Progress.stars.has(id)):
+			found.append(picture)
+	return found
 
 
 func _build_shell() -> void:
@@ -106,14 +146,68 @@ func _under_windows() -> Material:
 	return CafePaint.dark_wood if _stage.has("wall") else CafePaint.dado
 
 
+## The wall behind the counter, with the jars and the pots. It is there on a big night, when the
+## viewer looks in from the door.
+func _build_back() -> void:
+	var back := Node3D.new()
+	add_child(back)
+	var place := Vector3(0, 0, BACK + _depth)
+	var turn := Vector3(0, PI, 0)
+	back.add_child(_solid(_low_wall(WIDTH), place + Vector3.UP * DADO_HEIGHT / 2.0, turn, false))
+	back.add_child(_solid(_high_wall(WIDTH), place + Vector3.UP * (WALL_HEIGHT + DADO_HEIGHT) / 2.0, turn, false))
+	var shapes := Shapes.new()
+	shapes.frame = Transform3D(Basis(Vector3.UP, PI), place)
+	shapes.box(CafePaint.iron, Vector3(WIDTH, 0.035, 0.03), Vector3(0, DADO_HEIGHT, 0.01))
+	shapes.box(CafePaint.dark_wood, Vector3(WIDTH, 0.16, 0.06), Vector3(0, 0.08, 0.02))
+	shapes.box(CafePaint.plaster, Vector3(WIDTH, 0.05, 0.24), Vector3(0, WALL_HEIGHT, -0.12))
+	for side: float in [-1.0, 1.0]:
+		for height in SHELVES:
+			_fill_shelf(shapes, Vector3(2.75 * side, height, SHELF.z / 2.0))
+	shapes.box(CafePaint.dark_wood, Vector3(1.5, 1.24, 0.06), Vector3(0, 2.24, 0.03))
+	shapes.box(CafePaint.brass, Vector3(1.34, 1.08, 0.07), Vector3(0, 2.24, 0.03))
+	shapes.box(CafePaint.old_glass, Vector3(1.26, 1.0, 0.08), Vector3(0, 2.24, 0.03))
+	back.add_child(_solid(shapes.build()))
+	_put_on_layer(back, BEHIND_COUNTER)
+
+
+func _fill_shelf(shapes: Shapes, middle: Vector3) -> void:
+	shapes.box(CafePaint.wood, SHELF, middle)
+	var tins: Array[Material] = [CafePaint.red, CafePaint.brass, CafePaint.teal, CafePaint.copper, CafePaint.china]
+	for i in ON_SHELF:
+		var foot := middle + Vector3((i - (ON_SHELF - 1) / 2.0) * 0.29, SHELF.y / 2.0, 0)
+		var paint := tins[(i * 2 + int(middle.y * 10.0)) % tins.size()]
+		if i % 3 == 1:
+			shapes.lathe(paint, [Vector2(0.001, 0), Vector2(0.11, 0), Vector2(0.13, 0.1), Vector2(0.06, 0.26), Vector2(0.08, 0.36)], foot, 1.0, 12)
+		else:
+			shapes.cylinder(paint, 0.1, 0.1, 0.3, foot + Vector3.UP * 0.15, Vector3.ZERO, 12)
+
+
 ## Wooden windows on both sides of a wide door, under the sign.
 func _build_front() -> void:
-	var shapes := Shapes.new()
 	var span := WIDTH / 2.0 - DOOR_HALF
+	var low := Shapes.new()
 	for side: float in [-1.0, 1.0]:
 		var x := (DOOR_HALF + span / 2.0) * side
-		shapes.box(_under_windows(), Vector3(span, 0.95, 0.2), Vector3(x, 0.475, FRONT))
-		shapes.box(CafePaint.wood, Vector3(span, 0.08, 0.32), Vector3(x, 0.98, FRONT))
+		low.box(_under_windows(), Vector3(span, 0.95, 0.2), Vector3(x, 0.475, FRONT))
+		low.box(CafePaint.wood, Vector3(span, 0.08, 0.32), Vector3(x, 0.98, FRONT))
+	add_child(_solid(low.build()))
+	var high := Node3D.new()
+	add_child(high)
+	_build_windows(high, span)
+	_string_bulbs(high)
+	for side: float in [-1.0, 1.0]:
+		_hang_awning(high, (DOOR_HALF + span / 2.0) * side, span)
+	var words := SignLetters.ours(SIGN_WIDTH)
+	words.position = Vector3(0, 3.13, FRONT + 0.2)
+	words.rotation.x = -0.12
+	high.add_child(words)
+	hang_over_door(high)
+
+
+func _build_windows(front: Node3D, span: float) -> void:
+	var shapes := Shapes.new()
+	for side: float in [-1.0, 1.0]:
+		var x := (DOOR_HALF + span / 2.0) * side
 		shapes.box(CafePaint.old_glass, Vector3(span, 1.6, 0.02), Vector3(x, 1.8, FRONT))
 		for i in 4:
 			shapes.box(CafePaint.dark_wood, Vector3(0.08, 1.7, 0.14), Vector3((DOOR_HALF + 0.05 + (span - 0.1) * i / 3.0) * side, 1.85, FRONT))
@@ -124,27 +218,35 @@ func _build_front() -> void:
 	shapes.box(CafePaint.red, Vector3(3.9, 0.66, 0.08), Vector3(0, 3.12, FRONT + 0.14), Vector3(-0.12, 0, 0))
 	for y: float in [2.79, 3.45]:
 		shapes.box(CafePaint.brass, Vector3(3.94, 0.035, 0.1), Vector3(0, y, FRONT + 0.14 - (y - 3.12) * 0.12), Vector3(-0.12, 0, 0))
-	add_child(_solid(shapes.build()))
-	for side: float in [-1.0, 1.0]:
-		_hang_awning((DOOR_HALF + span / 2.0) * side, span)
-	var words := SignLetters.ours(SIGN_WIDTH)
-	words.position = Vector3(0, 3.13, FRONT + 0.2)
-	words.rotation.x = -0.12
-	add_child(words)
+	front.add_child(_solid(shapes.build()))
+
+
+## Light bulbs on a wire, from wall to wall before the windows.
+func _string_bulbs(front: Node3D) -> void:
+	var shapes := Shapes.new()
+	var wall := WIDTH / 2.0
+	var wire: PackedVector3Array = []
+	for i in 13:
+		var along := i / 12.0
+		wire.append(Vector3(lerpf(-wall, wall, along), 2.62 - absf(sin(along * TAU)) * 0.3, FRONT + 0.75))
+	shapes.pipe(CafePaint.iron, wire, 0.012, Vector3.ZERO, Vector3.ZERO, 4)
+	for i in range(1, 12):
+		shapes.ball(CafePaint.lamp, 0.06, wire[i] + Vector3(0, -0.07, 0), Vector3(1, 1.25, 1), 8)
+	front.add_child(_solid(shapes.build()))
 
 
 ## Striped cloth over a window, inside where the viewer can see it, with a lantern below.
-func _hang_awning(x: float, width: float) -> void:
+func _hang_awning(front: Node3D, x: float, width: float) -> void:
 	var slope := _upright(CafePaint.awning, Vector2(width + 0.1, 0.85), 2.4)
-	add_child(_solid(slope, Vector3(x, 2.62, FRONT + 0.42), Vector3(-0.95, 0, 0)))
-	add_child(_solid(_upright(CafePaint.awning, Vector2(width + 0.1, 0.2), 2.4), Vector3(x, 2.28, FRONT + 0.76), Vector3.ZERO))
+	front.add_child(_solid(slope, Vector3(x, 2.62, FRONT + 0.42), Vector3(-0.95, 0, 0)))
+	front.add_child(_solid(_upright(CafePaint.awning, Vector2(width + 0.1, 0.2), 2.4), Vector3(x, 2.28, FRONT + 0.76), Vector3.ZERO))
 	var shapes := Shapes.new()
 	var lantern := Vector3(x, 1.72, FRONT + 0.4)
 	shapes.cylinder(CafePaint.iron, 0.012, 0.012, 0.5, lantern + Vector3(0, 0.5, 0), Vector3.ZERO, 4)
 	shapes.cylinder(CafePaint.brass, 0.02, 0.17, 0.14, lantern + Vector3(0, 0.23, 0), Vector3.ZERO, 6)
 	shapes.cylinder(CafePaint.lamp, 0.12, 0.09, 0.3, lantern, Vector3.ZERO, 6)
 	shapes.cylinder(CafePaint.brass, 0.1, 0.13, 0.05, lantern - Vector3(0, 0.17, 0), Vector3.ZERO, 6)
-	add_child(_solid(shapes.build(), Vector3.ZERO, Vector3.ZERO, false))
+	front.add_child(_solid(shapes.build(), Vector3.ZERO, Vector3.ZERO, false))
 
 
 func _build_street(street: Texture2D, is_night: bool) -> void:
@@ -244,13 +346,6 @@ func _build_old_things() -> void:
 		var z := CafeRoom.at(_floor.tables[row * 2 - 2]).z + PLANTS_EVERY / 2.0
 		for side: float in [-1.0, 1.0]:
 			_grow_plant(shapes, Vector3(4.28 * side, 0, z), 0.8)
-	var wire: PackedVector3Array = []
-	for i in 13:
-		var along := i / 12.0
-		wire.append(Vector3(lerpf(-wall, wall, along), 2.62 - absf(sin(along * TAU)) * 0.3, FRONT + 0.75))
-	shapes.pipe(CafePaint.iron, wire, 0.012, Vector3.ZERO, Vector3.ZERO, 4)
-	for i in range(1, 12):
-		shapes.ball(CafePaint.lamp, 0.06, wire[i] + Vector3(0, -0.07, 0), Vector3(1, 1.25, 1), 8)
 	add_child(_solid(shapes.build()))
 
 

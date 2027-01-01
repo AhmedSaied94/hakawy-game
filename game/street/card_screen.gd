@@ -1,12 +1,14 @@
 class_name CardScreen
 extends TalkScreen
-## Something that happens between two nights: a move of the rival, or what came of an older
-## answer. See [EveningCard].
+## Something that happens between two nights: a move of the rival, what came of an older answer,
+## or somebody who wants to book the café. See [EveningCard].
 
 signal left
 
 ## The street goes up, out from behind the words.
 const LIFT := 2.1
+## What is said on a card, by its key and the number of the line.
+const RECORDING := "cards/%s-%d"
 
 var card: EveningCard
 
@@ -20,7 +22,7 @@ func _ready() -> void:
 	%Goal.visible = not card.about.is_empty()
 	%Goal.text = "وقتها اخترت: «%s»" % card.about
 	%Leave.visible = false
-	%Skip.visible = card.is_move()
+	%Skip.visible = card.is_question()
 	%Skip.pressed.connect(_decide)
 	Sounds.play("cheer" if card.key == Street.BEATEN else "paper")
 	_next_line()
@@ -38,7 +40,7 @@ static func sum_up(gain: Dictionary) -> String:
 
 func _show_place() -> void:
 	var content := Content.all
-	if not Progress.street.is_open(content, Progress.stars.size()):
+	if card.is_booking() or not Progress.street.is_open(content, Progress.stars.size()):
 		%Backdrop.texture = Content.place_picture(MapScreen.newest_open_place(), "night")
 		return
 	var street := StreetView.new()
@@ -55,8 +57,10 @@ func _next_line() -> void:
 		_decide()
 		return
 	_say(card.talk[_line][0], card.talk[_line][1])
+	_voice.stream = Content.recording(RECORDING % [card.key.replace(Street.BETWEEN, "-"), _line + 1])
+	_voice.play()
 	var is_last := _line == card.talk.size() - 1
-	if is_last and not card.is_move():
+	if is_last and not card.is_question():
 		_offer(["تمام\n%s" % sum_up(card.gain)], func(_i: int) -> void: _close())
 	else:
 		_offer(["وبعدين؟"], func(_i: int) -> void: _next_line())
@@ -64,6 +68,7 @@ func _next_line() -> void:
 
 func _decide() -> void:
 	%Skip.visible = false
+	_voice.stop()
 	_ask(card.question, card.choices, _choose)
 	for i in card.choices.size():
 		var costs := -int(card.choices[i].get("money", 0))

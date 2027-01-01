@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Takes the sounds of Kahwety, the game this one grew out of, and makes them fit together:
+"""Takes the sounds of Hakawy-me, the game this one grew out of, and makes them fit together:
 
-    python3 tools/sounds/take_sounds.py <folder of the Kahwety repository>
+    python3 tools/sounds/take_sounds.py <folder of the Hakawy-me repository> [part of a file name ...]
+
+With parts of names it only makes the sounds whose new name has one of them in it. The songs in
+its folder "private" belong to others, and this game is public: take_private.py brings them for
+this computer only.
 
 The recordings stay what they are. They only lose the silence around them, which would spoil
 their timing, and get the loudness of their kind, because they were made at very different ones.
@@ -22,7 +26,11 @@ from pathlib import Path
 GAME = Path(__file__).resolve().parents[2]
 ART = GAME / "art/sounds"
 VOICES = GAME / "packs/cairo/sound/people"
-BRANCH = "origin/live"
+PARTIES = GAME / "packs/cairo/sound/parties"
+CARDS = GAME / "packs/cairo/sound/cards"
+BRANCH = "origin/main"
+# Where the game itself is in that repository.
+INSIDE = "assets/game"
 # Nothing may be louder than this, in dBFS, whatever its loudness should be.
 CEILING = -1.5
 WORKERS = 6
@@ -80,6 +88,78 @@ VISITORS = {
     "hawi": {"hello": [7, 1], "good": [4, 3], "bad": [5]},
 }
 
+# The songs of the big nights, and of whoever performs there. See game/party/party_sounds.gd.
+PARTY_SONG = -21.0
+PARTY_SONGS = {
+    "birthday": "m_birth",
+    "sebou": "m_sebou",
+    "engagement": "s_zaffa",
+    "graduation": "m_farah",
+    "mother": "m_mom",
+    "aragoz": "s_hawi",
+    "cassette": "song_dj",
+    "duffs": "m_nuba",
+    "singer": "m_farah",
+    "badria": "song_b",
+}
+# What is said there: name here to (who, number of the line) there.
+PARTY_LINES = {
+    "birthday-poem": ("boss", 46),
+    "birthday-happy": ("hurry", 27),
+    "birthday-sad": ("hurry", 28),
+    "sebou-happy": ("n2", 11),
+    "sebou-sad": ("n2", 12),
+    "engagement-happy": ("bride", "ده أحلى من اللي كنت بحلم بيه!"),
+    "engagement-sad": ("groom", 12),
+    "graduation-happy": ("n6", 22),
+    "graduation-sad": ("n6", 23),
+    "mother-happy": ("regular", "العيد ده ليّا أنا؟ ربنا ما يحرمني منكم يا ولاد قلبي."),
+    "mother-sad": ("n4", 28),
+    "match-happy": ("zam", 6),
+    "match-sad": ("ahly", 3),
+    "duffs-hi": ("nub", 1),
+    "duffs-bye": ("nub", 2),
+    "singer-hi": ("shaby", 1),
+    "singer-bye": ("shaby", 2),
+    "cassette-hi": ("dj", 8),
+    "cassette-bye": ("dj", 15),
+    "badria-bye": ("guest", 4),
+    "start": ("mtc", 1),
+    "attack": ("mtc", 2),
+    "goal": ("mtc", 3),
+    "miss": ("mtc", 4),
+    "penalty": ("mtc", 5),
+    "whistle": ("mtc", 6),
+    "ours": ("ahly", 2),
+    "theirs": ("zam", 2),
+    "quarrel": ("zik2", 2),
+    "shove-1": ("ahly", 5),
+    "shove-2": ("zam", 5),
+    "peace": ("bos2", 2),
+    "friends": ("ahly", 6),
+    "legend": ("bos2", 6),
+}
+# And between two nights: the card and the line of it.
+CARD_LINES = {
+    "party-birthday-1": ("hurry", 26),
+    "party-sebou-1": ("n2", 10),
+    "party-sebou-3": ("boss", 39),
+    "party-match-1": ("zik2", 1),
+    "party-match-3": ("bos2", 1),
+    "party-engagement-1": ("groom", 11),
+    "party-engagement-3": ("boss", 56),
+    "party-graduation-1": ("n6", 21),
+    "party-mother-1": ("n4", 27),
+    "move-arrival-3": ("sultan", 1),
+    "move-tea_war-1": ("sultan", 2),
+    "move-poach-2": ("sultan", 3),
+    "move-rumor-2": ("sultan", 4),
+    "move-chairs-1": ("sultan", 5),
+    "move-retire-1": ("sultan", 6),
+    "move-trays-1": ("sultan", 7),
+    "beaten-3": ("sultan", 8),
+}
+
 READ_LINES = """
 const fs = require('fs'), vm = require('vm'), box = {};
 vm.createContext(box);
@@ -108,7 +188,7 @@ def run(*command: str) -> str:
 
 def unpack(repository: Path, folder: Path) -> None:
     """The newest version of that game, without touching the folder it is in."""
-    archive = subprocess.run(["git", "-C", str(repository), "archive", BRANCH], capture_output=True, check=True)
+    archive = subprocess.run(["git", "-C", str(repository), "archive", f"{BRANCH}:{INSIDE}"], capture_output=True, check=True)
     subprocess.run(["tar", "-x", "-C", str(folder)], input=archive.stdout, check=True)
 
 
@@ -200,6 +280,22 @@ def voice_jobs(there: Path) -> list[Job]:
     return jobs
 
 
+def party_jobs(there: Path) -> list[Job]:
+    told = json.loads(subprocess.run(["node", "-e", READ_LINES, str(there)], capture_output=True, text=True, check=True).stdout)
+
+    def recording(who: str, line: int | str) -> Path:
+        number = line if isinstance(line, int) else told["lines"][who].index(line) + 1
+        return there / f"a/l_{who}_{number:03d}.mp3"
+
+    poems = {"engagement": "pEng", "sebou": "pSeb", "graduation": "pGrad", "mother": "pMom"}
+    fates = told["spoken"]["FATE"]
+    jobs = [Job(there / f"a/{song}.mp3", PARTIES / f"{here}-song.mp3", PARTY_SONG, TRIM) for here, song in PARTY_SONGS.items()]
+    jobs += [Job(recording(*line), PARTIES / f"{here}.mp3", VOICE, TRIM) for here, line in PARTY_LINES.items()]
+    jobs += [Job(recording(*fates[key]), PARTIES / f"{here}-poem.mp3", VOICE, TRIM) for here, key in poems.items()]
+    jobs += [Job(recording(*line), CARDS / f"{here}.mp3", VOICE, TRIM) for here, line in CARD_LINES.items()]
+    return jobs
+
+
 def proverbs(there: Path) -> dict[str, list[int]]:
     """Numbers of the recorded proverbs for each moment. They are counted through the whole list."""
     listed = re.search(r"const L = `(.*?)`", (there / "amthal.js").read_text(encoding="utf-8"), re.DOTALL)
@@ -216,13 +312,15 @@ def proverbs(there: Path) -> dict[str, list[int]]:
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
+    wanted = sys.argv[2:]
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         unpack(Path(sys.argv[1]), folder)
         sounds = folder / "a"
-        jobs = effect_jobs(sounds) + crowd_jobs(sounds, folder) + drum_jobs(folder) + voice_jobs(folder)
+        jobs = effect_jobs(sounds) + crowd_jobs(sounds, folder) + drum_jobs(folder) + voice_jobs(folder) + party_jobs(folder)
+        jobs = [job for job in jobs if not wanted or any(part in str(job.target.relative_to(GAME)) for part in wanted)]
         with ThreadPoolExecutor(WORKERS) as pool:
             for told in pool.map(make, jobs):
                 print(told)

@@ -5,7 +5,7 @@ class_name PersonMoves
 
 enum Bone { ROOT, SPINE, HEAD, PUPILS, LIDS, BROWS, JAW, ARM_L, FOREARM_L, ARM_R, FOREARM_R, THIGH_L, SHIN_L, THIGH_R, SHIN_R }
 ## What the arms and the head are busy with, on top of standing, walking or sitting.
-enum Act { NONE, WAIT, CALL, DRINK, CHAT, TALK, CLAP, HIP, FAN, GIVE, TRAY, WRITE, DRUM, DANCE }
+enum Act { NONE, WAIT, CALL, DRINK, CHAT, TALK, CLAP, HIP, FAN, GIVE, TRAY, WRITE, DRUM, DANCE, SING, BLOW, CHEER }
 
 ## How much lower the hips are on a chair.
 const SEAT_DROP := 0.345
@@ -97,6 +97,20 @@ static func do(act: Act, turns: PackedVector3Array, t: float) -> void:
 			turns[Bone.SPINE].z = sin(t * 5.2) * 0.07
 		Act.DANCE:
 			_dance(turns, t)
+		Act.SING:
+			# The right hand is on the microphone, the left one tells the story.
+			_arms(turns, Vector3(-0.75 + sin(t * 1.3) * 0.35, 0, 0.55 + sin(t * 0.9) * 0.25), Vector3(-0.95 + sin(t * 1.7) * 0.3, 0, -0.1),
+				Vector3(-0.95, 0.1, -0.12), Vector3(-1.25, 0, 0.42))
+			turns[Bone.SPINE] += Vector3(-0.03, sin(t * 1.3) * 0.12, sin(t * 1.3) * 0.05)
+			turns[Bone.HEAD] += Vector3(-0.06 + sin(t * 0.8) * 0.06, sin(t * 0.65) * 0.2, sin(t * 1.3) * 0.06)
+		Act.BLOW:
+			_arms(turns, Vector3(-1.05, 0, 0.28), Vector3(-1.3, 0, -0.55), Vector3(-1.05, 0, -0.28), Vector3(-1.1, 0, 0.55))
+			turns[Bone.SPINE] = Vector3(-0.08, sin(t * 1.9) * 0.16, sin(t * 3.8) * 0.05)
+			turns[Bone.HEAD] = Vector3(-0.16 + sin(t * 3.8) * 0.06, sin(t * 1.9) * 0.1, 0)
+		Act.CHEER:
+			var up := absf(sin(t * 5.5)) * 0.35
+			_arms(turns, Vector3(-2.75 + up, 0, 0.3), Vector3(-0.35, 0, 0), Vector3(-2.75 + up, 0, -0.3), Vector3(-0.35, 0, 0))
+			turns[Bone.HEAD].x -= 0.12
 
 
 static func _dance(turns: PackedVector3Array, t: float) -> void:
