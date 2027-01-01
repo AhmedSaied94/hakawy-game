@@ -1,0 +1,39 @@
+name: Set up Godot
+description: Installs Godot, and the export templates that are asked for.
+
+inputs:
+  version:
+    description: Version of Godot
+    default: "4.7.2"
+  sha256:
+    description: Fingerprint of the Linux editor's zip
+    default: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+  templates:
+    description: Files to take out of the export templates, with spaces between them
+    default: ""
+  templates-sha256:
+    description: Fingerprint of the export templates
+    default: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/godot
+          ~/.local/share/godot/export_templates
+        key: godot-${{ inputs.version }}-${{ inputs.sha256 }}-${{ inputs.templates }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SHA256: ${{ inputs.sha256 }}
+        TEMPLATES: ${{ inputs.templates }}
+        TEMPLATES_SHA256: ${{ inputs.templates-sha256 }}
+      run: '"$GITHUB_ACTION_PATH/install.sh"'
+    - shell: bash
+      run: |
+        echo "$HOME/godot" >> "$GITHUB_PATH"
+        "$HOME/godot/godot" --version
