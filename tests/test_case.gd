@@ -45,3 +45,11 @@ func party_plan(id: String, picks: Array = [], price := 400) -> PartyPlan:
 	plan.price = price
 	plan.picks.assign(picks)
 	return plan
+
+
+## Books whose chapters were all read, but of which none counts yet: no card about them gets in the way.
+func read_books() -> Accounts:
+	var accounts := Accounts.new()
+	for id in Accounts.CHAPTERS:
+		accounts.chapters[id] = 0
+	return accounts

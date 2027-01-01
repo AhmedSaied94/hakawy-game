@@ -12,6 +12,9 @@ extends SceneTree
 ## Nobody plays a night more often than this.
 const MOST_TRIES := 15
 
+## How every week of the first round went.
+var _weeks: PackedStringArray = []
+
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -93,6 +96,7 @@ func _play_campaign(folder: String, kind: String, rounds: int, last: int) -> voi
 			tries += float(diary[i][0]) / rounds
 			money += diary[i][1] / rounds
 		print("%-16s %-8s tries %4.1f  money %6d  %s" % [ids[i], content.nights[ids[i]].goal.kind, tries, money, diaries[0][i][2]])
+	print("\n".join(_weeks))
 
 
 ## Returns [tries, money before it, things owned] for every night. The first thing is the rival,
@@ -105,6 +109,7 @@ func _play_game(content: PackContent, ids: PackedStringArray, kind: String, roun
 		var money: int = progress.money
 		var tries := _play_until_won(progress, content, id, kind, round)
 		var owned := "rival%d " % progress.street.share
+		owned += "late[%s] " % " ".join(progress.accounts.late.keys())
 		owned += " ".join(progress.upgrades.keys().map(func(key: String) -> String: return "%s%d" % [key, progress.upgrades[key]]))
 		diary.append([tries, money, owned])
 	progress.free()
@@ -116,11 +121,17 @@ func _play_until_won(progress: Node, content: PackContent, id: String, kind: Str
 	var night := content.nights[id]
 	for tries in range(1, MOST_TRIES + 1):
 		var setup := ShiftSetup.from_night(night, (round + tries) % 2, content, progress.losses.get(id, 0), progress.upgrades)
+		StockRoom.send_zika(progress, setup)
+		setup.use_accounts(progress.accounts)
 		var result := AutoPlayer.new(kind).play(setup, hash(id) % 10000 + round * 100 + tries)
 		progress.settle(night, setup, result)
 		AutoPlayer.look_at_street(progress, content, round)
 		AutoPlayer.hold_party(progress, content, kind, round)
-		AutoPlayer.go_shopping(progress, content)
+		var statement := AutoPlayer.keep_books(progress, content, round)
+		# The rounds are played at the same time. One of them is enough to read.
+		if statement and round == 0:
+			_weeks.append("week %d %s before %s: %s" % [statement.week, statement.verdict, id, statement.book.sums])
+		AutoPlayer.go_shopping(progress, content, 0 if kind == "new" else AutoPlayer.kept_for_payday(progress, content))
 		if result.is_won:
 			return tries
 	return MOST_TRIES

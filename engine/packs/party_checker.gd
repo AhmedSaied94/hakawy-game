@@ -3,7 +3,7 @@ extends PieceChecker
 ## Reads through the big nights of a pack, and through what can be hired for them. [Party] plays
 ## them, and the game's PartyStage shows them.
 
-const PARTY_KEYS: PackedStringArray = ["name", "title", "who", "after", "price", "each_night", "talk", "yes", "more", "less",
+const PARTY_KEYS: PackedStringArray = ["name", "title", "who", "after", "price", "each_night", "talk", "question", "yes", "more", "less",
 	"no", "loves", "banner", "colors", "hosts", "stand", "picks", "moment", "poem", "happy", "sad", "match"]
 const ACT_KEYS: PackedStringArray = ["name", "note", "part", "joy", "is_extra", "is_calm", "is_loud", "is_decor", "people",
 	"stand", "cheer", "throws"]
@@ -47,7 +47,7 @@ func _check_party(party: Dictionary, id: String) -> void:
 	if not id.is_valid_filename():
 		_problem(where, "the id is unusable")
 	_known_keys(party, PARTY_KEYS, "party", where)
-	for key in ["name", "title", "who", "banner"]:
+	for key in ["name", "title", "who", "question", "banner"]:
 		_text(party, key, where)
 	if str(party.get("banner")).length() > SIGN_LETTERS:
 		_problem(where, "the banner is too long")

@@ -56,7 +56,7 @@ func test_pictures_and_sounds_of_the_built_in_pack_are_there() -> void:
 		is_true(files.picture("art/people/" + key) != null, "picture of " + key)
 	for time in ["day", "night"]:
 		is_true(files.picture("art/places/cairo_" + time) != null, "place at " + time)
-	is_true(files.sound("sound/cairo-01-1") != null, "first line is recorded")
+	is_true(files.sound("sound/parties/whistle") != null, "a recording")
 
 
 func test_a_good_night_passes() -> void:

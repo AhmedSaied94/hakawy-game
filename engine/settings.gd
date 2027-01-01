@@ -16,6 +16,7 @@ var radio_volume := RADIO_VOLUME
 ## What is on. Use [method is_on] and [method turn].
 var _on: Dictionary[String, bool] = {"sounds": true, "music": true, "voices": true, "vibration": true}
 var _file := FILE
+var _pushes: Tween
 
 
 func _ready() -> void:
@@ -42,10 +43,18 @@ func choose_radio(is_on: bool, choice: String) -> void:
 	save()
 
 
-## A short buzz in the hand, on phones.
-func buzz(milliseconds: int) -> void:
-	if _on.vibration:
-		Input.vibrate_handheld(milliseconds)
+## Something to feel in the hand, on phones. [param pattern] is milliseconds: a push, a rest, a
+## push, and so on. It takes the place of the one before.
+func buzz(pattern: PackedInt32Array) -> void:
+	if not _on.vibration:
+		return
+	if _pushes:
+		_pushes.kill()
+	_pushes = create_tween()
+	for i in pattern.size():
+		if i % 2 == 0:
+			_pushes.tween_callback(Input.vibrate_handheld.bind(pattern[i], 1.0))
+		_pushes.tween_interval(pattern[i] / 1000.0)
 
 
 func save() -> void:

@@ -4,9 +4,12 @@ extends Node3D
 
 const FADE := 5.0
 const DARK := 0.18
+const DIM := 0.45
 
 ## The fuse blew.
 var is_dark := false
+## Nobody paid for the electricity.
+var is_dim := false
 
 var _sun := DirectionalLight3D.new()
 var _around := Environment.new()
@@ -46,7 +49,7 @@ func _init(is_night: bool, depth: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var wanted := DARK if is_dark else 1.0
+	var wanted := DARK if is_dark else DIM if is_dim else 1.0
 	if absf(_power - wanted) > 0.001:
 		_power = lerpf(_power, wanted, 1.0 - exp(-delta * FADE))
 		_shine()

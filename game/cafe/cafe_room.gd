@@ -71,6 +71,11 @@ static func at(point: Vector2, height := 0.0) -> Vector3:
 	return Vector3(point.x, height * 100.0, point.y - CafeFloor.CENTER_Y) / 100.0
 
 
+## The other way around: the point of [CafeFloor] under something in the room.
+static func under(place: Vector3) -> Vector2:
+	return Vector2(place.x * 100.0, place.z * 100.0 + CafeFloor.CENTER_Y)
+
+
 ## What hangs over the door, or stands before it, would hide the café from whoever looks in from
 ## there.
 static func hang_over_door(node: Node) -> void:

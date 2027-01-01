@@ -44,7 +44,7 @@ func next_card(content: PackContent, nights_won: int, evenings: int, fame: int) 
 	card.key = Street.BETWEEN.join([PARTY, id])
 	card.title = party.title
 	card.talk = party.talk
-	card.question = "نقبل الحجز؟"
+	card.question = party.question
 	card.choices = [
 		{"text": "اتفقنا على %d ج" % offer.price, "note": "العربون %d ج دلوقتي" % offer.deposit(), "reply": party.yes, "price": offer.price},
 		{"text": "نطلب %d ج" % higher, "note": "ممكن يوافقوا: %d%%" % chance, "reply": party.more if is_lucky else party.less,

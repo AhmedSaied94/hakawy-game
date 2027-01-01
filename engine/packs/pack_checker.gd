@@ -56,12 +56,16 @@ const MOST_MOVES := 60
 const NIGHT_KEYS: PackedStringArray = ["id", "place", "title", "time", "mood", "talk", "question", "choices", "shop",
 	"reward", "goal", "shift"]
 const SHIFT_KEYS: PackedStringArray = ["seconds", "tables", "gap", "patience", "groups", "rush", "stoves", "perfect",
-	"combo", "happy", "menu", "people", "events", "vip"]
+	"combo", "happy", "menu", "people", "events", "vip", "shows"]
+const SHOW_KEYS: PackedStringArray = ["act", "at"]
+const MOST_SHOWS := 4
 
 ## A table has four chairs.
 const MOST_FRIENDS := 4
 ## All icons of drinks are in memory at the same time.
 const MOST_DRINKS := 60
+## More than this of one of the goods would empty the shelf with a few orders.
+const MOST_OF_ONE_GOOD := 12
 const ICON_PIXELS := 512
 const PORTRAIT_PIXELS := 1024
 
@@ -70,6 +74,8 @@ var _drinks: Dictionary = {}
 var _places: Dictionary = {}
 var _upgrades: Dictionary = {}
 var _things: Dictionary = {}
+var _goods: Dictionary = {}
+var _acts: Dictionary = {}
 ## How many stages the café has with this pack.
 var _stages := 0
 ## Decoration that something in a shop puts up already.
@@ -95,7 +101,9 @@ func _read(files: PackFiles, own: PackContent, before: PackContent) -> void:
 		_places = own.places.merged(before.places)
 		_upgrades = own.upgrades.merged(before.upgrades)
 		_things = own.things.merged(before.things)
+		_acts = own.acts.merged(before.acts)
 		_sold = before.upgrades.values().map(func(upgrade: Dictionary) -> Variant: return upgrade.get("thing"))
+	_goods = _goods_of(own).merged(_goods_of(before) if before else {})
 	_stages = own.stages.size() + (before.stages.size() if before else 0)
 	for part: String in PackContent.PARTS:
 		if own.get(part):
@@ -130,12 +138,18 @@ func _read(files: PackFiles, own: PackContent, before: PackContent) -> void:
 		_check_move(own.moves[key], key)
 	if own.moves.size() > MOST_MOVES:
 		_problem("moves", "at most %d in one pack" % MOST_MOVES)
-	for checker: PieceChecker in [PartyChecker.new(), LandChecker.new()]:
+	for checker: PieceChecker in [PartyChecker.new(), LandChecker.new(), AccountsChecker.new()]:
 		checker.read(own, before)
 		_take_over(checker)
 	if own.things.size() > MOST_THINGS or hung.size() > MOST_HUNG:
 		_problem("things", "at most %d, with %d pictures, in one pack" % [MOST_THINGS, MOST_HUNG])
 	_check_pictures(files, own)
+
+
+## What drinks can be made of. Whether it is written well is for [AccountsChecker] to say.
+static func _goods_of(content: PackContent) -> Dictionary:
+	var goods: Variant = content.accounts.get("goods")
+	return goods if goods is Dictionary else {}
 
 
 ## What another checker found belongs to the whole pack.
@@ -186,8 +200,21 @@ func _check_drink(drink: Dictionary, where: String) -> void:
 	_number(drink, "time", where, 0.1, 60)
 	if drink.has("cup"):
 		_uses("cup." + str(drink.cup), where)
+	if drink.has("goods"):
+		_check_goods(drink.goods, where)
 	if drink.has("color") and (drink.color is not String or not Color.html_is_valid(drink.color)):
 		_problem(where, "color must be written like a8380e")
+
+
+## What it is made of: goods to how much of them.
+func _check_goods(needs: Variant, where: String) -> void:
+	_uses("drink.goods", where)
+	if needs is not Dictionary:
+		_problem(where, "goods must be a group of numbers")
+		return
+	for good: Variant in needs:
+		_known(good, _goods, where)
+		_number(needs, good, where, 1, MOST_OF_ONE_GOOD)
 
 
 func _check_person(person: Dictionary, where: String) -> void:
@@ -453,6 +480,10 @@ func _check_shift(shift: Variant, where: String) -> void:
 		_number(event, "at", where, 0, 600)
 	if shift.has("vip"):
 		_check_vip(shift.vip, where)
+	if shift.has("shows"):
+		_check_shows(shift.shows, where)
+		if shift.get("vip") is Dictionary and problems.is_empty():
+			_check_vip_is_free(shift, where)
 
 
 ## A night nobody can win would close every night after it.
@@ -476,6 +507,31 @@ func _check_can_be_won(night: Dictionary, where: String) -> void:
 			_problem(where, "an event comes after the end")
 	if vip and vip.after * shift.gap > shortest / 2.0:
 		_problem(where, "the vip comes too late to be served")
+
+
+## Acts that perform on an ordinary night.
+func _check_shows(shows: Variant, where: String) -> void:
+	_uses("shift.shows", where)
+	if shows is not Array or shows.size() > MOST_SHOWS:
+		_problem(where, "shows must be a list of at most %d" % MOST_SHOWS)
+		return
+	for show: Variant in shows:
+		if show is not Dictionary:
+			_problem(where, "a show needs act and at")
+			continue
+		_known_keys(show, SHOW_KEYS, "show", where)
+		_known(show.get("act"), _acts, where)
+		if _acts.get(show.get("act"), {}).get("is_extra", false):
+			_problem(where, "%s does not perform" % show.act)
+		_number(show, "at", where, 0, 600)
+
+
+## Nobody can be the special guest and perform in the same night.
+func _check_vip_is_free(shift: Dictionary, where: String) -> void:
+	for show: Dictionary in shift.shows:
+		for person: Dictionary in _acts.get(show.act, {}).get("people", []):
+			if person.who == shift.vip.who:
+				_problem(where, "%s is the special guest, and performs" % person.who)
 
 
 func _check_vip(vip: Variant, where: String) -> void:

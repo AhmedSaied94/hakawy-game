@@ -108,3 +108,38 @@ func test_bodies_are_ready_before_their_moment() -> void:
 	var setup := ShiftSetup.from_night(Content.night("cairo-10"), 0, Content.all, 0, {"helper": 1} as Dictionary[String, int])
 	var names := CafeCrowd.who_may_come(setup)
 	is_true(names.has("seha") and names.has("samir"), "the inspector and the second waiter")
+
+
+func test_whoever_performs_is_announced_and_heard() -> void:
+	var corner := _screen._cafe.corner
+	corner.act = "duffs"
+	corner.is_on = true
+	corner.began.emit("duffs")
+	is_true(Content.all.acts.duffs.name in _screen._message.text, "the player is told who it is: " + _screen._message.text)
+	is_true(Sounds._is_performing, "their song instead of the radio")
+	_screen._cafe.performer_tapped.emit()
+	is_true(corner._thrown.get_child_count() > 0, "the player throws something")
+	corner.ended.emit("duffs")
+	is_true(not Sounds._is_performing, "the radio again")
+
+
+func test_a_guest_does_not_silence_whoever_performs() -> void:
+	var sounds := _screen._sounds
+	var song: AudioStream = Content.recording("parties/badria-song")
+	sounds._play_for(song)
+	sounds.start_act("duffs")
+	var playing := Sounds._stage.stream
+	is_true(playing != song, "the drummers are heard")
+	var guest := Guest.new()
+	guest.who = "regular"
+	sounds._greet(guest)
+	is_true(Sounds._stage.stream == playing, "and nobody else")
+	sounds.end_act("duffs")
+
+
+func test_a_ball_that_hits_the_tables_shakes_the_room() -> void:
+	_screen._start_event("ball")
+	var at_first := _screen._cafe._shaking
+	is_true(at_first > 0.0, "it flies in")
+	_screen._shift.event_missed.emit("ball")
+	is_true(_screen._cafe._shaking > at_first, "and hits something")

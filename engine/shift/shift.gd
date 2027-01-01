@@ -64,6 +64,8 @@ const RECIPE_SHARE := 0.45
 const HELPER_WAITS: Array[float] = [INF, 11.0, 7.0, 4.0]
 const CASHIER_WAITS: Array[float] = [INF, 12.0, 8.0, 5.0]
 const BALL_PRIZE := 10
+## Who has to take something else, because nothing is left to make it, is less patient.
+const SECOND_CHOICE := 0.85
 ## A quiet night with happy guests only counts if there were guests.
 const FEWEST_SERVED := 6
 ## Stands for the wait of a special guest who gave up.
@@ -124,6 +126,9 @@ var _menu_cards: Array[String] = []
 var _recipe_cards: Array[String] = []
 ## Grows with every drink. At 1 it is the turn of a recipe.
 var _recipes_due := 0.0
+## Whoever can perform does so after the first visit, with everybody of the act. None of them comes
+## to a table again. See GuestShow.
+var _performers: PackedStringArray = []
 var _joy_sum := 0.0
 var _joy_count := 0
 
@@ -162,6 +167,8 @@ func step(delta: float) -> void:
 			_run_guest(guests[table], table, delta)
 	_run_stove(delta)
 	waiter.step(self, delta)
+	if setup.pantry:
+		setup.pantry.step(delta)
 
 
 ## The player touched a table. Returns true if the party there wants to pay: then call [method pay].
@@ -400,9 +407,15 @@ func _seat(table: int) -> void:
 	party.id = _next_id
 	party.who = names[0]
 	party.friends = names.slice(1)
+	if setup.plan == null:
+		for name in names:
+			_performers.append_array(setup.content.people_of_act(setup.content.act_of(name)))
+	var swaps := setup.pantry.swaps if setup.pantry else 0
 	party.drinks = _pick_drinks(names.size())
 	var person := setup.content.people[party.who]
 	party.full_patience = PATIENCE * person.get("patience", 1.0) * setup.patience
+	if setup.pantry and setup.pantry.swaps > swaps:
+		party.full_patience *= SECOND_CHOICE
 	party.patience = party.full_patience
 	party.time_left = floor_plan.arrival_time(table, names.size())
 	party.will_change_mind = person.get("changes_mind", false) and _random.randf() < 0.7
@@ -423,7 +436,7 @@ func _seat(table: int) -> void:
 
 ## Friends who come together, or someone alone. Nobody sits at two tables.
 func _pick_party() -> PackedStringArray:
-	var here: PackedStringArray = []
+	var here := _performers.duplicate()
 	for party in guests:
 		if party:
 			here.append(party.who)
@@ -447,8 +460,29 @@ func _pick_drinks(count: int) -> PackedStringArray:
 		for again in 6:
 			if drink == SHISHA and drinks.has(SHISHA):
 				drink = _pick_drink()
-		drinks.append(drink)
+		drinks.append(_make_sure(drink))
 	return drinks
+
+
+## Takes what a drink is made of off the shelves. If there is not enough of it, the guest has
+## something else from the menu.
+func _make_sure(drink: String) -> String:
+	if setup.pantry == null:
+		return drink
+	var facts := setup.content.drinks
+	var picked := drink
+	if not setup.pantry.can_make(facts[drink]):
+		var others := offered().filter(func(other: String) -> bool: return other != SHISHA and setup.pantry.can_make(facts[other]))
+		if others:
+			picked = others[_random.randi() % others.size()]
+			setup.pantry.swaps += 1
+	setup.pantry.take(facts[picked])
+	return picked
+
+
+## Everything the guests may ask for tonight.
+func offered() -> Array:
+	return Array(setup.menu) + Array(setup.recipes)
 
 
 ## Everything on the menu comes round before anything comes again, so that no night depends

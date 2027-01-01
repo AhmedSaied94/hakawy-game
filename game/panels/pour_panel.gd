@@ -59,7 +59,7 @@ func _stop() -> void:
 	var is_perfect := absf(_level - _target) <= TOLERANCE
 	if is_perfect:
 		Sounds.play("glass")
-		Settings.buzz(40)
+		Settings.buzz(Feel.POURED)
 		%Pour.text = "الله ينوّر! مظبوطة"
 	else:
 		%Pour.text = "فاضت شوية" if _level > _target else "ناقصة شوية"

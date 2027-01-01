@@ -38,6 +38,8 @@ var cafe_name := ""
 var street := Street.new()
 ## Who wants the whole café for one evening.
 var bookings := Bookings.new()
+## The books: who must be paid, and what is on the shelves.
+var accounts := Accounts.new()
 
 var _file := FILE
 
@@ -64,25 +66,24 @@ func is_open(night_id: String, content: PackContent) -> bool:
 	return false
 
 
-## Books a finished night. Returns the money lines to show: [[what, how much], ...].
+## Books a finished night. Returns the money lines to show: [[what, how much], ...]. Most have a
+## third entry: their line in the [WeekBook].
 func settle(night: Dictionary, setup: ShiftSetup, result: ShiftResult) -> Array:
 	if setup.plan:
 		return _settle_party(setup, result)
 	var is_first_win := result.is_won and not stars.has(night.id)
 	var earned := result.money if is_first_win else roundi(result.money * SHARE)
-	var lines := [["مكسب الوردية", earned]]
+	var lines := [["مكسب الوردية", earned, WeekBook.SALES]]
 	if result.is_won and setup.bonus:
-		lines.append(["مكافأة قرارك", setup.bonus])
+		lines.append(["مكافأة قرارك", setup.bonus, WeekBook.REWARDS])
 	if setup.cost:
-		lines.append(["مصاريف قرارك", -setup.cost])
+		lines.append(["مصاريف قرارك", -setup.cost, WeekBook.CHOICES])
 	if is_first_win:
-		lines.append(["جايزة الليلة", int(night.reward)])
+		lines.append(["جايزة الليلة", int(night.reward), WeekBook.REWARDS])
 	var is_rival_here := street.is_open(setup.content, stars.size())
 	if is_rival_here:
 		lines.append_array(_line_of_rival(lines, setup.content.street))
-	for line: Array in lines:
-		money += line[1]
-	money = maxi(0, money)
+	_take_in(lines, setup, result)
 	street.end_evening(result.stars(), is_rival_here)
 	if is_first_win:
 		street.remember(Street.NIGHT, night.id, setup.choice, night.choices[setup.choice])
@@ -102,22 +103,36 @@ func settle(night: Dictionary, setup: ShiftSetup, result: ShiftResult) -> Array:
 ## Books a big night. It is played once, whatever comes of it.
 func _settle_party(setup: ShiftSetup, result: ShiftResult) -> Array:
 	var is_rival_here := street.is_open(setup.content, stars.size())
-	var lines := [["بقشيش المعازيم", result.money]]
+	var lines := [["بقشيش المعازيم", result.money, WeekBook.TIPS]]
 	street.end_evening(result.stars(), is_rival_here)
-	lines.append(bookings.finish(result.stars(), street.evenings))
-	earn({"money": lines[0][1] + lines[1][1], "fame": Bookings.FAME[result.stars()]})
+	lines.append(bookings.finish(result.stars(), street.evenings) + [WeekBook.PARTIES])
+	_take_in(lines, setup, result)
+	earn({"fame": Bookings.FAME[result.stars()]})
 	return lines
+
+
+## Adds the lines of an evening to the money, and what the books want at once to the lines.
+func _take_in(lines: Array, setup: ShiftSetup, result: ShiftResult) -> void:
+	money = maxi(0, money + WeekBook.total(lines))
+	var spent := accounts.end_evening(setup, result, lines, money)
+	money = maxi(0, money + WeekBook.total(spent))
+	lines.append_array(spent)
 
 
 ## A part of everything that came in goes to the rival, or comes from him.
 func _line_of_rival(lines: Array, rival: Dictionary) -> Array:
 	var income: int = lines.reduce(func(sum: int, line: Array) -> int: return sum + maxi(0, line[1]), 0)
 	var part := roundi(income * street.percent() / 100.0)
-	return [[rival.lost if part < 0 else rival.won, part]] if part else []
+	return [[rival.lost if part < 0 else rival.won, part, WeekBook.RIVAL]] if part else []
 
 
 ## The player has read a card, and gave answer number [param choice] if it asked something.
 func close_card(card: EveningCard, content: PackContent, choice := 0) -> void:
+	if card.is_of_accounts():
+		street.last_card = street.evenings
+		# The books have written it down themselves.
+		earn(accounts.close_card(card, choice, content.accounts, stars.size(), street.evenings), WeekBook.NOWHERE)
+		return
 	if card.is_booking():
 		bookings.close_card(card, choice, street.evenings)
 		# One card an evening is enough.
@@ -127,9 +142,10 @@ func close_card(card: EveningCard, content: PackContent, choice := 0) -> void:
 	earn(street.close_card(card, choice, street.is_open(content, stars.size())))
 
 
-## Adds, or takes away, money and fame.
-func earn(gain: Dictionary) -> void:
+## Adds, or takes away, money and fame. [param what] is its line in the books.
+func earn(gain: Dictionary, what := WeekBook.OTHER) -> void:
 	money = maxi(0, money + int(gain.get("money", 0)))
+	accounts.book.add(what, int(gain.get("money", 0)))
 	fame = maxi(0, fame + int(gain.get("fame", 0)))
 	save()
 	changed.emit()
@@ -141,6 +157,7 @@ func play_trick(trick: Dictionary) -> bool:
 	if price > money or not street.can_play_trick():
 		return false
 	money -= price
+	accounts.book.add(WeekBook.STREET, -price)
 	street.play_trick(trick)
 	save()
 	changed.emit()
@@ -201,6 +218,7 @@ func see_all(content: PackContent) -> void:
 func buy(id: String, content: PackContent) -> bool:
 	if not can_buy(id, content):
 		return false
+	accounts.book.add(WeekBook.SHOP, -price_of(id, content))
 	money -= price_of(id, content)
 	upgrades[id] = upgrades.get(id, 0) + 1
 	hidden.erase(id)
@@ -243,7 +261,8 @@ func save() -> void:
 		push_error("Cannot save the game: " + error_string(FileAccess.get_open_error()))
 		return
 	var text := JSON.stringify({"money": money, "fame": fame, "stars": stars, "losses": losses, "upgrades": upgrades, "seen": seen,
-		"lessons": lessons, "hidden": hidden, "cafe_name": cafe_name, "street": street.to_json(), "bookings": bookings.to_json()})
+		"lessons": lessons, "hidden": hidden, "cafe_name": cafe_name, "street": street.to_json(), "bookings": bookings.to_json(),
+		"accounts": accounts.to_json()})
 	file.store_string(text)
 	file.close()
 	# On a full phone the file ends up empty or cut short, and Godot reports no error. The old
@@ -274,6 +293,7 @@ func restore() -> void:
 	cafe_name = data.cafe_name.left(LONGEST_NAME) if data.get("cafe_name") is String else ""
 	street = Street.from_json(data.get("street"))
 	bookings = Bookings.from_json(data.get("bookings"))
+	accounts = Accounts.from_json(data.get("accounts"))
 	if not data.has("lessons") and not stars.is_empty() and not upgrades.has(CAFE):
 		upgrades[CAFE] = CAFE_OF_OLD_PLAYERS
 

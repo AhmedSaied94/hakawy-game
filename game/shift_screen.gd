@@ -87,6 +87,8 @@ func _ready() -> void:
 	var time: String = "night" if plan else night.time
 	_cafe.open(_shift, Content.place_picture(night.place, time), time == "night", CafeRoom.photos_of_places())
 	_rail.shift = _shift
+	%Crate.watch(_shift)
+	%Crate.told.connect(_say)
 	_mood.kind = _weather()
 	_cafe.table_tapped.connect(_tap)
 	_cafe.radio_tapped.connect(_open_radio)
@@ -98,6 +100,8 @@ func _ready() -> void:
 	_listen()
 	_sounds = PartySounds.new(_shift) if plan else ShiftSounds.new(_shift)
 	add_child(_sounds)
+	if _cafe.corner:
+		_watch_performers(_cafe.corner)
 	if plan:
 		_show.told.connect(_say)
 		_message.offset_top += JOY_BAR_ROOM
@@ -106,9 +110,14 @@ func _ready() -> void:
 
 
 func _plan_evening() -> ShiftSetup:
+	var setup: ShiftSetup
 	if plan:
-		return ShiftSetup.from_party(plan, night, Content.all, Progress.upgrades)
-	return ShiftSetup.from_night(night, choice, Content.all, Progress.losses.get(night.id, 0), Progress.upgrades)
+		setup = ShiftSetup.from_party(plan, night, Content.all, Progress.upgrades)
+	else:
+		setup = ShiftSetup.from_night(night, choice, Content.all, Progress.losses.get(night.id, 0), Progress.upgrades)
+	StockRoom.send_zika(Progress, setup)
+	setup.use_accounts(Progress.accounts)
+	return setup
 
 
 ## Stops the night until the player comes back.
@@ -186,16 +195,34 @@ func _listen() -> void:
 		if order.wants_perfect:
 			_to_pour.append(order))
 	_shift.guest_paid.connect(func(guest: Guest, _table: int, tip: int) -> void: _say("%s ج" % signed(guest.bill + tip)))
-	_shift.guest_left.connect(func(guest: Guest, _table: int) -> void: _say("%s مشي زعلان" % Content.person_name(guest.who)))
+	_shift.guest_left.connect(func(guest: Guest, _table: int) -> void:
+		_cafe.shake(Feel.LEFT_SHAKE)
+		_say("%s مشي زعلان" % Content.person_name(guest.who)))
 	_shift.guest_sulked.connect(func(_guest: Guest) -> void: _say("زهق من الانتظار، ومفيش بقشيش"))
 	_shift.rush_started.connect(func() -> void: _say("ساعة الزحمة!"))
 	_shift.power_earned.connect(func() -> void: _say("كسبت قوة!"))
 	_shift.event_started.connect(_start_event)
 	_shift.event_missed.connect(func(kind: String) -> void:
 		_clear_event()
+		_cafe.shake(Feel.MISSED_SHAKES.get(kind, 0.0))
 		if MISSED_WORDS.has(kind):
 			_say(MISSED_WORDS[kind]))
 	_shift.finished.connect(_show_result)
+
+
+## Singers and drummers on an ordinary night.
+func _watch_performers(corner: GuestShow) -> void:
+	corner.began.connect(func(act: String) -> void:
+		_sounds.start_act(act)
+		_cafe.cheer(CHEER_TIME)
+		_say("دلوقتي.. %s!" % Content.all.acts[act].name))
+	corner.ended.connect(func(act: String) -> void:
+		_sounds.end_act(act)
+		_cafe.cheer(CHEER_TIME))
+	_cafe.performer_tapped.connect(func() -> void:
+		corner.throw()
+		Sounds.play("clap")
+		Settings.buzz(Feel.TAP))
 
 
 func _process(delta: float) -> void:
@@ -283,6 +310,7 @@ func _tap(table: int) -> void:
 	if _panel or _pause or _show.is_at_its_height() or guest == null:
 		return
 	Sounds.play("tap")
+	Settings.buzz(Feel.TAP)
 	if guest.state == Guest.State.WAITING:
 		_teacher.learned("order")
 	if _shift.tap(table):
@@ -319,6 +347,7 @@ func _open_drum() -> void:
 		_close_panel()
 		_drum_was_played = true
 		_cafe.cheer(CHEER_TIME)
+		_cafe.shake(Feel.DRUM_SHAKE)
 		_sounds.drummed(hits)
 		if _shift.event == "drum":
 			_shift.end_event(true, hits)
@@ -359,6 +388,7 @@ func _close_panel() -> void:
 
 
 func _start_event(kind: String) -> void:
+	_cafe.shake(Feel.SHAKES.get(kind, 0.0))
 	if kind == "drum":
 		_drum_is_due = true
 		return

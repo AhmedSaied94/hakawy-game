@@ -67,8 +67,10 @@ var menu: PackedStringArray = []
 ## What the player learned to make, and offers everywhere beside the menu of the night.
 var recipes: PackedStringArray = []
 var people: PackedStringArray = []
-## Who is on the stage of a big night, and so at no table.
+## Who is on the stage of a big night or performs tonight, and so is at no table.
 var on_stage: PackedStringArray = []
+## Who performs on an ordinary night, in front of the counter: [{act, at}], earliest first.
+var shows: Array = []
 ## [{kind, at}], earliest first.
 var events: Array = []
 var vip: Dictionary = {}
@@ -81,6 +83,10 @@ var things: Array[String] = []
 var choice := 0
 ## What was agreed on with whoever booked the café for a big night, or null.
 var plan: PartyPlan
+## What the drinks are made of, or null as long as the player does not buy it.
+var pantry: Pantry
+## The bills were not paid: the lamps are weak.
+var is_dim := false
 ## The guests pay nothing for what they drink.
 var is_on_the_house := false
 ## Facts about the drinks and the people, from the packs.
@@ -94,6 +100,7 @@ static func from_night(night: Dictionary, choice: int, from: PackContent, losses
 	setup.content = from
 	setup.choice = choice
 	setup._read_shift(night.shift)
+	setup._keep_from_tables(setup.shows.map(func(show: Dictionary) -> String: return show.act))
 	setup._read_goal(night.goal)
 	setup._use_upgrades(owned)
 	setup._apply(night.choices[choice].effect)
@@ -115,6 +122,7 @@ static func from_party(agreed: PartyPlan, night: Dictionary, from: PackContent, 
 	setup.rush = false
 	setup.vip = {}
 	setup.events = []
+	setup.shows = []
 	setup.goal_kind = "party"
 	setup.goal_count = Party.STARS[0]
 	setup.goal_text = "وصّل الهيصة لـ {n} قبل ما الليلة تخلص"
@@ -130,6 +138,15 @@ static func of_cafe(from: PackContent, owned: Dictionary[String, int]) -> ShiftS
 	setup.content = from
 	setup._use_upgrades(owned)
 	return setup
+
+
+## What the books say: what is on the shelves, and what nobody got paid for. At a big night the
+## owner brings the drinks.
+func use_accounts(accounts: Accounts) -> void:
+	_apply(accounts.trouble(content.accounts))
+	is_dim = accounts.late.has(Accounts.BILLS)
+	if accounts.counts(Accounts.STOCK) and plan == null:
+		pantry = Pantry.new(content.accounts.goods, accounts.stock, StockRoom.room(looks.get("stage", 0)))
 
 
 ## Leaves out how some of what the player bought looks. It helps all the same.
@@ -153,20 +170,23 @@ func goal_sentence() -> String:
 	})
 
 
-## Nobody is at a table and on the stage at the same time.
 func _send_to_stage(party: Dictionary) -> void:
-	var performers: Array = party.hosts.duplicate()
-	for pick in plan.picks:
-		performers.append_array(content.acts.get(pick, {}).get("people", []))
-	for person: Dictionary in performers:
-		on_stage.append(person.who)
+	for host: Dictionary in party.hosts:
+		on_stage.append(host.who)
+	_keep_from_tables(plan.picks)
+	if party.has("match"):
+		for at in Party.QUARRELS_AT:
+			events.append({"kind": "quarrel", "at": at * seconds})
+
+
+## Nobody is at a table and performs at the same time.
+func _keep_from_tables(performing: Array) -> void:
+	for id: String in performing:
+		on_stage.append_array(content.people_of_act(id))
 	var others := Array(people).filter(func(name: String) -> bool: return not on_stage.has(name))
 	# They may be the only ones who come to this place.
 	if others:
 		people = PackedStringArray(others)
-	if party.has("match"):
-		for at in Party.QUARRELS_AT:
-			events.append({"kind": "quarrel", "at": at * seconds})
 
 
 func _read_shift(shift: Dictionary) -> void:
@@ -177,7 +197,9 @@ func _read_shift(shift: Dictionary) -> void:
 	menu = PackedStringArray(shift.menu)
 	people = PackedStringArray(shift.people)
 	events = shift.events.duplicate(true)
-	events.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at < b.at)
+	shows = shift.get("shows", []).duplicate(true)
+	for list: Array in [events, shows]:
+		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at < b.at)
 	vip = shift.get("vip", {})
 
 

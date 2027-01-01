@@ -7,8 +7,6 @@ signal left
 
 ## The street goes up, out from behind the words.
 const LIFT := 2.1
-## What is said on a card, by its key and the number of the line.
-const RECORDING := "cards/%s-%d"
 
 var card: EveningCard
 
@@ -40,7 +38,7 @@ static func sum_up(gain: Dictionary) -> String:
 
 func _show_place() -> void:
 	var content := Content.all
-	if card.is_booking() or not Progress.street.is_open(content, Progress.stars.size()):
+	if card.is_booking() or card.is_of_accounts() or not Progress.street.is_open(content, Progress.stars.size()):
 		%Backdrop.texture = Content.place_picture(Journey.newest_place(), "night")
 		return
 	var street := StreetView.new()
@@ -53,22 +51,22 @@ func _show_place() -> void:
 
 func _next_line() -> void:
 	_line += 1
-	if _line >= card.talk.size():
+	if _line < card.talk.size():
+		_say(card.talk[_line][0], card.talk[_line][1])
+	elif card.is_question():
 		_decide()
 		return
-	_say(card.talk[_line][0], card.talk[_line][1])
-	_voice.stream = Content.recording(RECORDING % [card.key.replace(Street.BETWEEN, "-"), _line + 1])
-	_voice.play()
-	var is_last := _line == card.talk.size() - 1
-	if is_last and not card.is_question():
-		_offer(["تمام\n%s" % sum_up(card.gain)], func(_i: int) -> void: _close())
+	else:
+		_tell("خد بالك", card.told)
+	var last := card.talk.size() - (1 if card.told.is_empty() else 0)
+	if _line == last and not card.is_question():
+		_offer([("تمام\n%s" % sum_up(card.gain)).strip_edges()], func(_i: int) -> void: _close())
 	else:
 		_offer(["وبعدين؟"], func(_i: int) -> void: _next_line())
 
 
 func _decide() -> void:
 	%Skip.visible = false
-	_voice.stop()
 	_ask(card.question, card.choices, _choose)
 	for i in card.choices.size():
 		var costs := -int(card.choices[i].get("money", 0))

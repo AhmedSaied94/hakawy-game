@@ -92,7 +92,9 @@ func _check_bodies(info: PackInfo, files: PackFiles) -> bool:
 	var problems_before := _problems.size()
 	var people: Variant = files.read_json("people.json")
 	var keys: Array = people.keys() if people is Dictionary else []
-	for file in DirAccess.get_files_at(info.path.path_join("art/people")):
+	var folder := info.path.path_join("art/people")
+	# Not every pack brings people.
+	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
 		if file.get_extension() == "person" and file.get_basename() not in keys:
 			_problems.append("%s: %s belongs to nobody in people.json" % [info.id, file])
 	for key: String in keys:

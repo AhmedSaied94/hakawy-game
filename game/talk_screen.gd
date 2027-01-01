@@ -5,6 +5,8 @@ extends Control
 const LETTERS_PER_SECOND := 26.0
 
 var _typing: Tween
+## The words are only written: nobody is saying them.
+var _is_told := false
 
 @onready var _speaker: PersonStage = %Speaker
 @onready var _who: Label = %Who
@@ -14,7 +16,7 @@ var _typing: Tween
 
 
 func _process(_delta: float) -> void:
-	_speaker.is_talking = _voice.playing or (_typing != null and _typing.is_running())
+	_speaker.is_talking = _voice.playing or (_typing != null and _typing.is_running() and not _is_told)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -32,17 +34,28 @@ static func speakers_of(talk: Array, choices: Array) -> PackedStringArray:
 	return names
 
 
+## Somebody says this, and is heard if it was ever recorded.
 func _say(who: String, words: String) -> void:
+	_is_told = false
 	_speaker.show_person(who)
 	_who.text = Content.person_name(who)
+	_type(words)
+	_voice.stream = Content.line(who, words)
+	_voice.play()
+
+
+## Something the player has to know. Nobody says it, the owner of the café only stands there.
+func _tell(title: String, words: String) -> void:
+	_is_told = true
+	_voice.stop()
+	_speaker.show_person("boss")
+	_who.text = title
 	_type(words)
 
 
 ## Lets the player decide. The owner of the café waits for it.
 func _ask(question: String, choices: Array, on_press: Callable) -> void:
-	_speaker.show_person("boss")
-	_who.text = "القرار ليك"
-	_type(question)
+	_tell("القرار ليك", question)
 	_offer(choices.map(func(choice: Dictionary) -> String: return "%s\n%s" % [choice.text, choice.note]), on_press)
 
 

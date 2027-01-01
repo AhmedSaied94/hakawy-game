@@ -2,7 +2,8 @@ class_name ShiftSounds
 extends Node
 ## What can be heard of a [Shift], who talks about it, and what the hand feels.
 ##
-## It leaves with the night, and stands still when the night does.
+## It leaves with the night, and stands still when the night does. Whoever performs is in
+## "sound/parties" of the packs.
 
 ## [what is heard, who says something, for which moment].
 const EVENTS: Dictionary[String, Array] = {
@@ -49,15 +50,18 @@ const AFTER_COINS := 0.45
 const AFTER_EVENT := 0.35
 const AFTER_RESULT := 1.5
 
-const TOUCH := 15
-const TROUBLE := 90
-const JOY := 180
+const FOLDER := "parties/"
+const AFTER_SONG := 0.8
 
 var _shift: Shift
 ## Who already complained in this round: the id of the party.
 var _impatient: Dictionary[int, bool] = {}
 ## The recording used last for a moment, so that it is not the same twice.
 var _last: Dictionary[String, int] = {}
+## Who performs before the counter now, or an empty text.
+var _act := ""
+## Counts the songs of guests, so that the end of one does not silence the next.
+var _songs := 0
 
 
 func _init(shift: Shift) -> void:
@@ -80,6 +84,27 @@ func _process(_delta: float) -> void:
 		if guest and guest.is_waiting() and guest.mood() < IMPATIENT and not _impatient.has(guest.id):
 			if _say(guest.who, "wait"):
 				_impatient[guest.id] = true
+
+
+## Somebody performs before the counter. See [GuestShow].
+func start_act(id: String) -> void:
+	_act = id
+	_tell(id + "-hi", id)
+	var people: Array = _shift.setup.content.acts[id].get("people", [])
+	var own := OwnSongs.find("people/" + people[0].who) if people else null
+	Sounds.perform(own if own else _song(id + "-song"))
+
+
+func end_act(id: String) -> void:
+	_act = ""
+	Sounds.stop_performing()
+	if _shift.result == null:
+		Sounds.play("clap")
+		_later(AFTER_SONG, _tell.bind(id + "-bye", id))
+
+
+func _exit_tree() -> void:
+	Sounds.stop_performing()
 
 
 func _welcome() -> void:
@@ -114,10 +139,10 @@ func _listen_to_guests() -> void:
 	_shift.guest_sulked.connect(func(guest: Guest) -> void: _complain(guest))
 	_shift.guest_left.connect(func(guest: Guest, _table: int) -> void:
 		_complain(guest)
-		Settings.buzz(TROUBLE))
+		Settings.buzz(Feel.LOST))
 	_shift.guest_paid.connect(func(guest: Guest, _table: int, tip: int) -> void:
 		Sounds.play("coins")
-		Settings.buzz(TOUCH)
+		Settings.buzz(Feel.COINS)
 		if tip > 0 and randf() < TIP_CHANCE:
 			_later(AFTER_COINS, _say.bind(guest.who, "tip")))
 
@@ -127,11 +152,20 @@ func _greet(guest: Guest) -> void:
 		_say(guest.who, "hi", Speech.Urgency.ANSWER)
 	elif randf() < CALL_CHANCE:
 		Sounds.speech.say(OwnSongs.any("call"), guest.who, Speech.Urgency.CALL)
-	var song := OwnSongs.find("people/" + guest.who)
-	# At a party somebody else is singing.
-	if song and _shift.party == null:
-		Sounds.perform(song)
-		_later(SONG_OF_GUEST, Sounds.stop_performing)
+	# Whoever can perform does it later. At a party somebody else is singing.
+	if _shift.party == null and _act.is_empty() and _shift.setup.content.act_of(guest.who).is_empty():
+		_play_for(OwnSongs.find("people/" + guest.who))
+
+
+func _play_for(song: AudioStream) -> void:
+	if song == null:
+		return
+	_songs += 1
+	var number := _songs
+	Sounds.perform(song)
+	_later(SONG_OF_GUEST, func() -> void:
+		if number == _songs and _act.is_empty():
+			Sounds.stop_performing())
 
 
 func _listen_to_work() -> void:
@@ -166,6 +200,7 @@ func _order_ready(order: DrinkOrder) -> void:
 
 func _serve(guest: Guest) -> void:
 	Sounds.play("glass")
+	Settings.buzz(Feel.RUN if _shift.run % Shift.RUN_FOR_POWER == 0 else Feel.SERVED)
 	_impatient.erase(guest.id)
 	if randf() < THANKS_CHANCE and _say(guest.who, "ok"):
 		return
@@ -183,7 +218,12 @@ func _complain(guest: Guest) -> void:
 func _event(kind: String, table: Dictionary[String, Array], urgency: Speech.Urgency) -> void:
 	var is_new := urgency == Speech.Urgency.ALERT
 	if is_new:
-		Settings.buzz(TROUBLE)
+		Settings.buzz(Feel.TROUBLE)
+	elif is_same(table, SOLVED):
+		Settings.buzz(Feel.SOLVED)
+	elif Feel.MISSED_SHAKES.has(kind):
+		# The bus only drives on.
+		Settings.buzz(Feel.CRASH)
 	if kind == "dark":
 		Sounds.has_power = not is_new
 	if not table.has(kind):
@@ -195,13 +235,23 @@ func _event(kind: String, table: Dictionary[String, Array], urgency: Speech.Urge
 
 func _finish(result: ShiftResult) -> void:
 	Sounds.has_power = true
+	Sounds.stop_performing()
 	Sounds.speech.hush()
 	Sounds.play("win" if result.is_won else "sulk")
 	if result.is_won:
-		Settings.buzz(JOY)
+		Settings.buzz(Feel.WIN)
 		if result.stars() == 3:
 			_later(AFTER_RESULT / 3.0, Sounds.play.bind("cheer"))
 	_later(AFTER_RESULT, _farewell.bind(result))
+
+
+static func _song(name: String) -> AudioStream:
+	var own := OwnSongs.find(FOLDER + name)
+	return own if own else Content.recording(FOLDER + name)
+
+
+func _tell(line: String, who: String, urgency := Speech.Urgency.ANSWER) -> bool:
+	return Sounds.speech.say(Content.recording(FOLDER + line), who, urgency)
 
 
 ## Returns false if nobody will hear it, or nobody recorded it.

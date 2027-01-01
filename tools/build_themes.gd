@@ -54,6 +54,7 @@ func _build(id: String) -> Theme:
 	_add_bars()
 	_add_switch()
 	_add_writing()
+	_add_books()
 	return _theme
 
 
@@ -179,6 +180,26 @@ func _add_writing() -> void:
 	_theme.set_color(&"font_placeholder_color", &"LineEdit", Color(_colors.gold_light, 0.55))
 	_theme.set_color(&"caret_color", &"LineEdit", _colors.cream)
 	_theme.set_color(&"selection_color", &"LineEdit", Color(_colors.amber, 0.5))
+
+
+## The ledger: what is written in it, its tabs, and who wants money on a payday.
+func _add_books() -> void:
+	_label(&"BookHeading", _painted, 24, _colors.paper_red)
+	_label(&"BookTitle", _painted, 23, _colors.ink)
+	_label(&"BookLine", _body, 18, _colors.ink)
+	_label(&"BookSum", _bold, 18, _colors.ink)
+	for type: StringName in [&"BookTab", &"DueRow"]:
+		_theme.set_type_variation(type, &"Button")
+	var away := _aged("row", 18, Color("7a5a34"), Vector4(12, 10, 2, 2), [6, 7, 6, 9], Color("2b1410"), 3)
+	var open := _aged("row", 18, Color("efdcae"), Vector4(12, 10, 2, 2), [6, 7, 6, 9])
+	_states(&"BookTab", away, away, open, away)
+	_text(&"BookTab", _painted, 21, _colors.cream, _colors.paper_red)
+	var waits := _aged("paper", 24, Color.TRANSPARENT, Vector4.ZERO, [12, 8, 12, 8])
+	waits.wear_tint = Color(0.78, 0.74, 0.68)
+	var paid := _aged("paper_on", 24, Color.TRANSPARENT, Vector4.ZERO, [12, 8, 12, 8])
+	_states(&"DueRow", waits, waits, paid, paid)
+	# Five of them stand in one row on the home screen.
+	_button(&"DockButton", _colors.amber, Color("6e3f10"), Color("3a1c06"), 20, [5, 6, 5, 8], 4)
 
 
 func _label(type: StringName, font: Font, size: int, color: Color) -> void:

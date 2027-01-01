@@ -35,5 +35,6 @@
 	"duff_2": {"name": "عثمان"},
 	"mizmar": {"name": "عم شلبي"},
 	"tabla": {"name": "حمادة"},
-	"singer": {"name": "زغلول الفرح"}
+	"singer": {"name": "زغلول الفرح"},
+	"awad": {"name": "الحاج عوض", "patience": 1.3, "tips": 1.4}
 }

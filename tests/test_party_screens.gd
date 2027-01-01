@@ -9,6 +9,7 @@ func _enter_tree() -> void:
 	for list: Dictionary in [Progress.stars, Progress.upgrades, Progress.hidden]:
 		list.clear()
 	Progress.street = Street.new()
+	Progress.accounts = read_books()
 	Progress.bookings = Bookings.new()
 	Progress.money = 100
 	Progress.fame = 0

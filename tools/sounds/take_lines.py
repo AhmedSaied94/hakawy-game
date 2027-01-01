@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Gives every spoken line of a pack its recording from Hakawy-me, wherever the same person says
+exactly the same words there:
+
+    python3 tools/sounds/take_lines.py <folder of the Hakawy-me repository> <pack folder> ...
+    python3 tools/sounds/take_lines.py --missing <folder of that repository> <pack folder> ...
+
+The words name the recording: "sound/lines/<who>-<start of their MD5>.mp3", see Content.line. So a
+sentence that is changed needs its recording to be taken again, and one that is said twice is there
+once. Recordings that nobody says anymore are removed, so nothing else can be kept in that folder.
+Delete one to have it made again. With --missing nothing is made: it lists what is said without a
+recording.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, Iterator
+
+from take_sounds import TRIM, VOICE, WORKERS, Job, make, unpack
+
+NAME_LENGTH = 12
+# Who was recorded as somebody else there when new lines were added.
+ALSO = {"waiter": ["zik2"], "boss": ["bos2"]}
+CAIRO = "cairo"
+# One [who, words] as it is written in the scripts there.
+SCRIPT_LINE = r"\['(\w+)', '((?:[^'\\]|\\.)*)'\]"
+# The files of a pack in which somebody talks.
+TALKING = ["nights.json", "moves.json", "street.json", "parties.json", "accounts.json"]
+
+# These are played by their names: see game/party/party_sounds.gd.
+BY_NAME = ["poem", "happy", "sad"]
+
+Line = tuple[str, str]
+
+
+def read_lines(there: Path) -> dict[Line, Path]:
+    """What was recorded there: who says what, and the file."""
+    text = (there / "lines.js").read_text(encoding="utf-8")
+    lines: dict[str, list[str]] = json.loads(text[text.index("{") : text.rindex("};") + 1])
+    newer = (there / "evtext.js").read_text(encoding="utf-8")
+    for who, listed in re.findall(r"^  (\w+): \[('.*')\]", newer, re.MULTILINE):
+        lines[who] = [words.replace("\\'", "'") for words in re.findall(r"'((?:[^'\\]|\\.)*)'", listed)]
+    found: dict[Line, Path] = {}
+    for who, listed in lines.items():
+        for i, words in enumerate(listed):
+            file = there / f"a/l_{who}_{i + 1:03d}.mp3"
+            if file.exists():
+                found[who, words] = file
+    return found
+
+
+def said_in(thing: Any, people: set[str]) -> Iterator[Line]:
+    """Every [who, words] in the data of a pack."""
+    if isinstance(thing, list) and len(thing) == 2 and all(isinstance(part, str) for part in thing):
+        # Two people are a group and say nothing.
+        if thing[0] in people and thing[1] not in people:
+            yield thing[0], thing[1]
+    elif isinstance(thing, list):
+        for part in thing:
+            yield from said_in(part, people)
+    elif isinstance(thing, dict):
+        for key, part in thing.items():
+            if key not in BY_NAME:
+                yield from said_in(part, people)
+
+
+def read(file: Path) -> Any:
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+
+
+def first_nights(there: Path) -> dict[Line, Path]:
+    """The first stories were recorded night by night and not person by person."""
+    found: dict[Line, Path] = {}
+    talks = re.findall(r"\bl: \[(.*?)\], q:", (there / "nights.js").read_text(encoding="utf-8"))
+    for n, talk in enumerate(talks):
+        for i, (who, words) in enumerate(re.findall(SCRIPT_LINE, talk)):
+            file = there / f"a/v_{n + 1:02d}-{i + 1}.mp3"
+            if file.exists():
+                found[who, words.replace("\\'", "'")] = file
+    return found
+
+
+def find(line: Line, recorded: dict[Line, Path]) -> Path | None:
+    who, words = line
+    return next((recorded[name, words] for name in [who, *ALSO.get(who, [])] if (name, words) in recorded), None)
+
+
+def target(pack: Path, line: Line) -> Path:
+    fingerprint = hashlib.md5(line[1].encode("utf-8"), usedforsecurity=False).hexdigest()
+    return pack / f"sound/lines/{line[0]}-{fingerprint[:NAME_LENGTH]}.mp3"
+
+
+def clean(pack: Path, wanted: set[Path]) -> int:
+    """Removes what this tool made for words that are not there anymore."""
+    old = [file for file in (pack / "sound/lines").glob("*.mp3") if file not in wanted]
+    for file in old:
+        file.unlink()
+        file.with_name(file.name + ".import").unlink(missing_ok=True)
+    return len(old)
+
+
+def main() -> None:
+    only_missing = "--missing" in sys.argv
+    folders = [Path(part).resolve() for part in sys.argv[1:] if part != "--missing"]
+    if len(folders) < 2:
+        sys.exit(__doc__)
+    cairo = Path(__file__).resolve().parents[2] / "packs" / CAIRO
+    with tempfile.TemporaryDirectory() as name:
+        there = Path(name)
+        unpack(folders[0], there)
+        recorded = read_lines(there) | first_nights(there)
+        jobs: list[Job] = []
+        for pack in folders[1:]:
+            people = {*read(cairo / "people.json"), *read(pack / "people.json")}
+            said = dict.fromkeys(line for file in TALKING for line in said_in(read(pack / file), people))
+            files = {line: find(line, recorded) for line in said}
+            if only_missing:
+                for (who, words), file in files.items():
+                    if file is None:
+                        print(f"{pack.name}\t{who}\t{words}")
+                continue
+            own = [Job(file, target(pack, line), VOICE, TRIM) for line, file in files.items() if file]
+            gone = clean(pack, {job.target for job in own})
+            print(f"{pack.name}: {len(own)} of {len(said)} lines are recorded, {gone} old ones removed")
+            jobs += [job for job in own if not job.target.exists()]
+        with ThreadPoolExecutor(WORKERS) as pool:
+            list(pool.map(make, jobs))
+    if not only_missing:
+        print(f"{len(jobs)} new recordings")
+
+
+if __name__ == "__main__":
+    main()

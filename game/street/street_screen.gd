@@ -41,6 +41,7 @@ func _play(trick: Dictionary) -> void:
 	_view.show_share(Progress.street.share)
 	_bar.move_to(Progress.street.share)
 	_meaning.text = "%s: «%s»" % [Content.person_name(trick.reply[0]), trick.reply[1]]
+	BookTalk.speak(trick.reply)
 
 
 func _refresh() -> void:

@@ -40,10 +40,13 @@ var _cheer_left := 0.0
 var _is_aisle_clear := false
 ## Guests who left angry walk faster.
 var _angry: Dictionary[int, bool] = {}
+var _show: GuestShow
 
 
-func _init(shift: Shift) -> void:
+## [param show] is where guests can perform, if any of them does.
+func _init(shift: Shift, show: GuestShow = null) -> void:
 	_shift = shift
+	_show = show
 	_people = shift.setup.content.people
 	_served.resize(shift.guests.size())
 	Content.prepare_people(who_may_come(shift.setup))
@@ -70,6 +73,8 @@ static func who_may_come(setup: ShiftSetup) -> PackedStringArray:
 			names.append_array(PackedStringArray(party))
 	if setup.plan:
 		names.append_array(PartyStage.who_comes(setup.plan, setup.content))
+	else:
+		names.append_array(GuestShow.who_comes(setup))
 	for event: Dictionary in setup.events:
 		if Intruder.PEOPLE.has(event.kind):
 			names.append(Intruder.PEOPLE[event.kind][0])
@@ -130,13 +135,16 @@ func _let_in(guest: Guest, table: int) -> void:
 			continue
 		person.walking_speed = GUEST_SPEED
 		var chair := CafeRoom.at(plan.chair_spot(table, chairs[i]))
-		party.append(Patron.new(person, way, chair, CafeRoom.at(plan.tables[table]), i * CafeFloor.FILE_GAP / 100.0))
+		var patron := Patron.new(person, way, chair, CafeRoom.at(plan.tables[table]), i * CafeFloor.FILE_GAP / 100.0)
+		patron.who = names[i]
+		party.append(patron)
 	_parties[guest.id] = party
 
 
 func _send_home(id: int) -> void:
 	for patron: Patron in _parties[id]:
 		patron.leave(CROSS_SPEED if _angry.has(id) else GUEST_SPEED)
+		patron.is_cross = _angry.has(id)
 		_leaving.append(patron)
 	_parties.erase(id)
 	_angry.erase(id)
@@ -144,7 +152,11 @@ func _send_home(id: int) -> void:
 
 func _step_leaving(delta: float) -> void:
 	for patron in _leaving:
+		var was_rising := patron.stage == Patron.Stage.RISING
 		patron.step(delta)
+		if was_rising and patron.stage == Patron.Stage.LEAVING and not patron.is_cross and _show and _show.wants(patron.who):
+			_show.invite(patron.who, patron.person.position)
+			patron.stage = Patron.Stage.GONE
 		if patron.stage == Patron.Stage.GONE:
 			patron.person.queue_free()
 	_leaving = _leaving.filter(func(patron: Patron) -> bool: return patron.stage != Patron.Stage.GONE)
@@ -152,7 +164,9 @@ func _step_leaving(delta: float) -> void:
 
 ## What they do on their chairs says what they want.
 func _act_out(guest: Guest, party: Array) -> void:
-	var speaker := floori(_time / TALK_TURN + guest.id) % party.size() if party else -1
+	# Nobody talks while somebody sings. Whoever waits for nothing claps.
+	var is_show := _show != null and _show.is_on
+	var speaker := floori(_time / TALK_TURN + guest.id) % party.size() if party and not is_show else -1
 	for i in party.size():
 		var patron: Patron = party[i]
 		if not patron.is_seated():
@@ -161,7 +175,7 @@ func _act_out(guest: Guest, party: Array) -> void:
 		var act := Act.CHAT if is_talking or party.size() == 1 else Act.NONE
 		if guest.state == Guest.State.DRINKING and not is_talking:
 			act = Act.DRINK
-		elif _cheer_left > 0.0:
+		elif _cheer_left > 0.0 or (is_show and i > 0):
 			act = Act.CLAP
 		elif i == 0:
 			match guest.state:
@@ -173,7 +187,9 @@ func _act_out(guest: Guest, party: Array) -> void:
 					act = Act.CALL
 		patron.person.act = act
 		patron.person.is_talking = is_talking
-		patron.person.look = _waiter.position + Vector3.UP * 1.6 if _waiter and i == 0 and guest.is_waiting() else null
+		patron.person.look = _show.middle() if is_show else null
+		if _waiter and i == 0 and guest.is_waiting():
+			patron.person.look = _waiter.position + Vector3.UP * 1.6
 
 
 func _step_waiter(delta: float) -> void:
@@ -265,7 +281,7 @@ func _step_strollers(delta: float) -> void:
 
 
 func _send_stroller() -> void:
-	var here := PackedStringArray(["waiter", "boss", "coal", "bride", "groom"]) + _shift.setup.on_stage
+	var here := PackedStringArray(["waiter", "boss", "coal", "bride", "groom"]) + _shift.setup.on_stage + GuestShow.who_comes(_shift.setup)
 	for role: Array in Intruder.PEOPLE.values() + DecorThings.STAFF.values():
 		here.append(role[0])
 	for guest in _shift.guests:

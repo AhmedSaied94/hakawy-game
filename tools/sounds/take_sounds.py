@@ -5,7 +5,7 @@
 
 With parts of names it only makes the sounds whose new name has one of them in it. The songs in
 its folder "private" belong to others, and this game is public: take_private.py brings them for
-this computer only.
+this computer only. What people say in stories and on cards is made by take_lines.py.
 
 The recordings stay what they are. They only lose the silence around them, which would spoil
 their timing, and get the loudness of their kind, because they were made at very different ones.
@@ -15,6 +15,7 @@ Needs ffmpeg and node. Loudness is the highest 0.4 seconds, in LUFS.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,7 +28,6 @@ GAME = Path(__file__).resolve().parents[2]
 ART = GAME / "art/sounds"
 VOICES = GAME / "packs/cairo/sound/people"
 PARTIES = GAME / "packs/cairo/sound/parties"
-CARDS = GAME / "packs/cairo/sound/cards"
 BRANCH = "origin/main"
 # Where the game itself is in that repository.
 INSIDE = "assets/game"
@@ -139,27 +139,6 @@ PARTY_LINES = {
     "friends": ("ahly", 6),
     "legend": ("bos2", 6),
 }
-# And between two nights: the card and the line of it.
-CARD_LINES = {
-    "party-birthday-1": ("hurry", 26),
-    "party-sebou-1": ("n2", 10),
-    "party-sebou-3": ("boss", 39),
-    "party-match-1": ("zik2", 1),
-    "party-match-3": ("bos2", 1),
-    "party-engagement-1": ("groom", 11),
-    "party-engagement-3": ("boss", 56),
-    "party-graduation-1": ("n6", 21),
-    "party-mother-1": ("n4", 27),
-    "move-arrival-3": ("sultan", 1),
-    "move-tea_war-1": ("sultan", 2),
-    "move-poach-2": ("sultan", 3),
-    "move-rumor-2": ("sultan", 4),
-    "move-chairs-1": ("sultan", 5),
-    "move-retire-1": ("sultan", 6),
-    "move-trays-1": ("sultan", 7),
-    "beaten-3": ("sultan", 8),
-}
-
 READ_LINES = """
 const fs = require('fs'), vm = require('vm'), box = {};
 vm.createContext(box);
@@ -209,8 +188,14 @@ def make(job: Job) -> str:
         chain += f",alimiter=limit={10 ** (CEILING / 20):.3f}:level=false:attack=2:release=60"
     job.target.parent.mkdir(parents=True, exist_ok=True)
     codec = ["-c:a", "libvorbis", "-q:a", "4"] if job.target.suffix == ".ogg" else ["-c:a", "libmp3lame", "-b:a", "64k"]
-    run("ffmpeg", "-v", "error", "-y", "-i", str(job.source), "-af", chain, "-map_metadata", "-1", *codec, str(job.target))
-    return f"{job.target.relative_to(GAME)}  {gain:+.1f} dB"
+    # Half a file would look like a finished one if this is stopped.
+    unfinished = job.target.with_name("." + job.target.name)
+    try:
+        run("ffmpeg", "-v", "error", "-y", "-i", str(job.source), "-af", chain, "-map_metadata", "-1", *codec, str(unfinished))
+        unfinished.replace(job.target)
+    finally:
+        unfinished.unlink(missing_ok=True)
+    return f"{os.path.relpath(job.target, GAME)}  {gain:+.1f} dB"
 
 
 TRIM = (
@@ -292,7 +277,6 @@ def party_jobs(there: Path) -> list[Job]:
     jobs = [Job(there / f"a/{song}.mp3", PARTIES / f"{here}-song.mp3", PARTY_SONG, TRIM) for here, song in PARTY_SONGS.items()]
     jobs += [Job(recording(*line), PARTIES / f"{here}.mp3", VOICE, TRIM) for here, line in PARTY_LINES.items()]
     jobs += [Job(recording(*fates[key]), PARTIES / f"{here}-poem.mp3", VOICE, TRIM) for here, key in poems.items()]
-    jobs += [Job(recording(*line), CARDS / f"{here}.mp3", VOICE, TRIM) for here, line in CARD_LINES.items()]
     return jobs
 
 

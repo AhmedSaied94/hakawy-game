@@ -7,6 +7,9 @@ enum Stage { COMING, SEATED, RISING, LEAVING, GONE }
 const Act := PersonMoves.Act
 
 var person: Person3D
+var who := ""
+## Left without being served.
+var is_cross := false
 var stage := Stage.COMING
 
 var _beside: Vector3

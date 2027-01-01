@@ -7,6 +7,7 @@ extends Control
 
 signal table_tapped(table: int)
 signal radio_tapped
+signal performer_tapped
 
 const TAP_REACH := 84.0
 const RADIO_REACH := 46.0
@@ -46,9 +47,15 @@ const INTRUDER_WAYS: Dictionary[String, Array] = {
 const WALK_TIME := 0.8
 ## From where the stage is looked at closely: from the side of the guests, a little from above.
 const CLOSE_VIEW := Vector3(0, 0.46, -0.89)
+## How far the picture jumps when the room shakes as hard as it can, in metres, and how much calmer
+## it gets every second.
+const SHAKE := 0.34
+const CALMING := 1.7
 
 ## The stage of a big night, or null.
 var stage: PartyStage
+## Where somebody performs on another night, or null.
+var corner: GuestShow
 
 var is_dark := false:
 	set(value):
@@ -73,6 +80,8 @@ var _bus: StreetBus
 var _ashes: Node3D
 ## The bubbles are in the way when the viewer looks at something closely, or goes around.
 var _is_away := false
+## From 0 to 1.
+var _shaking := 0.0
 
 
 ## Builds the room. [param street] is the picture of what is outside, [param photos] those of
@@ -81,7 +90,11 @@ func open(shift: Shift, street: Texture2D, is_night: bool, photos: Array[Texture
 	_shift = shift
 	var depth := shift.floor_plan.depth / 100.0
 	_light = CafeLight.new(is_night, depth)
-	_crowd = CafeCrowd.new(shift)
+	_light.is_dim = shift.setup.is_dim
+	if GuestShow.is_expected(shift.setup):
+		corner = GuestShow.new(shift)
+		add_child(corner)
+	_crowd = CafeCrowd.new(shift, corner)
 	add_child(_light)
 	var standing := Content.stage(shift.setup.looks.get("stage", 0))
 	add_child(CafeRoom.new(shift.floor_plan, standing, street, is_night, photos))
@@ -122,6 +135,21 @@ func step(delta: float) -> void:
 	if _bus:
 		_bus.step(delta)
 	_show_bubbles()
+
+
+func _process(delta: float) -> void:
+	if _shaking <= 0.0:
+		return
+	_shaking = maxf(0.0, _shaking - delta * CALMING)
+	var far := _shaking * _shaking * SHAKE
+	_camera.h_offset = randf_range(-far, far)
+	_camera.v_offset = randf_range(-far, far)
+
+
+## The room shakes, from 0 to 1. Whoever turned off the vibration does not want this either.
+func shake(strength: float) -> void:
+	if Settings.is_on("vibration"):
+		_shaking = maxf(_shaking, strength)
 
 
 ## Everyone claps for a while.
@@ -257,6 +285,8 @@ func _gui_input(event: InputEvent) -> void:
 			nearest = table
 	if nearest >= 0:
 		table_tapped.emit(nearest)
+	elif corner and corner.is_on and event.position.distance_to(to_view(corner.middle())) < TAP_REACH:
+		performer_tapped.emit()
 	elif event.position.distance_to(to_view(CafeRoom.RADIO_AT)) < RADIO_REACH:
 		radio_tapped.emit()
 

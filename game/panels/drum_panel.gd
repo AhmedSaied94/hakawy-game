@@ -41,7 +41,7 @@ func _hit() -> void:
 		Sounds.play("tak", OFF_BEAT)
 		return
 	Sounds.play("tak" if beat % 2 else "doum")
-	Settings.buzz(20)
+	Settings.buzz(Feel.BEAT)
 	_last_beat_hit = beat
 	_hits += 1
 	_show_hits()

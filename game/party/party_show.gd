@@ -72,7 +72,7 @@ func _take_part() -> void:
 	if not _party.join():
 		return
 	Sounds.play("clap")
-	Settings.buzz(ShiftSounds.TOUCH)
+	Settings.buzz(Feel.TAP)
 	_cafe.cheer(CHEER_TIME)
 	if part.kind == Party.ACT:
 		_cafe.stage.throw(_party.acts[part.id].throws, part.id)

@@ -5,14 +5,14 @@ extends Node
 ## in another part of the game, and when somebody talks.
 
 const FOLDER := "res://art/sounds/%s.ogg"
-## How loud each part of the game has the theme, the radio, whoever performs at a big night, and
+## How loud each part of the game has the theme, the radio, whoever performs in the café, and
 ## the people in the background, in decibels.
 const PLACES: Dictionary[String, Dictionary] = {
 	# Before the game asks for anything. Tools and tests start this file too.
 	"": {"theme": SILENT, "radio": SILENT, "stage": SILENT, "murmur": SILENT},
 	"map": {"theme": 0.0, "radio": SILENT, "stage": SILENT, "murmur": SILENT},
 	"street": {"theme": -7.0, "radio": SILENT, "stage": SILENT, "murmur": -12.0},
-	# Not everything that is said between two nights was recorded, so the theme stays.
+	# Between two nights the theme stays, behind what is said.
 	"card": {"theme": -12.0, "radio": SILENT, "stage": SILENT, "murmur": -8.0},
 	"story": {"theme": SILENT, "radio": SILENT, "stage": SILENT, "murmur": -8.0},
 	"shift": {"theme": SILENT, "radio": 0.0, "stage": 0.0, "murmur": 0.0},
@@ -222,10 +222,15 @@ func _add(player: AudioStreamPlayer, bus: StringName) -> AudioStreamPlayer:
 	return player
 
 
-## Everything that can be pressed can be heard. The drum and the glass to pour have sounds of
+## Everything that can be pressed can be heard and felt. The drum and the glass to pour have sounds of
 ## their own, so their scenes say "is_heard" already.
 func _listen_to(node: Node) -> void:
 	if node is not BaseButton or node.has_meta(&"is_heard"):
 		return
 	node.set_meta(&"is_heard", true)
-	node.pressed.connect(play.bind("paper" if node is Banknote else "tap"))
+	node.pressed.connect(_press.bind("paper" if node is Banknote else "tap"))
+
+
+func _press(sound: String) -> void:
+	play(sound)
+	Settings.buzz(Feel.TAP)

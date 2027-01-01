@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/books/week_screen.gd" id="main"]
+[ext_resource type="Script" path="res://game/books/desk_view.gd" id="view"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="worn"]
+[ext_resource type="Texture2D" path="res://art/icons/coin.png" id="coin"]
+[ext_resource type="Script" path="res://game/books/book_page.gd" id="page"]
+
+[node name="WeekScreen" type="MarginContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+script = ExtResource("main")
+
+[node name="Column" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(508, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 9
+
+[node name="Top" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Column/Top"]
+unique_name_in_owner = true
+material = ExtResource("worn")
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "كشف الأسبوع"
+
+[node name="Pill" type="PanelContainer" parent="Column/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"MoneyPill"
+
+[node name="Row" type="HBoxContainer" parent="Column/Top/Pill"]
+layout_mode = 2
+
+[node name="Coin" type="TextureRect" parent="Column/Top/Pill/Row"]
+texture_filter = 4
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Money" type="Label" parent="Column/Top/Pill/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Money"
+
+[node name="Window" type="PanelContainer" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"SegmentWell"
+
+[node name="View" type="Control" parent="Column/Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 232)
+layout_mode = 2
+script = ExtResource("view")
+
+[node name="Paper" type="PanelContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"PaperCard"
+
+[node name="Scroll" type="ScrollContainer" parent="Column/Paper"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Inset" type="MarginContainer" parent="Column/Paper/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 14
+
+[node name="Page" type="VBoxContainer" parent="Column/Paper/Scroll/Inset"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("page")
+
+[node name="Saying" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Go" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+text = "نبدأ أسبوع جديد"
+script = ExtResource("sign")

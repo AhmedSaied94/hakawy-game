@@ -153,7 +153,7 @@ func _show_time(left: float) -> void:
 
 
 func _celebrate() -> void:
-	Settings.buzz(20)
+	Settings.buzz(Feel.BEAT)
 	hit.emit()
 
 

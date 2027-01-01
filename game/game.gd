@@ -1,6 +1,7 @@
 class_name Game
 extends Control
-## Moves between the home screen, the map, the shop, the street, a night's story and its shift, and the big nights.
+## Moves between the home screen, the map, the shop, the street, the books, a night's story and its shift, and the
+## big nights.
 
 const HOME := preload("res://game/home/home_screen.tscn")
 const MAP := preload("res://game/map_screen.tscn")
@@ -12,6 +13,10 @@ const STREET := preload("res://game/street/street_screen.tscn")
 const PREPARE := preload("res://game/party/prepare_screen.tscn")
 const PAUSE := preload("res://game/pause_screen.tscn")
 const RADIO := preload("res://game/radio/radio_screen.tscn")
+const LEDGER := preload("res://game/books/ledger_screen.tscn")
+const PAYDAY := preload("res://game/books/payday_screen.tscn")
+const WEEK := preload("res://game/books/week_screen.tscn")
+const STOCK := preload("res://game/books/stock_screen.tscn")
 ## Seconds until the old man at the coals says welcome.
 const UNTIL_WELCOME := 3.6
 
@@ -54,7 +59,7 @@ func _welcome() -> void:
 
 
 ## The back button of the phone: one step back, and out of the game from the home screen. A card
-## waits until the game is opened again.
+## and a payday wait until the game is opened again.
 func go_back() -> void:
 	if _radio:
 		_close_radio()
@@ -62,7 +67,7 @@ func go_back() -> void:
 		_close_settings()
 	elif _screen is ShiftScreen:
 		_screen.go_back()
-	elif _screen is HomeScreen or _screen is CardScreen:
+	elif _screen is HomeScreen or _screen is CardScreen or _screen is PaydayScreen:
 		get_tree().quit()
 	elif _screen is MapScreen:
 		show_home()
@@ -100,7 +105,7 @@ func _close_radio() -> void:
 
 func show_home() -> void:
 	_is_on_map = false
-	if _screen is not HomeScreen or _next_card():
+	if _screen is not HomeScreen or Progress.accounts.is_payday() or _next_card():
 		_return()
 	else:
 		_use_new_packs()
@@ -111,9 +116,12 @@ func show_map() -> void:
 	_return()
 
 
-## Back to the home screen or the map, unless something happened in the street that the player
-## should hear about first.
+## Back to the home screen or the map, unless it is payday, or something happened in the street
+## that the player should hear about first.
 func _return() -> void:
+	if Progress.accounts.is_payday():
+		show_payday()
+		return
 	var card := _next_card()
 	if card:
 		show_card(card)
@@ -135,6 +143,7 @@ func _open_home() -> void:
 	home.party_opened.connect(show_party)
 	home.settings_opened.connect(show_settings)
 	home.radio_opened.connect(show_radio)
+	home.ledger_opened.connect(show_ledger)
 
 
 func _open_map() -> void:
@@ -147,11 +156,16 @@ func _open_map() -> void:
 	map.street_opened.connect(show_street)
 
 
-## What happens in the street comes first. Whoever wants to book waits for a quiet evening.
+## One card an evening: first the books, then what happens in the street. Whoever wants to book
+## waits for a quiet evening.
 func _next_card() -> EveningCard:
 	var street := Progress.street
 	Progress.bookings.check(Content.all)
-	var card := street.next_card(Content.all, Progress.stars.size())
+	var card: EveningCard = null
+	if street.last_card < street.evenings:
+		card = Progress.accounts.next_card(Content.all.accounts, Progress.stars.size(), street.evenings)
+	if card == null:
+		card = street.next_card(Content.all, Progress.stars.size())
 	if card or street.last_card >= street.evenings:
 		return card
 	return Progress.bookings.next_card(Content.all, Progress.stars.size(), street.evenings, Progress.fame)
@@ -171,6 +185,37 @@ func show_street() -> void:
 	Sounds.go_to("street")
 
 
+## Everybody gets what is theirs, and the week is closed.
+func show_payday() -> void:
+	Sounds.go_to("card")
+	var screen: PaydayScreen = PAYDAY.instantiate()
+	_show(screen)
+	screen.closed.connect(_show_week)
+
+
+func _show_week(statement: Payday.Statement) -> void:
+	var screen: WeekScreen = WEEK.instantiate()
+	screen.statement = statement
+	_show(screen)
+	screen.left.connect(_return)
+
+
+## [param page] is the one to open first: a chapter of [Accounts], or this week.
+func show_ledger(page := LedgerScreen.WEEK) -> void:
+	var ledger: LedgerScreen = LEDGER.instantiate()
+	ledger.page = page
+	_show(ledger)
+	ledger.left.connect(_return)
+	ledger.stock_opened.connect(show_stock)
+
+
+func show_stock() -> void:
+	var stock: StockScreen = STOCK.instantiate()
+	stock.night = Content.night(Journey.next_night())
+	_show(stock)
+	stock.left.connect(_return)
+
+
 func show_card(card: EveningCard) -> void:
 	var screen: CardScreen = CARD.instantiate()
 	screen.card = card
@@ -180,16 +225,27 @@ func show_card(card: EveningCard) -> void:
 	if card.is_booking():
 		screen.left.connect(show_party)
 		return
+	if card.is_chapter():
+		screen.left.connect(_show_chapter.bind(card.about_what()))
+		return
 	# The rival is new here. Show the player what it is about.
 	var is_first_move := card.is_move() and Progress.street.answers.is_empty()
 	screen.left.connect(show_street if is_first_move else _return)
+
+
+## The player has read about a new chapter of the books. There it is.
+func _show_chapter(chapter: String) -> void:
+	if chapter == Accounts.STOCK and Progress.accounts.counts(chapter):
+		show_stock()
+	else:
+		show_ledger(LedgerScreen.INDEX if chapter == Accounts.STOCK else chapter)
 
 
 ## The big night that was agreed on: first it is prepared, then it is held.
 func show_party() -> void:
 	Progress.bookings.check(Content.all)
 	var plan := Progress.bookings.plan
-	if plan == null:
+	if plan == null or Progress.accounts.is_payday():
 		_return()
 	elif plan.is_ready:
 		_hold_party(plan)
@@ -215,6 +271,10 @@ func _hold_party(plan: PartyPlan) -> void:
 
 
 func show_story(night_id: String) -> void:
+	if Progress.accounts.is_payday():
+		# Nobody works before they got their money.
+		_return()
+		return
 	var story: StoryScreen = STORY.instantiate()
 	story.night = Content.night(night_id)
 	_show(story)

@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://art/icons/map.png" id="map"]
 [ext_resource type="Texture2D" path="res://art/room/splash.png" id="splash"]
 [ext_resource type="Texture2D" path="res://art/icons/radio.png" id="radio"]
+[ext_resource type="Texture2D" path="res://art/icons/book.png" id="book"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -111,7 +112,7 @@ script = ExtResource("sign")
 [node name="Dock" type="HBoxContainer" parent="Frame/Column"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 7
 
 [node name="Map" type="Button" parent="Frame/Column/Dock"]
 unique_name_in_owner = true
@@ -119,7 +120,7 @@ texture_filter = 4
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"BuyButton"
+theme_type_variation = &"DockButton"
 theme_override_constants/icon_max_width = 54
 text = "الخريطة"
 icon = ExtResource("map")
@@ -133,7 +134,7 @@ texture_filter = 4
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"BuyButton"
+theme_type_variation = &"DockButton"
 theme_override_constants/icon_max_width = 54
 text = "الدكان"
 icon = ExtResource("shop")
@@ -156,7 +157,7 @@ texture_filter = 4
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"BuyButton"
+theme_type_variation = &"DockButton"
 theme_override_constants/icon_max_width = 54
 text = "الشارع"
 icon = ExtResource("street")
@@ -172,13 +173,36 @@ offset_top = -13.0
 script = ExtResource("news")
 about = 1
 
+[node name="Ledger" type="Button" parent="Frame/Column/Dock"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DockButton"
+theme_override_constants/icon_max_width = 54
+text = "الدفتر"
+icon = ExtResource("book")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("sign")
+
+[node name="News" type="Label" parent="Frame/Column/Dock/Ledger"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = -4.0
+offset_top = -13.0
+script = ExtResource("news")
+about = 2
+
 [node name="Radio" type="Button" parent="Frame/Column/Dock"]
 unique_name_in_owner = true
 texture_filter = 4
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"BuyButton"
+theme_type_variation = &"DockButton"
 theme_override_constants/icon_max_width = 54
 text = "الراديو"
 icon = ExtResource("radio")

@@ -31,6 +31,9 @@ func _init(kind: String) -> void:
 
 func play(setup: ShiftSetup, random_seed: int) -> ShiftResult:
 	_random.seed = random_seed
+	_next_action = 0.0
+	_event_time = 0.0
+	_is_missed = false
 	shift = Shift.new(setup, random_seed)
 	shift.order_ready.connect(_pour)
 	# A lambda would keep the shift and this player alive for ever, as each would hold the other.
@@ -78,14 +81,52 @@ static func hold_party(progress: Node, content: PackContent, kind: String, round
 	progress.settle(night, setup, AutoPlayer.new(kind).play(setup, evenings * 100 + round))
 
 
-## Buys the cheapest thing in the shop again and again, while there is money.
-static func go_shopping(progress: Node, content: PackContent) -> void:
+## Buys the cheapest thing in the shop again and again, while there is money. [param kept] is for
+## whoever must be paid soon.
+static func go_shopping(progress: Node, content: PackContent, kept := 0) -> void:
 	while true:
-		var goods := content.upgrades.keys().filter(func(id: String) -> bool: return progress.can_buy(id, content))
+		var goods := content.upgrades.keys().filter(func(id: String) -> bool:
+			return progress.can_buy(id, content) and progress.price_of(id, content) <= progress.money - kept)
 		if goods.is_empty():
 			return
 		goods.sort_custom(func(a: String, b: String) -> bool: return progress.price_of(a, content) < progress.price_of(b, content))
 		progress.buy(goods[0], content)
+
+
+## Reads about the new chapters of the books, answers the landlord, and pays on payday.
+## [param round] decides how: some never think of the envelope. Returns how the week went, if it is
+## over now, or null.
+static func keep_books(progress: Node, content: PackContent, round: int) -> Payday.Statement:
+	var accounts: Accounts = progress.accounts
+	accounts.saves = round % 2 == 0
+	accounts.buys = true
+	var card := accounts.next_card(content.accounts, progress.stars.size(), progress.street.evenings)
+	if card:
+		var choice := 0
+		while card.is_question() and -card.choices[choice].get("money", 0) > progress.money:
+			choice += 1
+		progress.close_card(card, content, choice)
+	for id: String in accounts.late.keys():
+		Payday.pay_late(progress, id)
+	if not accounts.is_payday():
+		return null
+	var dues := Payday.dues(accounts, content)
+	var short: int = Payday.total(dues) - progress.money
+	if short > 0 and short <= Payday.most_to_lend(accounts, content.accounts):
+		Payday.borrow(progress, short)
+	var paid: PackedStringArray = []
+	var left: int = progress.money
+	for due in dues:
+		if due.amount <= left:
+			paid.append(due.id)
+			left -= due.amount
+	return Payday.close(progress, content, paid)
+
+
+## What a careful player leaves in the drawer for the next payday.
+static func kept_for_payday(progress: Node, content: PackContent) -> int:
+	var accounts: Accounts = progress.accounts
+	return Payday.total(Payday.dues(accounts, content)) if accounts.is_open() else 0
 
 
 ## Reads what happened in the street, and answers a move with one answer after the other. Pays

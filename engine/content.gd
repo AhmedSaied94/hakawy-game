@@ -8,6 +8,8 @@ extends Node
 signal changed
 
 const SOURCES_SETTING := "packs/sources"
+## So many letters of the fingerprint of somebody's words name the recording of them.
+const LINE_NAME := 12
 
 var all := PackContent.new()
 var downloader: PackDownloader
@@ -132,12 +134,13 @@ func place_picture(place: String, time: String) -> Texture2D:
 	return _picture("art/places/%s_%s" % [place, time])
 
 
-## The recording of one line of a night's story, or null if nobody recorded it.
-func voice(night_id: String, line: int) -> AudioStream:
-	return recording("%s-%d" % [night_id, line + 1])
+## Somebody saying exactly these words, or null if nobody recorded it. The words themselves name the
+## recording, so it is heard wherever they are said. See tools/sounds/take_lines.py.
+func line(who: String, words: String) -> AudioStream:
+	return recording("lines/%s-%s" % [who, words.md5_text().left(LINE_NAME)])
 
 
-## A recording by its name, such as "cards/beaten-3" or "parties/whistle", or null.
+## A recording by its name, such as "parties/whistle", or null.
 func recording(name: String) -> AudioStream:
 	for files in _files:
 		var sound := files.sound("sound/" + name)
@@ -198,7 +201,8 @@ func _load(picked: Dictionary[String, PackInfo], packs: Array[PackInfo]) -> bool
 			return false
 		content.add(files)
 		opened.append(files)
-	if (content.nights.is_empty() or content.stages.is_empty()) and _drop_downloads(packs):
+	# A saved game may be in the middle of a week, so there are always books too.
+	if (content.nights.is_empty() or content.stages.is_empty() or content.accounts.is_empty()) and _drop_downloads(packs):
 		return false
 	all = content
 	_files = opened

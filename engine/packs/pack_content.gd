@@ -2,14 +2,16 @@ class_name PackContent
 extends RefCounted
 ## What one or more packs bring together: drinks, people, groups of friends, places, nights
 ## what the shop sells, the stages of the café, things to decorate it with, the rival,
-## the big nights, what the way through Egypt looks like, and the stations of the radio.
+## the big nights, what the way through Egypt looks like, the stations of the radio, and the books.
 
 ## Every part is a JSON file of the same name in the pack.
 const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages", "things", "street",
-	"moves", "parties", "acts", "sights", "lands", "stations"]
+	"moves", "parties", "acts", "sights", "lands", "stations", "accounts"]
 ## The parts that are groups of named things.
 const NAMED: PackedStringArray = ["drinks", "people", "places", "upgrades", "things", "moves", "parties", "acts", "sights", "lands",
 	"stations"]
+## The parts that are one group of fields, which only one pack can have.
+const SINGLE: PackedStringArray = ["street", "accounts"]
 
 var drinks: Dictionary[String, Dictionary] = {}
 var people: Dictionary[String, Dictionary] = {}
@@ -40,6 +42,9 @@ var sights: Dictionary[String, Dictionary] = {}
 var lands: Dictionary[String, Dictionary] = {}
 ## Stations the radio can play live: id to name and address.
 var stations: Dictionary[String, Dictionary] = {}
+## The books of the café: their chapters, who gets how much on payday, what the drinks are made of.
+## See [Accounts].
+var accounts: Dictionary = {}
 
 
 ## Adds everything in a pack. If anything is wrong it adds nothing and says what.
@@ -61,8 +66,9 @@ func add(files: PackFiles) -> PackedStringArray:
 			problems.append(part + ".json must be a list")
 	if parts.get("stages") and stages:
 		problems.append("stages: another pack has them already")
-	if parts.get("street") != null and (parts.street is not Dictionary or street):
-		problems.append("street: it must be a group of fields, and only one pack can have it")
+	for part in SINGLE:
+		if parts.get(part) != null and (parts[part] is not Dictionary or get(part)):
+			problems.append(part + ": it must be a group of fields, and only one pack can have it")
 	if parts.get("nights") != null:
 		parts.nights = _nights_by_id(parts.nights, problems)
 	if problems.is_empty():
@@ -100,8 +106,21 @@ func places_in_order() -> Array[String]:
 	return ids
 
 
+## What somebody can perform: the act whose first person they are, or an empty text.
+func act_of(who: String) -> String:
+	for id in acts:
+		if not acts[id].get("is_extra", false) and acts[id].has("people") and acts[id].people[0].who == who:
+			return id
+	return ""
+
+
+## Everybody who belongs to an act.
+func people_of_act(id: String) -> PackedStringArray:
+	return PackedStringArray(acts.get(id, {}).get("people", []).map(func(person: Dictionary) -> String: return person.who))
+
+
 func _take(parts: Dictionary[String, Variant]) -> void:
-	for part: String in NAMED + PackedStringArray(["nights", "street"]):
+	for part: String in NAMED + SINGLE + PackedStringArray(["nights"]):
 		get(part).merge(parts.get(part, {}))
 	groups.append_array(parts.get("groups", []))
 	stages.append_array(parts.get("stages", []))

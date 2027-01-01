@@ -5,12 +5,10 @@ extends ShiftSounds
 ##
 ## The recordings are in "sound/parties" of the packs. What nobody recorded is left out.
 
-const FOLDER := "parties/"
 ## Who says what. Two lines of the same person do not follow each other at once.
 const COMMENTATOR := "commentator"
 ## Under the shouting of an attack, if the player paid for the drummers.
 const DRUMMERS := "duffs-song"
-const AFTER_SONG := 0.8
 const AFTER_SHOVE := 0.7
 const AFTER_GOAL := 0.4
 
@@ -30,18 +28,9 @@ static func song_of(party: String) -> AudioStream:
 	return _song(party + "-song")
 
 
-static func _song(name: String) -> AudioStream:
-	var own := OwnSongs.find(FOLDER + name)
-	return own if own else Content.recording(FOLDER + name)
-
-
 ## Said by the owner of the café while everybody listens. Returns false if there is none.
 func recite() -> bool:
 	return _tell(_party.plan.id + "-poem", "boss", Speech.Urgency.ALERT)
-
-
-func _exit_tree() -> void:
-	Sounds.stop_performing()
 
 
 func _welcome() -> void:
@@ -111,7 +100,3 @@ func _event(kind: String, table: Dictionary[String, Array], urgency: Speech.Urge
 	else:
 		Sounds.play("crash")
 		_tell("shove-2", "")
-
-
-func _tell(line: String, who: String, urgency := Speech.Urgency.ANSWER) -> bool:
-	return Sounds.speech.say(Content.recording(FOLDER + line), who, urgency)

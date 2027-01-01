@@ -129,6 +129,24 @@ func test_everything_the_shop_sells_can_be_shown() -> void:
 			is_true(seen > 0 or look == "stage", "%s with %d tables" % [look, tables])
 
 
+func test_the_room_shakes_and_comes_to_rest() -> void:
+	var view := CafeView.new()
+	add_child(view)
+	view.open(Shift.new(ShiftSetup.from_night(Content.night("cairo-02"), 0, Content.all), 1), null, false)
+	view.shake(1.0)
+	view.shake(0.2)
+	view._process(0.01)
+	is_true(view._shaking > 0.9 and view._camera.h_offset != 0.0, "the hardest counts")
+	for i in 30:
+		view._process(0.05)
+	equal(view._camera.h_offset, 0.0, "to the side:")
+	equal(view._camera.v_offset, 0.0, "up:")
+	Settings._on.vibration = false
+	view.shake(1.0)
+	equal(view._shaking, 0.0, "turned off:")
+	Settings._on.vibration = true
+
+
 func test_every_event_can_be_seen() -> void:
 	var setup := ShiftSetup.from_night(Content.night("cairo-02"), 0, Content.all)
 	var view := CafeView.new()

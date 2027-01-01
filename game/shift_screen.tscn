@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://art/icons/pause.png" id="pause"]
 [ext_resource type="Script" path="res://game/teacher.gd" id="teacher"]
 [ext_resource type="PackedScene" path="res://game/party/party_show.tscn" id="show"]
+[ext_resource type="Script" path="res://game/books/crate_call.gd" id="crate"]
 
 [sub_resource type="Gradient" id="shade"]
 colors = PackedColorArray(0.09, 0.04, 0.03, 0.86, 0.09, 0.04, 0.03, 0)
@@ -150,6 +151,20 @@ show_percentage = false
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+
+[node name="Crate" type="CenterContainer" parent="Hud/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("crate")
+
+[node name="Key" type="Button" parent="Hud/Column/Crate"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+script = ExtResource("sign")
 
 [node name="RailMargin" type="MarginContainer" parent="Hud/Column"]
 layout_mode = 2

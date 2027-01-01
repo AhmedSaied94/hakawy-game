@@ -3,6 +3,7 @@ extends Node3D
 ## More of what the player bought: the food stations, the staff, and what makes the café pretty.
 ## See also [BoughtThings].
 
+const RUG_WIDTH := 1.5
 const WALL := CafeRoom.WIDTH / 2.0
 const BULBS: Array[Color] = [Color("ff6a4a"), Color("ffd34d"), Color("5ad08a"), Color("5ab4ff"), Color("ff8ad0")]
 ## Who stands where: look to name, place, the way they face and what they do.
@@ -195,17 +196,23 @@ func _place_lamps() -> void:
 ## A kilim down the aisle.
 func _lay_rug() -> void:
 	var length := 7.4 + _depth
+	var node := MeshInstance3D.new()
+	node.mesh = rug(length)
+	node.position = Vector3(0, 0.012, length / 2.0 - 5.3)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+
+## A kilim of this length, flat on the floor.
+static func rug(length: float) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
 		tool.set_normal(Vector3.UP)
-		tool.set_uv(Vector2(corner.x, corner.y * roundf(length / 1.5)))
-		tool.add_vertex(Vector3((corner.x - 0.5) * 1.5, 0.012, -5.3 + corner.y * length))
+		tool.set_uv(Vector2(corner.x, corner.y * roundf(length / RUG_WIDTH)))
+		tool.add_vertex(Vector3((corner.x - 0.5) * RUG_WIDTH, 0, (corner.y - 0.5) * length))
 	tool.set_material(CafePaint.rug)
-	var node := MeshInstance3D.new()
-	node.mesh = tool.commit()
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	return tool.commit()
 
 
 ## A small mosaic fountain near the counter.

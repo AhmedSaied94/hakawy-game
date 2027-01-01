@@ -32,6 +32,19 @@ func test_each_switch_silences_only_its_own_sounds() -> void:
 	is_true(not _is_mute(&"Music"), "and the music is back")
 
 
+func test_a_pattern_takes_the_place_of_the_one_before() -> void:
+	add_child(_settings)
+	_settings.buzz(Feel.WIN)
+	var first: Tween = _settings._pushes
+	_settings.buzz(Feel.TAP)
+	is_true(not first.is_valid() and _settings._pushes.is_valid(), "only the new one goes on")
+	_settings.turn("vibration", false)
+	var last: Tween = _settings._pushes
+	_settings.buzz(Feel.CRASH)
+	is_true(_settings._pushes == last, "nothing when it is turned off")
+	remove_child(_settings)
+
+
 func test_settings_survive_a_restart() -> void:
 	_settings.turn("vibration", false)
 	var again: Node = SETTINGS.new()
