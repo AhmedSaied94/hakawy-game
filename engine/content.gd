@@ -27,7 +27,9 @@ func _ready() -> void:
 	downloader = PackDownloader.new(_store)
 	downloader.sources = ProjectSettings.get_setting(SOURCES_SETTING, PackedStringArray())
 	add_child(downloader)
-	downloader.check()
+	# Tests and tools run the tree with a script of their own. They play with what is here.
+	if get_tree().get_script() == null:
+		downloader.check()
 
 
 ## Puts newly downloaded packs to use. Call it between shifts, not during one.

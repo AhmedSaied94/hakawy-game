@@ -233,3 +233,15 @@ func test_a_file_that_is_never_right_is_left_alone() -> void:
 	_server.asked.clear()
 	await _check()
 	is_true(not _server.asked.has("alex-1.zip"), "no more data is wasted on it")
+
+
+func test_the_game_knows_where_its_packs_are() -> void:
+	var sources: PackedStringArray = ProjectSettings.get_setting(Content.SOURCES_SETTING)
+	is_true(not sources.is_empty(), "at least one source")
+	for source in sources:
+		is_true(source.begins_with("https://"), source)
+
+
+func test_tests_and_tools_download_nothing() -> void:
+	# Every look at the list ends by setting the timer for the next one.
+	is_true(not Content.downloader._is_busy and Content.downloader._timer.is_stopped(), "it never looked")

@@ -36,7 +36,7 @@ enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg", "res://addons/pac
 
 [packs]
 
-sources=PackedStringArray()
+sources=PackedStringArray("https://raw.githubusercontent.com/AhmedSaied94/hakawy-packs/main/dist")
 
 [rendering]
 
