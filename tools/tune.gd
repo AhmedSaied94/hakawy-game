@@ -194,8 +194,9 @@ func _book(id: String, night: Dictionary, evenings: Array, wanted: float) -> voi
 		"income": roundi(money + reward + _mean(evenings, "extra") + (1.0 / wins - 1.0) * money * 0.6),
 		"combo": clampi(_star_line(evenings, "run"), 5, 99), "happy": clampi(_star_line(evenings, "joy"), 60, 96),
 	}
-	print("%-16s %-7s %5d  wins %3d%% (%3d%%)  money %5d  lost %.1f of %d  joy %d  run %d  patience %.2f" % [id, night.goal.kind, night.goal.count,
-		roundi(wins * 100), roundi(wanted * 100), money, _mean(evenings, "lost"), _mean(evenings, "parties"), _mean(evenings, "joy"), _mean(evenings, "run"), night.shift.patience])
+	print("%-16s %-7s %5d  wins %3d%% (%3d%%)  money %5d  lost %.1f of %d  joy %d  run %d  patience %.2f" % [
+		id, night.goal.kind, night.goal.count, roundi(wins * 100), roundi(wanted * 100), money,
+		_mean(evenings, "lost"), _mean(evenings, "parties"), _mean(evenings, "joy"), _mean(evenings, "run"), night.shift.patience])
 
 
 ## What the better evenings reach.

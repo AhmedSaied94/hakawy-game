@@ -27,7 +27,8 @@ func _draw() -> void:
 	var shape := PackedVector2Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()
-	for corner: Vector2 in [Vector2(CUT, 0), Vector2(1 - CUT, 0), Vector2(1, CUT), Vector2(1, 1 - CUT), Vector2(1 - CUT, 1), Vector2(CUT, 1), Vector2(0, 1 - CUT), Vector2(0, CUT)]:
+	for corner: Vector2 in [Vector2(CUT, 0), Vector2(1 - CUT, 0), Vector2(1, CUT), Vector2(1, 1 - CUT),
+			Vector2(1 - CUT, 1), Vector2(CUT, 1), Vector2(0, 1 - CUT), Vector2(0, CUT)]:
 		shape.append(corner * SIDE)
 		colors.append(red.lightened(0.14).lerp(red.darkened(0.16), corner.y))
 		uvs.append(corner * SIDE / CHIP_TILE)

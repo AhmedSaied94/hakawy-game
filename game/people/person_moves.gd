@@ -63,12 +63,15 @@ static func do(act: Act, turns: PackedVector3Array, t: float) -> void:
 			_arms(turns, Vector3(-0.7, 0, 0.2), Vector3(-0.9, 0, 0), Vector3(-2.7, 0, -0.25), Vector3(-0.35 + sin(t * 9.0) * 0.28, 0, 0))
 		Act.DRINK:
 			var lift := smoothstep(0.3, 0.7, sin(t * 0.9) * 0.5 + 0.5)
-			_arms(turns, Vector3(-0.6, 0, 0.25), Vector3(-0.9, 0, 0), Vector3(-0.6 - lift * 0.55, 0, -0.15), Vector3(-0.9 - lift * 1.15, 0.35 * lift, 0))
+			_arms(turns, Vector3(-0.6, 0, 0.25), Vector3(-0.9, 0, 0), Vector3(-0.6 - lift * 0.55, 0, -0.15),
+				Vector3(-0.9 - lift * 1.15, 0.35 * lift, 0))
 			turns[Bone.HEAD].x -= 0.12 * lift
 		Act.CHAT:
-			_arms(turns, Vector3(-0.55, 0, 0.15), Vector3(-0.8, 0, 0), Vector3(-0.6 + sin(t * 2.1) * 0.2, 0, -0.3), Vector3(-1.1 + sin(t * 3.3) * 0.3, 0, 0))
+			_arms(turns, Vector3(-0.55, 0, 0.15), Vector3(-0.8, 0, 0), Vector3(-0.6 + sin(t * 2.1) * 0.2, 0, -0.3),
+				Vector3(-1.1 + sin(t * 3.3) * 0.3, 0, 0))
 		Act.TALK:
-			_arms(turns, Vector3(0.1, 0, 0.5), Vector3(-1.1, 0, -0.6), Vector3(-0.7 + sin(t * 2.3) * 0.25, 0, -0.35), Vector3(-1.2 + sin(t * 3.7) * 0.4, 0, 0))
+			_arms(turns, Vector3(0.1, 0, 0.5), Vector3(-1.1, 0, -0.6), Vector3(-0.7 + sin(t * 2.3) * 0.25, 0, -0.35),
+				Vector3(-1.2 + sin(t * 3.7) * 0.4, 0, 0))
 			turns[Bone.HEAD] += Vector3(sin(t * 2.9) * 0.05, sin(t * 1.3) * 0.16, 0)
 		Act.CLAP:
 			var hit := absf(sin(t * 7.0)) * 0.4
@@ -85,7 +88,8 @@ static func do(act: Act, turns: PackedVector3Array, t: float) -> void:
 		Act.TRAY:
 			_right_arm(turns, Vector3(-0.55, 0, -0.5), Vector3(-2.05, 0, 0.1))
 		Act.WRITE:
-			_arms(turns, Vector3(-0.55, 0, 0.1), Vector3(-1.25, 0, -0.5), Vector3(-0.55, 0, -0.1), Vector3(-1.25 + sin(t * 13.0) * 0.06, 0, 0.5 + sin(t * 9.0) * 0.05))
+			_arms(turns, Vector3(-0.55, 0, 0.1), Vector3(-1.25, 0, -0.5), Vector3(-0.55, 0, -0.1),
+				Vector3(-1.25 + sin(t * 13.0) * 0.06, 0, 0.5 + sin(t * 9.0) * 0.05))
 			turns[Bone.HEAD].x += 0.3
 		Act.DRUM:
 			var beat := sin(t * 10.4) * 0.3
@@ -97,7 +101,8 @@ static func do(act: Act, turns: PackedVector3Array, t: float) -> void:
 
 static func _dance(turns: PackedVector3Array, t: float) -> void:
 	var s := sin(t * 5.2)
-	_arms(turns, Vector3(-0.2, 0, 2.2 + s * 0.35), Vector3(-0.5, 0, 0.5 + s * 0.3), Vector3(-0.2, 0, -2.2 + s * 0.35), Vector3(-0.5, 0, -0.5 + s * 0.3))
+	_arms(turns, Vector3(-0.2, 0, 2.2 + s * 0.35), Vector3(-0.5, 0, 0.5 + s * 0.3), Vector3(-0.2, 0, -2.2 + s * 0.35),
+		Vector3(-0.5, 0, -0.5 + s * 0.3))
 	turns[Bone.SPINE] = Vector3(0.04, sin(t * 2.6) * 0.3, s * 0.1)
 	turns[Bone.HEAD] = Vector3(-0.17, sin(t * 2.6) * 0.2, -s * 0.12)
 	turns[Bone.THIGH_L] = Vector3(-maxf(0, s) * 0.5, 0, 0.06)

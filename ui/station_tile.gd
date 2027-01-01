@@ -12,7 +12,8 @@ const CHIP_TILE := 200.0
 ## Face, light, shade and edge of the plain card and of the tawla card.
 const CARD: Array[Color] = [Color("ecd29a"), Color("f6e4ba"), Color("d3a263"), Color("8f5428")]
 const TAWLA: Array[Color] = [Color("d98a35"), Color("ebb05c"), Color("b56022"), Color("7e330e")]
-const FACE: PackedVector2Array = [Vector2(20, 7), Vector2(88, 1), Vector2(108, 35), Vector2(104, 86), Vector2(72, 110), Vector2(34, 110), Vector2(4, 86), Vector2(2, 37)]
+const FACE: PackedVector2Array = [Vector2(20, 7), Vector2(88, 1), Vector2(108, 35), Vector2(104, 86), Vector2(72, 110),
+	Vector2(34, 110), Vector2(4, 86), Vector2(2, 37)]
 const LIGHT: PackedVector2Array = [Vector2(20, 7), Vector2(88, 1), Vector2(108, 35), Vector2(86, 21), Vector2(26, 26), Vector2(2, 37)]
 const SHADE: PackedVector2Array = [Vector2(34, 110), Vector2(4, 86), Vector2(24, 94), Vector2(74, 95), Vector2(104, 86), Vector2(72, 110)]
 

@@ -245,6 +245,8 @@ func drum(hits: int) -> void:
 	money += hits * DRUM_TIP
 
 
+# One answer for each kind of goal.
+# gdlint: disable=max-returns
 ## [reached, wanted, is it won so far].
 func goal() -> Array:
 	match setup.goal_kind:
@@ -268,6 +270,7 @@ func goal() -> Array:
 		"joy":
 			return [joy(), setup.goal_count, joy() >= setup.goal_count and served >= FEWEST_SERVED]
 	return [served, setup.goal_count, served >= setup.goal_count and (setup.lost_max < 0 or lost <= setup.lost_max)]
+# gdlint: enable=max-returns
 
 
 ## How happy everyone is so far, out of 100.

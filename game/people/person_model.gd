@@ -72,7 +72,9 @@ static func from_bytes(packed: PackedByteArray) -> PersonModel:
 	model._fine_indices = bytes.decode_u32(16)
 	model.height = clampf(bytes.decode_float(20), 0.3, 2.0)
 	var indices := light_indices + model._fine_indices
-	if light == 0 or light > model._vertices or light_indices == 0 or model._fine_indices == 0 or light_indices % 3 or model._fine_indices % 3 or bytes.size() != HEADER + JOINT_BYTES + model._vertices * VERTEX_BYTES + indices * 2:
+	var size := HEADER + JOINT_BYTES + model._vertices * VERTEX_BYTES + indices * 2
+	var has_triangles := light_indices > 0 and light_indices % 3 == 0 and model._fine_indices > 0 and model._fine_indices % 3 == 0
+	if light == 0 or light > model._vertices or not has_triangles or bytes.size() != size:
 		return null
 	model._first_fine = bytes.size() - model._fine_indices * 2
 	model._read_joints(bytes.slice(HEADER, HEADER + JOINT_BYTES).to_float32_array())

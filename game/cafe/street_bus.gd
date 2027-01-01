@@ -25,7 +25,8 @@ func _init(seconds: float) -> void:
 	shapes.box(CafePaint.iron, Vector3(0.7, 1.5, 1.94), Vector3(DOOR_AT, 1.35, 0))
 	# Luggage on the roof.
 	for i in 4:
-		shapes.box([CafePaint.wood, CafePaint.maroon, CafePaint.straw, CafePaint.teal][i], Vector3(0.7, 0.3 + 0.1 * (i % 2), 0.9), Vector3(-1.6 + i * 0.95, 2.65, 0.1), Vector3(0, i * 0.3, 0))
+		shapes.box([CafePaint.wood, CafePaint.maroon, CafePaint.straw, CafePaint.teal][i],
+			Vector3(0.7, 0.3 + 0.1 * (i % 2), 0.9), Vector3(-1.6 + i * 0.95, 2.65, 0.1), Vector3(0, i * 0.3, 0))
 	shapes.ball(CafePaint.lamp, 0.13, Vector3(-2.7, 0.95, 0.65), Vector3(0.5, 1, 1), 10)
 	var body := MeshInstance3D.new()
 	body.mesh = shapes.build()

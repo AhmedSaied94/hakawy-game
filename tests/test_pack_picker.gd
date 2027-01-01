@@ -31,7 +31,8 @@ func test_steps_down_through_a_chain_of_needs() -> void:
 
 
 func test_same_version_is_taken_from_the_nearest_place() -> void:
-	var copies: Array[PackInfo] = [pack("cairo", 1), pack("cairo", 1, 1, {}, "user://packs/cairo-1.zip"), pack("cairo", 1, 1, {}, "res://packs/cairo")]
+	var copies: Array[PackInfo] = [pack("cairo", 1), pack("cairo", 1, 1, {}, "user://packs/cairo-1.zip"),
+		pack("cairo", 1, 1, {}, "res://packs/cairo")]
 	equal(PackPicker.pick(copies, 1).cairo.path, "res://packs/cairo")
 	copies.pop_back()
 	equal(PackPicker.pick(copies, 1).cairo.path, "user://packs/cairo-1.zip")

@@ -52,7 +52,8 @@ func _check() -> bool:
 
 ## Versions of downloaded packs on the device.
 func _here() -> Array:
-	var names := Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool: return name.ends_with(".zip") or name.ends_with(".part"))
+	var names := Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool:
+		return name.ends_with(".zip") or name.ends_with(".part"))
 	names.sort()
 	return names
 

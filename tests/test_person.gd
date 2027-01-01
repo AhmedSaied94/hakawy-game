@@ -46,12 +46,15 @@ func test_damaged_bodies_are_refused() -> void:
 	is_true(PersonModel.from_bytes(PackedByteArray()) == null, "nothing at all")
 	is_true(PersonModel.from_bytes("a page of a hotel's wifi".to_utf8_buffer()) == null, "not a body")
 	is_true(PersonModel.from_bytes(_changed(func(bytes: PackedByteArray) -> void: bytes[0] = 7)) == null, "another mark")
-	is_true(PersonModel.from_bytes(_changed(func(bytes: PackedByteArray) -> void: bytes.encode_u32(4, 60000))) == null, "more points than there are")
+	is_true(PersonModel.from_bytes(_changed(func(bytes: PackedByteArray) -> void: bytes.encode_u32(4, 60000))) == null,
+		"more points than there are")
 	var plain := _bytes().decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
 	var count := plain.decode_u32(12)
 	var first_corner := plain.size() - (plain.decode_u32(8) + plain.decode_u32(16)) * 2
-	is_true(PersonModel.from_bytes(_changed(func(bytes: PackedByteArray) -> void: bytes.encode_u16(first_corner, 65535))) == null, "a corner that is not there")
-	is_true(PersonModel.from_bytes(_changed(func(bytes: PackedByteArray) -> void: bytes[204 + count * 13] = 99)) == null, "a bone that is not there")
+	is_true(PersonModel.from_bytes(_changed(func(bytes: PackedByteArray) -> void: bytes.encode_u16(first_corner,
+		65535))) == null, "a corner that is not there")
+	is_true(PersonModel.from_bytes(_changed(func(bytes: PackedByteArray) -> void: bytes[204 + count * 13] = 99)) == null,
+		"a bone that is not there")
 
 
 func test_they_walk_to_the_end_of_their_way() -> void:

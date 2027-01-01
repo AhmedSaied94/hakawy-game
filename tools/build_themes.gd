@@ -201,7 +201,8 @@ func _text(type: StringName, font: Font, size: int, color: Color, pressed: Color
 	_theme.set_color(&"font_disabled_color", type, Color(color, 0.55))
 
 
-func _aged(wear: String, border: float, ground: Color, corners: Vector4, margins: Array, edge := Color.TRANSPARENT, height := 0.0) -> AgedBox:
+func _aged(wear: String, border: float, ground: Color, corners: Vector4, margins: Array, edge := Color.TRANSPARENT,
+		height := 0.0) -> AgedBox:
 	var box := AgedBox.new()
 	box.wear = load(WEAR % wear)
 	box.wear_border = border

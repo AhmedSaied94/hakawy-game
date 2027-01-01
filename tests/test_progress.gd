@@ -1,8 +1,9 @@
 extends TestCase
 
 const FILE := "user://test_progress.json"
+const PROGRESS := preload("res://engine/progress.gd")
 
-var _progress: Node = preload("res://engine/progress.gd").new()
+var _progress: Node = PROGRESS.new()
 var _content := PackContent.new()
 
 
@@ -72,7 +73,7 @@ func test_money_of_a_night() -> void:
 
 func test_progress_survives_a_restart() -> void:
 	_settle("cairo-01", 0, true)
-	var again: Node = preload("res://engine/progress.gd").new()
+	var again: Node = PROGRESS.new()
 	again._file = FILE
 	again.restore()
 	equal(again.money, _progress.money)
@@ -99,7 +100,7 @@ func test_buying_costs_money_and_the_price_goes_up() -> void:
 	is_true(not _progress.buy("slip", _content), "30 are not enough for the third")
 	equal(_progress.money, 30)
 	equal(_progress.upgrades["slip"], 2)
-	var again: Node = preload("res://engine/progress.gd").new()
+	var again: Node = PROGRESS.new()
 	again._file = FILE
 	again.restore()
 	equal(again.upgrades, _progress.upgrades, "after a restart:")
@@ -170,7 +171,8 @@ func test_every_few_nights_bring_something() -> void:
 
 
 func test_a_save_from_before_the_shop_had_news() -> void:
-	FileAccess.open(FILE, FileAccess.WRITE).store_string('{"money": 5, "fame": 1, "stars": {"cairo-01": 2}, "losses": {}, "upgrades": {"slip": 1}}')
+	FileAccess.open(FILE, FileAccess.WRITE).store_string(
+		'{"money": 5, "fame": 1, "stars": {"cairo-01": 2}, "losses": {}, "upgrades": {"slip": 1}}')
 	_progress.restore()
 	equal(_progress.money, 5)
 	equal(_progress.seen.size(), 0, "nothing seen:")

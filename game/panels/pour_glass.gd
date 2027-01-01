@@ -3,6 +3,8 @@ extends Control
 ## The tea glass that fills up, with the golden line to stop at.
 
 const TEA := Color("b5441f")
+## The narrow waist of a small tea glass: half its width at each height from the bottom.
+const SHAPE := {0.0: 0.27, 0.12: 0.33, 0.35: 0.36, 0.6: 0.29, 0.8: 0.31, 1.0: 0.4}
 
 ## How full it is, and where to stop, from 0 to 1.
 var level := 0.0:
@@ -10,9 +12,6 @@ var level := 0.0:
 		level = value
 		queue_redraw()
 var target := 0.6
-
-## The narrow waist of a small tea glass: half its width at each height from the bottom.
-const SHAPE := {0.0: 0.27, 0.12: 0.33, 0.35: 0.36, 0.6: 0.29, 0.8: 0.31, 1.0: 0.4}
 
 
 func _draw() -> void:

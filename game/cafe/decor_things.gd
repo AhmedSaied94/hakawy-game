@@ -114,7 +114,8 @@ func _hang_plants() -> void:
 			for leaf in 11:
 				var out := Vector3(1, 0, 0).rotated(Vector3.UP, leaf * 2.4)
 				var fall := 0.25 + 0.5 * fposmod(leaf * 0.37, 1.0)
-				shapes.pipe(CafePaint.leaf, [Vector3(0, 0.14, 0), out * 0.22 + Vector3(0, 0.22, 0), out * 0.32 - Vector3(0, fall, 0)], 0.024, at, Vector3.ZERO, 4)
+				shapes.pipe(CafePaint.leaf, [Vector3(0, 0.14, 0), out * 0.22 + Vector3(0, 0.22, 0),
+					out * 0.32 - Vector3(0, fall, 0)], 0.024, at, Vector3.ZERO, 4)
 			shapes.ball(CafePaint.red if i % 2 else CafePaint.pink, 0.05, at + Vector3(-0.14 * side, 0.2, 0.1), Vector3.ONE, 6)
 	_add(shapes)
 
@@ -157,7 +158,8 @@ func _place_gramophone() -> void:
 	shapes.pipe(CafePaint.brass, [Vector3(0.2, 0, -0.18), Vector3(0.24, 0.3, -0.18), Vector3(0.1, 0.48, -0.1)], 0.025, up)
 	_add(shapes)
 	var horn := Shapes.new()
-	horn.lathe(CafePaint.brass, [Vector2(0.03, 0), Vector2(0.05, 0.14), Vector2(0.12, 0.3), Vector2(0.33, 0.44), Vector2(0.36, 0.44), Vector2(0.14, 0.27), Vector2(0.04, 0)], Vector3.ZERO, 1.0, 16)
+	horn.lathe(CafePaint.brass, [Vector2(0.03, 0), Vector2(0.05, 0.14), Vector2(0.12, 0.3), Vector2(0.33, 0.44),
+		Vector2(0.36, 0.44), Vector2(0.14, 0.27), Vector2(0.04, 0)], Vector3.ZERO, 1.0, 16)
 	var node := _add(horn)
 	node.position = up + Vector3(0.1, 0.46, -0.1)
 	node.rotation = Vector3(0.7, 0, 0.75)
@@ -173,7 +175,8 @@ func _place_lamps() -> void:
 	var shapes := Shapes.new()
 	for side: float in [-1.0, 1.0]:
 		var foot := Vector3(2.6 * side, 0, CafeRoom.FRONT - 0.9)
-		shapes.lathe(CafePaint.iron, [Vector2(0.17, 0), Vector2(0.15, 0.2), Vector2(0.06, 0.32), Vector2(0.045, 1.6), Vector2(0.035, 3.7)], foot, 1.0, 10)
+		shapes.lathe(CafePaint.iron, [Vector2(0.17, 0), Vector2(0.15, 0.2), Vector2(0.06, 0.32), Vector2(0.045, 1.6),
+			Vector2(0.035, 3.7)], foot, 1.0, 10)
 		shapes.cylinder(CafePaint.lamp, 0.19, 0.11, 0.42, foot + Vector3(0, 3.95, 0), Vector3.ZERO, 6)
 		shapes.cylinder(CafePaint.brass, 0.02, 0.24, 0.2, foot + Vector3(0, 4.26, 0), Vector3.ZERO, 6)
 	_add(shapes)
@@ -206,9 +209,11 @@ func _lay_rug() -> void:
 func _build_fountain() -> void:
 	var shapes := Shapes.new()
 	var foot := Vector3(0.6, 0, 6.45 + _depth)
-	shapes.lathe(CafePaint.dado, [Vector2(0.62, 0), Vector2(0.66, 0.3), Vector2(0.7, 0.34), Vector2(0.6, 0.35), Vector2(0.56, 0.2)], foot, 1.0, 8)
+	shapes.lathe(CafePaint.dado, [Vector2(0.62, 0), Vector2(0.66, 0.3), Vector2(0.7, 0.34), Vector2(0.6, 0.35),
+		Vector2(0.56, 0.2)], foot, 1.0, 8)
 	shapes.cylinder(CafePaint.water, 0.6, 0.6, 0.02, foot + Vector3(0, 0.27, 0), Vector3.ZERO, 16)
-	shapes.lathe(CafePaint.marble, [Vector2(0.1, 0.2), Vector2(0.06, 0.5), Vector2(0.08, 0.62), Vector2(0.3, 0.72), Vector2(0.29, 0.74), Vector2(0.05, 0.7), Vector2(0.03, 0.92), Vector2(0.001, 0.95)], foot, 1.0, 16)
+	shapes.lathe(CafePaint.marble, [Vector2(0.1, 0.2), Vector2(0.06, 0.5), Vector2(0.08, 0.62), Vector2(0.3, 0.72),
+		Vector2(0.29, 0.74), Vector2(0.05, 0.7), Vector2(0.03, 0.92), Vector2(0.001, 0.95)], foot, 1.0, 16)
 	shapes.cylinder(CafePaint.water, 0.26, 0.26, 0.01, foot + Vector3(0, 0.725, 0), Vector3.ZERO, 16)
 	_add(shapes)
 	var spray := Furniture.steam(0.14, 1.0)

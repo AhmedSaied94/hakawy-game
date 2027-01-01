@@ -29,7 +29,8 @@ const MISSED_WORDS := {
 	"inspector": "المفتشة زعلت وكتبت مخالفة!", "hawi": "الحاوي مشي",
 }
 const DONE_WORDS := {"dark": "نوّرت!", "coal": "ولّع!", "wind": "راق الجو", "inspector": "المفتشة مبسوطة", "hawi": "الناس كلها بتتفرج!"}
-const GOAL_WORDS := {"serve": "طلبات", "money": "المكسب", "perfect": "مظبوط", "vip": "استنّت", "lost": "مشيوا", "drum": "الطبلة", "joy": "الرضا", "run": "ورا بعض", "tips": "البقشيش", "sell": "طلبات"}
+const GOAL_WORDS := {"serve": "طلبات", "money": "المكسب", "perfect": "مظبوط", "vip": "استنّت", "lost": "مشيوا",
+	"drum": "الطبلة", "joy": "الرضا", "run": "ورا بعض", "tips": "البقشيش", "sell": "طلبات"}
 
 var night: Dictionary
 var choice := 0

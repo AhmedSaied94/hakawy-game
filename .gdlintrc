@@ -1,0 +1,13 @@
+# The add-on that connects Claude to the editor is not ours.
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  godot_mcp: null
+
+max-line-length: 140
+
+# A signal that only its own class uses starts with an underscore, like everything private.
+signal-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*
+
+# A short name for an enum of another class is written like the enum: const Act := PersonMoves.Act
+constant-name: (_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*|([A-Z][a-z0-9]*)+)

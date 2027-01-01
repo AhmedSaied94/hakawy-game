@@ -1,11 +1,13 @@
 class_name CafePaint
 ## What the café is made of. Everything has been here since the sixties.
 
+const WOOD := preload("res://art/room/wood.webp")
+
 static var tiles := _picture(preload("res://art/room/tiles.webp"), 0.62, Color("d2cbc4"))
 static var wall := _picture(preload("res://art/room/wall.webp"), 0.95)
 static var dado := _picture(preload("res://art/room/dado.webp"), 0.5)
-static var wood := _picture(preload("res://art/room/wood.webp"), 0.55)
-static var dark_wood := _picture(preload("res://art/room/wood.webp"), 0.5, Color("8a6a58"))
+static var wood := _picture(WOOD, 0.55)
+static var dark_wood := _picture(WOOD, 0.5, Color("8a6a58"))
 static var marble := _picture(preload("res://art/room/marble.webp"), 0.3, Color("e4ddd2"))
 static var straw := _picture(preload("res://art/room/straw.webp"), 0.9)
 static var pavement := _picture(preload("res://art/room/pavement.webp"), 0.95)

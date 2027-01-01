@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 extends TestCase
 
 const STEP := 0.05
@@ -171,7 +172,8 @@ func test_the_same_seed_gives_the_same_night() -> void:
 	_run(first, 40.0)
 	_run(second, 40.0)
 	equal(first.lost, second.lost)
-	equal(first.guests.map(func(at: Guest) -> String: return at.who if at else ""), second.guests.map(func(at: Guest) -> String: return at.who if at else ""))
+	equal(first.guests.map(func(at: Guest) -> String: return at.who if at else ""),
+		second.guests.map(func(at: Guest) -> String: return at.who if at else ""))
 
 
 func test_only_orders_that_are_still_here_can_be_poured() -> void:
@@ -192,7 +194,8 @@ func test_only_orders_that_are_still_here_can_be_poured() -> void:
 func test_what_was_bought_changes_the_night() -> void:
 	var night := _content.nights["cairo-02"]
 	var plain := ShiftSetup.from_night(night, 1, _content)
-	var owned: Dictionary[String, int] = {"tray": 2, "slip": 1, "stove": 1, "table": 2, "fan": 1, "grind": 2, "till": 1, "tv": 1, "cush": 1, "lantern": 1}
+	var owned: Dictionary[String, int] = {"tray": 2, "slip": 1, "stove": 1, "table": 2, "fan": 1, "grind": 2, "till": 1,
+		"tv": 1, "cush": 1, "lantern": 1}
 	var rich := ShiftSetup.from_night(night, 1, _content, 0, owned)
 	equal(rich.tray, plain.tray + 2)
 	equal(rich.stoves, plain.stoves + 1)

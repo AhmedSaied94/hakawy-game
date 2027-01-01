@@ -68,7 +68,8 @@ func test_finds_what_is_wrong_in_a_night() -> void:
 	for change: Dictionary in [
 		{"title": ""}, {"time": "noon"}, {"talk": []}, {"talk": [["boss"]]}, {"talk": [["nobody", "x"]]}, {"talk": "x"}, {"choices": []},
 		{"choices": [1, 2]}, {"goal": null}, {"goal": {"kind": "serve", "count": 0, "text": "x"}}, {"shift": 5}, {"place": "mars"},
-		{"shift": shift.merged({"menu": ["poison"]}, true)}, {"shift": shift.merged({"menu": []}, true)}, {"shift": shift.merged({"tables": 50}, true)},
+		{"shift": shift.merged({"menu": ["poison"]}, true)}, {"shift": shift.merged({"menu": []},
+			true)}, {"shift": shift.merged({"tables": 50}, true)},
 		{"shift": shift.merged({"seconds": "80"}, true)}, {"shift": shift.merged({"events": [{"kind": "cat"}]}, true)},
 		{"shift": shift.merged({"vip": {"who": "nobody", "after": 1}}, true)}, {"mood": ["rain"]},
 	]:
@@ -84,7 +85,8 @@ func test_a_feature_no_engine_knows_is_a_problem() -> void:
 
 func test_a_pack_may_not_change_what_another_one_brought() -> void:
 	var content := _cairo()
-	var problems := content.add(FakeFiles.new({"drinks": {"tea": {"name": "x", "price": 1, "time": 1}, "new": {"name": "x", "price": 1, "time": 1}}}))
+	var problems := content.add(FakeFiles.new({"drinks": {"tea": {"name": "x", "price": 1, "time": 1},
+		"new": {"name": "x", "price": 1, "time": 1}}}))
 	equal(problems.size(), 1)
 	is_true(not content.drinks.has("new"), "nothing of a bad pack is taken")
 	equal(content.drinks.tea.name, "شاي")
@@ -130,7 +132,8 @@ func test_pictures_are_measured_before_they_are_opened() -> void:
 	equal(PictureSize.of(picture.save_webp_to_buffer(true, 0.8), "webp"), Vector2i(300, 170), "plain webp")
 	equal(PictureSize.of(PackedByteArray([1, 2, 3]), "png"), Vector2i.ZERO, "junk")
 	var files := PackFiles.open(CAIRO)
-	is_true(files._make_picture(Image.create_empty(PackFiles.MOST_PIXELS + 1, 1, false, Image.FORMAT_RGB8).save_png_to_buffer(), "png") == null, "too wide")
+	is_true(files._make_picture(Image.create_empty(PackFiles.MOST_PIXELS + 1, 1, false,
+		Image.FORMAT_RGB8).save_png_to_buffer(), "png") == null, "too wide")
 
 
 func test_a_vip_and_friends_keep_to_the_rules() -> void:
@@ -176,10 +179,12 @@ func test_every_night_can_be_won() -> void:
 
 
 func test_recipes_and_their_needs_are_checked() -> void:
-	var good := {"name": "شاي", "note": "x", "prices": [10], "nights": [3], "effect": {"tips": 1.01}, "shelf": "menu", "adds": "tea", "needs": {"grind": 2}}
+	var good := {"name": "شاي", "note": "x", "prices": [10], "nights": [3], "effect": {"tips": 1.01}, "shelf": "menu",
+		"adds": "tea", "needs": {"grind": 2}}
 	equal(_shop_problems(good), PackedStringArray())
 	for change: Dictionary in [
-		{"adds": "poison"}, {"adds": 5}, {"shelf": "roof"}, {"shelf": null}, {"needs": {"spaceship": 1}}, {"needs": {"grind": 99}}, {"needs": {"grind": "x"}},
+		{"adds": "poison"}, {"adds": 5}, {"shelf": "roof"}, {"shelf": null},
+		{"needs": {"spaceship": 1}}, {"needs": {"grind": 99}}, {"needs": {"grind": "x"}},
 		{"needs": ["grind"]}, {"needs": {"radio": 1}},
 	]:
 		is_true(_shop_problems(good.merged(change, true)).size() > 0, "finds " + str(change))
@@ -200,8 +205,10 @@ func test_goals_stay_within_reach() -> void:
 		var range: Array = PackChecker.GOAL_COUNTS[kind]
 		var good := shift.merged({"vip": {"who": "n1", "after": 1, "perfect": true}, "events": [{"kind": "drum", "at": 10}]}, true)
 		for count: int in range:
-			equal(_problems({"goal": {"kind": kind, "count": count, "text": "x", "drink": "tea"}, "shift": good}), PackedStringArray(), "%s %d:" % [kind, count])
-		equal(_problems({"goal": {"kind": kind, "count": range[1] + 1, "text": "x", "drink": "tea"}, "shift": good}).size(), 1, kind + " too high:")
+			equal(_problems({"goal": {"kind": kind, "count": count, "text": "x", "drink": "tea"}, "shift": good}),
+				PackedStringArray(), "%s %d:" % [kind, count])
+		equal(_problems({"goal": {"kind": kind, "count": range[1] + 1, "text": "x", "drink": "tea"}, "shift": good}).size(),
+			1, kind + " too high:")
 	is_true(not _problems({"goal": {"kind": "serve", "count": 5, "text": "x", "drink": 5}}).is_empty(), "a drink must be a name")
 
 

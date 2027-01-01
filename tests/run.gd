@@ -8,7 +8,8 @@ extends SceneTree
 class ErrorCatcher extends Logger:
 	var errors: PackedStringArray = []
 
-	func _log_error(_function: String, file: String, line: int, code: String, reason: String, _notify: bool, type: int, _traces: Array[ScriptBacktrace]) -> void:
+	func _log_error(_function: String, file: String, line: int, code: String, reason: String, _notify: bool, type: int,
+			_traces: Array[ScriptBacktrace]) -> void:
 		if type != ERROR_TYPE_WARNING:
 			errors.append("%s:%d %s" % [file, line, reason if reason else code])
 

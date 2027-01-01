@@ -22,7 +22,8 @@ const BORDER := 0.55
 ## Plants along the walls, where nobody sits.
 const PLANTS_EVERY := 3.15
 ## Side of the room and distance along it.
-const PHOTO_SPOTS: PackedVector2Array = [Vector2(-1, -4.4), Vector2(1, -3.4), Vector2(-1, -1.2), Vector2(1, 0.6), Vector2(-1, -2.8), Vector2(1, -0.7)]
+const PHOTO_SPOTS: PackedVector2Array = [Vector2(-1, -4.4), Vector2(1, -3.4), Vector2(-1, -1.2), Vector2(1, 0.6),
+	Vector2(-1, -2.8), Vector2(1, -0.7)]
 
 var _floor: CafeFloor
 var _depth := 0.0
@@ -55,8 +56,10 @@ func _build_shell() -> void:
 		var turn := Vector3(0, -PI / 2.0 * side, 0)
 		var x := WIDTH / 2.0 * side
 		add_child(_solid(_upright(CafePaint.dado, Vector2(length, DADO_HEIGHT), 3.4), Vector3(x, DADO_HEIGHT / 2.0, middle), turn, false))
-		add_child(_solid(_upright(CafePaint.wall, Vector2(length, WALL_HEIGHT - DADO_HEIGHT), 4.4), Vector3(x, (WALL_HEIGHT + DADO_HEIGHT) / 2.0, middle), turn, false))
-		add_child(_solid(_sheet(CafePaint.border, Vector2(BORDER, length), BORDER), Vector3(x - BORDER / 2.0 * side, 0.006, middle), Vector3.ZERO, false))
+		add_child(_solid(_upright(CafePaint.wall, Vector2(length, WALL_HEIGHT - DADO_HEIGHT), 4.4),
+			Vector3(x, (WALL_HEIGHT + DADO_HEIGHT) / 2.0, middle), turn, false))
+		add_child(_solid(_sheet(CafePaint.border, Vector2(BORDER, length), BORDER),
+			Vector3(x - BORDER / 2.0 * side, 0.006, middle), Vector3.ZERO, false))
 		shapes.box(CafePaint.iron, Vector3(0.03, 0.035, length), Vector3(x - 0.01 * side, DADO_HEIGHT, middle))
 		shapes.box(CafePaint.dark_wood, Vector3(0.06, 0.16, length), Vector3(x - 0.02 * side, 0.08, middle))
 		shapes.box(CafePaint.plaster, Vector3(0.24, 0.05, length), Vector3(x + 0.12 * side, WALL_HEIGHT, middle))
@@ -141,7 +144,9 @@ func _build_counter() -> void:
 	for i in 3:
 		shapes.box(CafePaint.wood, Vector3(0.05, 0.7, 0.8), c + Vector3(0.73, 0.5, i * 0.95 - 0.95))
 	var boiler := c + Vector3(-0.3, 0, -0.85)
-	shapes.lathe(CafePaint.copper, [Vector2(0.001, 1.1), Vector2(0.3, 1.1), Vector2(0.32, 1.16), Vector2(0.27, 1.24), Vector2(0.33, 1.45), Vector2(0.35, 1.7), Vector2(0.3, 1.94), Vector2(0.17, 2.04), Vector2(0.15, 2.1), Vector2(0.19, 2.13), Vector2(0.1, 2.22), Vector2(0.001, 2.3)], boiler, 1.0, 24)
+	shapes.lathe(CafePaint.copper, [Vector2(0.001, 1.1), Vector2(0.3, 1.1), Vector2(0.32, 1.16), Vector2(0.27, 1.24),
+		Vector2(0.33, 1.45), Vector2(0.35, 1.7), Vector2(0.3, 1.94), Vector2(0.17, 2.04), Vector2(0.15, 2.1),
+		Vector2(0.19, 2.13), Vector2(0.1, 2.22), Vector2(0.001, 2.3)], boiler, 1.0, 24)
 	shapes.ball(CafePaint.brass, 0.06, boiler + Vector3(0, 2.33, 0))
 	shapes.cylinder(CafePaint.brass, 0.355, 0.355, 0.03, boiler + Vector3(0, 1.45, 0))
 	shapes.pipe(CafePaint.brass, [Vector3(0.3, 1.32, 0), Vector3(0.45, 1.33, 0), Vector3(0.5, 1.24, 0)], 0.03, boiler)
@@ -149,7 +154,8 @@ func _build_counter() -> void:
 	shapes.box(CafePaint.straw, Vector3(0.64, 0.03, 0.72), c + Vector3(-0.05, 1.22, 0.1))
 	for spot: Vector2 in [Vector2(-0.2, -0.12), Vector2(0.08, 0.12), Vector2(-0.2, 0.28)]:
 		var pot := c + Vector3(spot.x - 0.05, 1.23, spot.y + 0.1)
-		shapes.lathe(CafePaint.brass, [Vector2(0.001, 0), Vector2(0.1, 0), Vector2(0.105, 0.05), Vector2(0.065, 0.13), Vector2(0.08, 0.19)], pot, 1.0, 14)
+		shapes.lathe(CafePaint.brass, [Vector2(0.001, 0), Vector2(0.1, 0), Vector2(0.105, 0.05), Vector2(0.065, 0.13),
+			Vector2(0.08, 0.19)], pot, 1.0, 14)
 		shapes.cylinder(CafePaint.dark_wood, 0.013, 0.017, 0.34, pot + Vector3(0.2, 0.2, 0), Vector3(0, 0, -1.2), 6)
 	for i in 8:
 		var place := c + Vector3(0.5 - (i % 2) * 0.17, 1.1, 0.75 + (i / 2) * 0.17)
@@ -169,11 +175,13 @@ func _build_coal_corner() -> void:
 	var shapes := Shapes.new()
 	shapes.box(CafePaint.dark_wood, Vector3(1.0, 0.5, 2.4), c + Vector3(0, 0.25, 0))
 	shapes.box(CafePaint.wood, Vector3(1.08, 0.07, 2.5), c + Vector3(0, 0.53, 0))
-	shapes.lathe(CafePaint.iron, [Vector2(0.14, 0), Vector2(0.1, 0.2), Vector2(0.3, 0.4), Vector2(0.36, 0.52), Vector2(0.32, 0.52)], Vector3(2.3, 0, 5.2 + _depth))
+	shapes.lathe(CafePaint.iron, [Vector2(0.14, 0), Vector2(0.1, 0.2), Vector2(0.3, 0.4), Vector2(0.36, 0.52),
+		Vector2(0.32, 0.52)], Vector3(2.3, 0, 5.2 + _depth))
 	shapes.ball(CafePaint.fire, 0.27, Vector3(2.3, 0.38, 5.2 + _depth), Vector3(1, 0.4, 1))
 	for i in 16:
 		var out := Vector2(0.06 + 0.2 * (i % 4) / 3.0, 0).rotated(i * 2.4)
-		shapes.box(CafePaint.coal, Vector3(0.1, 0.08, 0.09), Vector3(2.3 + out.x, 0.5 - out.length() * 0.2, 5.2 + _depth + out.y), Vector3(i, i * 2.0, i * 0.7))
+		shapes.box(CafePaint.coal, Vector3(0.1, 0.08, 0.09),
+			Vector3(2.3 + out.x, 0.5 - out.length() * 0.2, 5.2 + _depth + out.y), Vector3(i, i * 2.0, i * 0.7))
 	add_child(_solid(shapes.build()))
 	for i in 4:
 		var glass: Material = [CafePaint.red, CafePaint.teal, CafePaint.copper, CafePaint.maroon][i]
@@ -246,13 +254,15 @@ func _stand_fridge(shapes: Shapes, foot: Vector3) -> void:
 
 
 func _grow_plant(shapes: Shapes, foot: Vector3, zoom := 1.0) -> void:
-	shapes.lathe(CafePaint.clay, [Vector2(0.001, 0), Vector2(0.16, 0), Vector2(0.22, 0.3), Vector2(0.27, 0.32), Vector2(0.27, 0.38), Vector2(0.2, 0.38)], foot, zoom, 14)
+	shapes.lathe(CafePaint.clay, [Vector2(0.001, 0), Vector2(0.16, 0), Vector2(0.22, 0.3), Vector2(0.27, 0.32),
+		Vector2(0.27, 0.38), Vector2(0.2, 0.38)], foot, zoom, 14)
 	for i in 14:
 		var turn := i * 2.4
 		var lean := 0.25 + (i % 3) * 0.25
 		var out := Vector3(sin(turn), 0, cos(turn))
 		var tip := out * lean * 0.8 + Vector3.UP * (1.15 - lean * 0.45)
-		shapes.pipe(CafePaint.leaf, [Vector3(0, 0.35, 0) * zoom, (Vector3(0, 0.7, 0) + out * lean * 0.3) * zoom, tip * zoom], 0.03 * zoom, foot, Vector3.ZERO, 4)
+		shapes.pipe(CafePaint.leaf, [Vector3(0, 0.35, 0) * zoom, (Vector3(0, 0.7, 0) + out * lean * 0.3) * zoom, tip * zoom],
+			0.03 * zoom, foot, Vector3.ZERO, 4)
 
 
 func _place_furniture() -> void:

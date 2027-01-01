@@ -89,7 +89,8 @@ func _make_cat() -> void:
 	for stripe: Vector2 in [Vector2(-0.2, 0.146), Vector2(-0.1, 0.169), Vector2(0.0, 0.18), Vector2(0.1, 0.169)]:
 		shapes.ball(CafePaint.dark_ginger, stripe.y, Vector3(0, 0.375, stripe.x - 0.02), Vector3(0.86, 0.9, 0.13), 16)
 	_add_head(shapes, Vector3(0, 0.56, 0.36))
-	shapes.pipe(CafePaint.ginger, [Vector3(0, 0.42, -0.3), Vector3(0, 0.5, -0.46), Vector3(0.02, 0.72, -0.52), Vector3(0.07, 0.9, -0.44)], 0.042, Vector3.ZERO, Vector3.ZERO, 8)
+	shapes.pipe(CafePaint.ginger, [Vector3(0, 0.42, -0.3), Vector3(0, 0.5, -0.46), Vector3(0.02, 0.72, -0.52),
+		Vector3(0.07, 0.9, -0.44)], 0.042, Vector3.ZERO, Vector3.ZERO, 8)
 	shapes.ball(CafePaint.cream, 0.055, Vector3(0.075, 0.92, -0.425), Vector3(1, 1.3, 1), 8)
 	_add(shapes)
 	_add_legs()
@@ -121,7 +122,8 @@ func _make_goat() -> void:
 	shapes.ball(CafePaint.coal, 0.022, head + Vector3(0, -0.03, 0.225), Vector3(1.4, 0.8, 0.6), 6)
 	shapes.cylinder(CafePaint.cream, 0.035, 0.0, 0.16, head + Vector3(0, -0.17, 0.12), Vector3.ZERO, 8)
 	for side: float in [-1.0, 1.0]:
-		shapes.pipe(CafePaint.dark_wood, [Vector3(0.05 * side, 0.08, 0.02), Vector3(0.07 * side, 0.24, -0.03), Vector3(0.11 * side, 0.32, -0.15)], 0.022, head)
+		shapes.pipe(CafePaint.dark_wood, [Vector3(0.05 * side, 0.08, 0.02), Vector3(0.07 * side, 0.24, -0.03),
+			Vector3(0.11 * side, 0.32, -0.15)], 0.022, head)
 		shapes.ball(CafePaint.wood, 0.06, head + Vector3(0.14 * side, 0.02, -0.02), Vector3(1.4, 0.45, 0.7), 8)
 		shapes.ball(CafePaint.lamp, 0.028, head + Vector3(0.085 * side, 0.03, 0.09), Vector3.ONE, 8)
 		shapes.ball(CafePaint.coal, 0.016, head + Vector3(0.1 * side, 0.03, 0.107), Vector3(1, 0.6, 1), 6)

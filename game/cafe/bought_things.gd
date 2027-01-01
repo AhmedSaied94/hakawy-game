@@ -57,14 +57,16 @@ func _place_stoves(count: int) -> void:
 	var shapes := Shapes.new()
 	for i in mini(count, 3):
 		var foot: Vector3 = [_on_counter(-0.12, 0.88), _on_counter(-0.12, 1.27), _on_counter(0.45, -1.2)][i]
-		shapes.lathe(CafePaint.brass, [Vector2(0.001, 0), Vector2(0.15, 0), Vector2(0.17, 0.05), Vector2(0.14, 0.13), Vector2(0.03, 0.15)], foot, 1.0, 16)
+		shapes.lathe(CafePaint.brass, [Vector2(0.001, 0), Vector2(0.15, 0), Vector2(0.17, 0.05), Vector2(0.14, 0.13),
+			Vector2(0.03, 0.15)], foot, 1.0, 16)
 		shapes.cylinder(CafePaint.iron, 0.07, 0.05, 0.05, foot + Vector3(0, 0.2, 0), Vector3.ZERO, 12)
 		shapes.cylinder(CafePaint.fire, 0.06, 0.07, 0.05, foot + Vector3(0, 0.25, 0), Vector3.ZERO, 10)
 		for leg in 3:
 			var out := Vector3(0.13, 0, 0).rotated(Vector3.UP, TAU * leg / 3.0)
 			shapes.cylinder(CafePaint.iron, 0.01, 0.01, 0.28, foot + out + Vector3(0, 0.18, 0), Vector3.ZERO, 5)
 		shapes.cylinder(CafePaint.iron, 0.14, 0.14, 0.012, foot + Vector3(0, 0.31, 0), Vector3.ZERO, 14)
-		shapes.lathe(CafePaint.copper, [Vector2(0.001, 0), Vector2(0.11, 0), Vector2(0.115, 0.06), Vector2(0.07, 0.15), Vector2(0.085, 0.21)], foot + Vector3(0, 0.32, 0), 1.0, 14)
+		shapes.lathe(CafePaint.copper, [Vector2(0.001, 0), Vector2(0.11, 0), Vector2(0.115, 0.06), Vector2(0.07, 0.15),
+			Vector2(0.085, 0.21)], foot + Vector3(0, 0.32, 0), 1.0, 14)
 		shapes.cylinder(CafePaint.dark_wood, 0.014, 0.018, 0.32, foot + Vector3(0.19, 0.52, 0), Vector3(0, 0, -1.2), 6)
 	_add(shapes)
 
@@ -78,7 +80,8 @@ func _place_grinder(level: int) -> void:
 	shapes.box(CafePaint.dark_wood, Vector3(0.3, 0.03, 0.3) * zoom, foot + Vector3(0, 0.23, 0) * zoom)
 	shapes.box(CafePaint.dark_wood, Vector3(0.02, 0.1, 0.16) * zoom, foot + Vector3(0.135, 0.1, 0) * zoom)
 	shapes.lathe(CafePaint.brass, [Vector2(0.05, 0.24), Vector2(0.07, 0.3), Vector2(0.14, 0.42), Vector2(0.13, 0.42)], foot, zoom, 16)
-	shapes.pipe(CafePaint.steel, [Vector3(0, 0.36, 0) * zoom, Vector3(0, 0.5, 0) * zoom, Vector3(0.18, 0.54, 0.05) * zoom, Vector3(0.2, 0.55, 0.06) * zoom], 0.012, foot)
+	shapes.pipe(CafePaint.steel, [Vector3(0, 0.36, 0) * zoom, Vector3(0, 0.5, 0) * zoom, Vector3(0.18, 0.54, 0.05) * zoom,
+		Vector3(0.2, 0.55, 0.06) * zoom], 0.012, foot)
 	shapes.ball(CafePaint.red, 0.035 * zoom, foot + Vector3(0.2, 0.59, 0.06) * zoom, Vector3.ONE, 10)
 	_add(shapes)
 
@@ -95,7 +98,8 @@ func _place_till(level: int) -> void:
 	shapes.box(body, Vector3(0.12, 0.17, 0.4), foot + Vector3(-0.14, 0.52, 0))
 	shapes.box(CafePaint.china, Vector3(0.02, 0.09, 0.28), foot + Vector3(-0.07, 0.53, 0))
 	for i in 8:
-		shapes.cylinder(CafePaint.china, 0.022, 0.022, 0.03, foot + Vector3(0.06 - (i / 4) * 0.09, 0.4 + (i / 4) * 0.035, (i % 4) * 0.1 - 0.15), Vector3(0, 0, -0.35), 8)
+		shapes.cylinder(CafePaint.china, 0.022, 0.022, 0.03,
+			foot + Vector3(0.06 - (i / 4) * 0.09, 0.4 + (i / 4) * 0.035, (i % 4) * 0.1 - 0.15), Vector3(0, 0, -0.35), 8)
 	shapes.pipe(CafePaint.steel, [Vector3(0, 0.25, -0.24), Vector3(0.03, 0.4, -0.29), Vector3(0.12, 0.5, -0.29)], 0.014, foot)
 	shapes.ball(CafePaint.red, 0.035, foot + Vector3(0.13, 0.52, -0.29), Vector3.ONE, 8)
 	_add(shapes)

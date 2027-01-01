@@ -31,8 +31,10 @@ const GOAL_COUNTS := {
 	"serve": [1, 300], "money": [1, 100000], "tips": [1, 50000], "sell": [1, 150], "run": [1, 99], "perfect": [1, 30],
 	"drum": [1, 60], "joy": [1, 95], "vip": [6, 300], "lost": [0, 100],
 }
-const NIGHT_KEYS: PackedStringArray = ["id", "place", "title", "time", "mood", "talk", "question", "choices", "shop", "reward", "goal", "shift"]
-const SHIFT_KEYS: PackedStringArray = ["seconds", "tables", "gap", "patience", "groups", "rush", "stoves", "perfect", "combo", "happy", "menu", "people", "events", "vip"]
+const NIGHT_KEYS: PackedStringArray = ["id", "place", "title", "time", "mood", "talk", "question", "choices", "shop",
+	"reward", "goal", "shift"]
+const SHIFT_KEYS: PackedStringArray = ["seconds", "tables", "gap", "patience", "groups", "rush", "stoves", "perfect",
+	"combo", "happy", "menu", "people", "events", "vip"]
 
 ## A table has four chairs.
 const MOST_FRIENDS := 4
