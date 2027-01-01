@@ -136,6 +136,16 @@ func test_everything_steps_aside_for_a_voice() -> void:
 	_hear("map")
 
 
+func test_nothing_plays_before_the_game_asks() -> void:
+	var sounds: Node = load("res://game/sounds.gd").new()
+	add_child(sounds)
+	sounds.radio.refresh()
+	is_true(not sounds._theme.is_processing() and not sounds.radio.is_processing(), "tools stay silent")
+	sounds.go_to("map")
+	is_true(sounds._theme.is_processing(), "the game does not")
+	sounds.go_to("")
+
+
 func test_a_playlist_rests_between_songs() -> void:
 	var list := Playlist.new()
 	add_child(list)

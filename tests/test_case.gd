@@ -29,3 +29,19 @@ func versions(picked: Dictionary[String, PackInfo]) -> Dictionary:
 	for id in picked:
 		found[id] = picked[id].version
 	return found
+
+
+## Waits until [param what] is true. Returns false if that takes too long.
+func wait_for(what: Callable, seconds := 8.0) -> bool:
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < end and not what.call():
+		await get_tree().process_frame
+	return what.call()
+
+
+func party_plan(id: String, picks: Array = [], price := 400) -> PartyPlan:
+	var plan := PartyPlan.new()
+	plan.id = id
+	plan.price = price
+	plan.picks.assign(picks)
+	return plan

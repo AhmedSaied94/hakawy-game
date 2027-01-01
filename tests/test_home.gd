@@ -22,18 +22,11 @@ func _open(is_first: bool) -> void:
 	add_child(_home)
 
 
-func _wait_for(what: Callable, seconds := 8.0) -> bool:
-	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
-	while Time.get_ticks_msec() < end and not what.call():
-		await get_tree().process_frame
-	return what.call()
-
-
 func test_the_shutter_rolls_up_only_once() -> void:
 	_open(true)
 	is_true(_home.is_opening() and not _home._frame.visible, "it is down")
 	equal(_home._view._shutter.lifted, 0.0)
-	is_true(await _wait_for(func() -> bool: return not _home.is_opening()), "it goes up")
+	is_true(await wait_for(func() -> bool: return not _home.is_opening()), "it goes up")
 	is_true(_home._frame.visible, "then the signs are there")
 	equal(_home._view._back, 1.0)
 	_home.free()
@@ -59,7 +52,7 @@ func test_a_tap_opens_at_once() -> void:
 func test_everybody_comes() -> void:
 	_open(false)
 	var view := _home._view
-	is_true(await _wait_for(func() -> bool: return view._people.size() == view._names.size()), "all are there")
+	is_true(await wait_for(func() -> bool: return view._people.size() == view._names.size()), "all are there")
 	for i in view._names.size():
 		is_true(view._people[view._names[i]].position.is_equal_approx(HomeView._spot(i)), view._names[i])
 
@@ -68,7 +61,7 @@ func test_nobody_stays_behind_after_a_tap() -> void:
 	for after: float in [0.2, 1.0]:
 		_open(true)
 		var view := _home._view
-		await _wait_for(func() -> bool: return view._people.size() == view._names.size())
+		await wait_for(func() -> bool: return view._people.size() == view._names.size())
 		await get_tree().create_timer(after).timeout
 		view.skip()
 		for i in view._names.size():
@@ -83,7 +76,7 @@ func test_everybody_comes_only_once() -> void:
 	_open(false)
 	var view := _home._view
 	equal(view._names, PackedStringArray(["waiter", "boss", "regular"]))
-	await _wait_for(func() -> bool: return view._people.size() == 3)
+	await wait_for(func() -> bool: return view._people.size() == 3)
 	var before := view.get_child_count()
 	for i in 5:
 		await get_tree().process_frame

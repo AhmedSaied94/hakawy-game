@@ -3,11 +3,12 @@ extends RefCounted
 ## People who want the whole café for themselves one evening: who comes to ask, what they pay,
 ## and what was agreed on.
 
+## The player's answers, in the order they are offered.
+enum Answer { YES, MORE, NO }
+
 ## Evenings between two parties. Otherwise it would be nothing special.
 const REST := 4
 const PARTY := "party"
-## The player's answers, in the order they are offered.
-enum Answer { YES, MORE, NO }
 ## How much more the player asks for when they try, and how likely it works: the better known
 ## the café is, the more people will pay for it.
 const HAGGLED := 1.3

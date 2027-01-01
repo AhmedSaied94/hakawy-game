@@ -39,20 +39,23 @@ func step() -> PackedByteArray:
 		return _read_line()
 	_client.poll()
 	var status := _client.get_status()
-	if status in WAITING:
-		return []
+	if status == HTTPClient.STATUS_BODY and _is_answered:
+		return _client.read_response_body_chunk()
+	if status not in WAITING:
+		_go_on(status)
+	return []
+
+
+## Asks for the sound, and looks at the answer.
+func _go_on(status: HTTPClient.Status) -> void:
 	if status == HTTPClient.STATUS_CONNECTED and not _is_asked:
 		_is_asked = true
 		if _client.request(HTTPClient.METHOD_GET, _path, HEADERS) != OK:
 			problem = "it cannot be asked"
-		return []
-	if _client.has_response() and not _is_answered:
+	elif _client.has_response() and not _is_answered:
 		_read_answer()
-		return []
-	if status != HTTPClient.STATUS_BODY:
+	else:
 		problem = "the connection ended"
-		return []
-	return _client.read_response_body_chunk()
 
 
 func _read_answer() -> void:

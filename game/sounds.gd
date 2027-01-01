@@ -8,6 +8,8 @@ const FOLDER := "res://art/sounds/%s.ogg"
 ## How loud each part of the game has the theme, the radio, whoever performs at a big night, and
 ## the people in the background, in decibels.
 const PLACES: Dictionary[String, Dictionary] = {
+	# Before the game asks for anything. Tools and tests start this file too.
+	"": {"theme": SILENT, "radio": SILENT, "stage": SILENT, "murmur": SILENT},
 	"map": {"theme": 0.0, "radio": SILENT, "stage": SILENT, "murmur": SILENT},
 	"street": {"theme": -7.0, "radio": SILENT, "stage": SILENT, "murmur": -12.0},
 	# Not everything that is said between two nights was recorded, so the theme stays.
@@ -62,7 +64,7 @@ var _theme := Playlist.new()
 var _stage := AudioStreamPlayer.new()
 var _is_performing := false
 var _murmur := AudioStreamPlayer.new()
-var _place := "map"
+var _place := ""
 ## The volume before talk pushes it aside.
 var _levels: Dictionary[String, float] = {"theme": SILENT, "radio": SILENT, "stage": SILENT, "murmur": SILENT}
 var _aside := 0.0
@@ -80,12 +82,10 @@ func _ready() -> void:
 	_add(_stage, &"Music")
 	add_child(speech)
 	_stage.finished.connect(_play_again)
-	# Nothing plays before the game asks for it: tools and tests start this file too.
-	_theme.set_process(false)
-	radio.set_process(false)
 	radio.changed.connect(_let_music_in)
 	_theme.tune(OwnSongs.instead_of(THEME, "theme"), REST_OF_THEME)
 	radio.open(OwnSongs.instead_of(RADIO, "radio"), REST_OF_RADIO)
+	_let_music_in()
 	get_tree().node_added.connect(_listen_to)
 
 
