@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/panels/result_panel.gd" id="main"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+
+[node name="ResultPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(500, 0)
+script = ExtResource("main")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+
+[node name="Stars" type="HBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+
+[node name="Star1" type="TextureRect" parent="Column/Stars"]
+layout_mode = 2
+texture_filter = 4
+custom_minimum_size = Vector2(52, 52)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star2" type="TextureRect" parent="Column/Stars"]
+layout_mode = 2
+texture_filter = 4
+custom_minimum_size = Vector2(52, 52)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star3" type="TextureRect" parent="Column/Stars"]
+layout_mode = 2
+texture_filter = 4
+custom_minimum_size = Vector2(52, 52)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Goal" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Lines" type="GridContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 20
+columns = 2
+
+[node name="Arrivals" type="PanelContainer" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"BoardRow"
+
+[node name="Box" type="VBoxContainer" parent="Column/Arrivals"]
+layout_mode = 2
+
+[node name="Word" type="Label" parent="Column/Arrivals/Box"]
+layout_mode = 2
+theme_type_variation = &"NightHeading"
+text = "نزل الدكان"
+horizontal_alignment = 1
+
+[node name="Things" type="HBoxContainer" parent="Column/Arrivals/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Close" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "كمّل"
+script = ExtResource("sign")
+
+[node name="Again" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondButton"
+text = "العبها تاني"
+script = ExtResource("sign")

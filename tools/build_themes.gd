@@ -68,6 +68,11 @@ func _add_labels() -> void:
 	_label(&"NightHeading", _bold, 17, _colors.sun)
 	_label(&"StrongLabel", _bold, 18, _colors.cream)
 	_label(&"Badge", _bold, 13, Color.WHITE)
+	_label(&"NewsTag", _bold, 13, _colors.cream)
+	var tag := _flat(_colors.alert.darkened(0.15), 9, 1)
+	tag.content_margin_left = 8
+	tag.content_margin_right = 8
+	_theme.set_stylebox(&"normal", &"NewsTag", tag)
 	_label(&"SwitchWordOn", _bold, 15, _colors.gold_light)
 	_label(&"SwitchWordOff", _body, 15, Color(_colors.cream, 0.85))
 

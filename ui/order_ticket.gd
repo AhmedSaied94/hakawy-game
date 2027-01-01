@@ -11,11 +11,11 @@ const TILT := 1.5
 const STEPS := 100.0
 const FILL := Color(0.85, 0.54, 0.21, 0.6)
 
-## Key of the drink in [constant CafeArt.DRINKS].
+## Key of the drink in [CafeArt].
 @export var drink := "tea":
 	set(value):
 		drink = value
-		_icon = CafeArt.drink_icon(drink) if CafeArt.DRINKS.has(drink) else null
+		_icon = CafeArt.drink_icon(drink) if CafeArt.has_drink(drink) else null
 		queue_redraw()
 ## How many. The number shows from two up.
 @export_range(1, 9) var count := 1:

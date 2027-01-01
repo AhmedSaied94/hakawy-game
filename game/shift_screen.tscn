@@ -1,0 +1,270 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/shift_screen.gd" id="main"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Script" path="res://game/mood.gd" id="mood"]
+[ext_resource type="Script" path="res://game/cafe_view.gd" id="cafe"]
+[ext_resource type="Script" path="res://game/order_rail.gd" id="rail"]
+[ext_resource type="Texture2D" path="res://art/icons/coin.png" id="coin"]
+[ext_resource type="Texture2D" path="res://art/icons/tabla.png" id="tabla"]
+[ext_resource type="Script" path="res://game/tap_ring.gd" id="tap_ring"]
+
+[sub_resource type="Gradient" id="shade"]
+colors = PackedColorArray(0.09, 0.04, 0.03, 0.86, 0.09, 0.04, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="from_top"]
+gradient = SubResource("shade")
+width = 8
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="GradientTexture2D" id="from_bottom"]
+gradient = SubResource("shade")
+width = 8
+height = 64
+fill_from = Vector2(0, 1)
+fill_to = Vector2(0, 0)
+
+[node name="ShiftScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("main")
+
+[node name="Cafe" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("cafe")
+
+[node name="ShadeTop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 0.0
+offset_bottom = 130.0
+mouse_filter = 2
+texture = SubResource("from_top")
+expand_mode = 1
+
+[node name="ShadeBottom" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -170.0
+offset_bottom = 0.0
+mouse_filter = 2
+texture = SubResource("from_bottom")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+mouse_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 10
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+mouse_filter = 2
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TopMargin" type="MarginContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="Top" type="HBoxContainer" parent="Margin/Column/TopMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Leave" type="Button" parent="Margin/Column/TopMargin/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "اخرج"
+script = ExtResource("sign")
+
+[node name="Goal" type="Label" parent="Margin/Column/TopMargin/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+theme_type_variation = &"StrongLabel"
+
+[node name="Clock" type="Label" parent="Margin/Column/TopMargin/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+text_direction = 1
+
+[node name="Pill" type="PanelContainer" parent="Margin/Column/TopMargin/Top"]
+layout_mode = 2
+theme_type_variation = &"MoneyPill"
+
+[node name="Row" type="HBoxContainer" parent="Margin/Column/TopMargin/Top/Pill"]
+layout_mode = 2
+
+[node name="Coin" type="TextureRect" parent="Margin/Column/TopMargin/Top/Pill/Row"]
+layout_mode = 2
+texture_filter = 4
+custom_minimum_size = Vector2(26, 26)
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Money" type="Label" parent="Margin/Column/TopMargin/Top/Pill/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Money"
+
+[node name="Time" type="ProgressBar" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 8)
+max_value = 1.0
+step = 0.0
+value = 1.0
+show_percentage = false
+
+[node name="Room" type="Control" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="RailMargin" type="MarginContainer" parent="Margin/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="RailScroll" type="ScrollContainer" parent="Margin/Column/RailMargin"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 66)
+vertical_scroll_mode = 0
+horizontal_scroll_mode = 3
+
+[node name="Rail" type="HBoxContainer" parent="Margin/Column/RailMargin/RailScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("rail")
+
+[node name="PowerRow" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PowerCount" type="Label" parent="Margin/Column/PowerRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+
+[node name="Powers" type="HBoxContainer" parent="Margin/Column/PowerRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Fast" type="Button" parent="Margin/Column/PowerRow/Powers"]
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "زيكا يجري"
+script = ExtResource("sign")
+
+[node name="Calm" type="Button" parent="Margin/Column/PowerRow/Powers"]
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "روّقهم"
+script = ExtResource("sign")
+
+[node name="BigTray" type="Button" parent="Margin/Column/PowerRow/Powers"]
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "صينية كبيرة"
+script = ExtResource("sign")
+
+[node name="Mood" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("mood")
+
+[node name="Event" type="TextureButton" parent="."]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+layout_mode = 0
+offset_right = 110.0
+offset_bottom = 110.0
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Ring" type="Control" parent="Event"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("tap_ring")
+
+[node name="Drum" type="TextureButton" parent="."]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 10.0
+offset_top = -45.0
+offset_right = 100.0
+offset_bottom = 45.0
+texture_normal = ExtResource("tabla")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Message" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 84.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_outline_color = Color(0.1, 0.03, 0.03, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Dim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.02, 0.66)
+
+[node name="Panels" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

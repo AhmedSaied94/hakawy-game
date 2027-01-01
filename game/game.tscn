@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/themes/petrol.tres" id="1"]
+[ext_resource type="Script" path="res://game/game.gd" id="2"]
+[ext_resource type="Script" path="res://ui/old_wall.gd" id="3"]
+
+[node name="Game" type="Control"]
+layout_direction = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Wall" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("3")

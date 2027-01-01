@@ -16,7 +16,7 @@ const STEPS := 100.0
 const ICON_SIZES: Array[float] = [29.0, 26.0, 23.0, 23.0]
 const STAIN := Color(0.48, 0.26, 0.07, 0.35)
 
-## Keys of the drinks in [constant CafeArt.DRINKS], four at most.
+## Keys of the drinks in [CafeArt], four at most.
 @export var drinks: PackedStringArray = ["tea"]:
 	set(value):
 		drinks = value.slice(0, MAX_ITEMS)
@@ -75,7 +75,7 @@ func _box_size() -> Vector2:
 func _load_icons() -> void:
 	_icons.clear()
 	for key in drinks:
-		if CafeArt.DRINKS.has(key):
+		if CafeArt.has_drink(key):
 			_icons.append(CafeArt.drink_icon(key))
 	_refresh()
 

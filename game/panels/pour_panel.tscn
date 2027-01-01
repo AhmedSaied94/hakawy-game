@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/panels/pour_panel.gd" id="main"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Script" path="res://game/panels/pour_glass.gd" id="glass"]
+
+[node name="PourPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(430, 0)
+script = ExtResource("main")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Column"]
+layout_mode = 2
+text = "فضل دايس لحد الخط الدهبي، وسيب في وقتها"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Glass" type="Control" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(170, 230)
+size_flags_horizontal = 4
+script = ExtResource("glass")
+
+[node name="Pour" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 76)
+text = "دوس وافضل دايس"
+script = ExtResource("sign")

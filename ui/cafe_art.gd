@@ -42,8 +42,16 @@ const OBJECTS: Dictionary[String, String] = {
 }
 
 
+## Pictures of drinks that came in packs.
+static var added_drinks: Dictionary[String, Texture2D] = {}
+
+
+static func has_drink(key: String) -> bool:
+	return DRINKS.has(key) or added_drinks.has(key)
+
+
 static func drink_icon(key: String) -> Texture2D:
-	return load("res://art/drinks/%s.svg" % key)
+	return added_drinks[key] if added_drinks.has(key) else load("res://art/drinks/%s.svg" % key)
 
 
 static func object_icon(key: String) -> Texture2D:

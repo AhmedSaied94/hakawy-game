@@ -1,0 +1,309 @@
+class_name CafeRoom
+extends Node3D
+## The café as it stands before anyone comes in: floor, walls, counter, tables and chairs.
+##
+## [CafeFloor] says where things are. The counter is near the viewer, the open front with the
+## street behind it is at the far end.
+
+const WIDTH := 9.2
+const WALL_HEIGHT := 3.4
+const DADO_HEIGHT := 1.25
+## The far end, and how far the room reaches towards the viewer.
+const FRONT := -6.6
+const BACK := 9.4
+const DOOR_HALF := 1.9
+const STREET_WIDTH := 18.0
+## How much of the street picture is above the ground, so that its houses stand on the road.
+const STREET_LIFT := 0.14
+const TILE_SIZE := 1.85
+const FONT := preload("res://fonts/Rakkas-Regular.woff2")
+const SIGN := "حكاوي القهاوي"
+const BORDER := 0.55
+## Plants along the walls, where nobody sits.
+const PLANTS_EVERY := 3.15
+## Side of the room and distance along it.
+const PHOTO_SPOTS: PackedVector2Array = [Vector2(-1, -4.4), Vector2(1, -3.4), Vector2(-1, -1.2), Vector2(1, 0.6), Vector2(-1, -2.8), Vector2(1, -0.7)]
+
+var _floor: CafeFloor
+var _depth := 0.0
+
+
+func _init(cafe_floor: CafeFloor, street: Texture2D, is_night: bool, photos: Array[Texture2D] = []) -> void:
+	_floor = cafe_floor
+	_depth = cafe_floor.depth / 100.0
+	_build_shell()
+	_build_front()
+	_build_street(street, is_night)
+	_build_counter()
+	_build_coal_corner()
+	_build_old_things()
+	_place_furniture()
+	_hang_photos(photos)
+
+
+## A point of [CafeFloor] in the room.
+static func at(point: Vector2, height := 0.0) -> Vector3:
+	return Vector3(point.x, height * 100.0, point.y - CafeFloor.CENTER_Y) / 100.0
+
+
+func _build_shell() -> void:
+	var shapes := Shapes.new()
+	var length := BACK + _depth - FRONT
+	var middle := (BACK + _depth + FRONT) / 2.0
+	add_child(_solid(_sheet(CafePaint.tiles, Vector2(WIDTH, length), TILE_SIZE), Vector3(0, 0, middle), Vector3.ZERO, false))
+	for side: float in [-1.0, 1.0]:
+		var turn := Vector3(0, -PI / 2.0 * side, 0)
+		var x := WIDTH / 2.0 * side
+		add_child(_solid(_upright(CafePaint.dado, Vector2(length, DADO_HEIGHT), 3.4), Vector3(x, DADO_HEIGHT / 2.0, middle), turn, false))
+		add_child(_solid(_upright(CafePaint.wall, Vector2(length, WALL_HEIGHT - DADO_HEIGHT), 4.4), Vector3(x, (WALL_HEIGHT + DADO_HEIGHT) / 2.0, middle), turn, false))
+		add_child(_solid(_sheet(CafePaint.border, Vector2(BORDER, length), BORDER), Vector3(x - BORDER / 2.0 * side, 0.006, middle), Vector3.ZERO, false))
+		shapes.box(CafePaint.iron, Vector3(0.03, 0.035, length), Vector3(x - 0.01 * side, DADO_HEIGHT, middle))
+		shapes.box(CafePaint.dark_wood, Vector3(0.06, 0.16, length), Vector3(x - 0.02 * side, 0.08, middle))
+		shapes.box(CafePaint.plaster, Vector3(0.24, 0.05, length), Vector3(x + 0.12 * side, WALL_HEIGHT, middle))
+	add_child(_solid(shapes.build()))
+
+
+## Wooden windows on both sides of a wide door, under the sign.
+func _build_front() -> void:
+	var shapes := Shapes.new()
+	var span := WIDTH / 2.0 - DOOR_HALF
+	for side: float in [-1.0, 1.0]:
+		var x := (DOOR_HALF + span / 2.0) * side
+		shapes.box(CafePaint.dado, Vector3(span, 0.95, 0.2), Vector3(x, 0.475, FRONT))
+		shapes.box(CafePaint.wood, Vector3(span, 0.08, 0.32), Vector3(x, 0.98, FRONT))
+		shapes.box(CafePaint.old_glass, Vector3(span, 1.6, 0.02), Vector3(x, 1.8, FRONT))
+		for i in 4:
+			shapes.box(CafePaint.dark_wood, Vector3(0.08, 1.7, 0.14), Vector3((DOOR_HALF + 0.05 + (span - 0.1) * i / 3.0) * side, 1.85, FRONT))
+		shapes.box(CafePaint.dark_wood, Vector3(span, 0.06, 0.12), Vector3(x, 1.95, FRONT))
+		shapes.box(CafePaint.wood, Vector3(0.2, 2.75, 0.3), Vector3(DOOR_HALF * side, 1.37, FRONT))
+	shapes.box(CafePaint.wood, Vector3(WIDTH, 0.14, 0.3), Vector3(0, 2.75, FRONT))
+	shapes.box(CafePaint.dark_wood, Vector3(WIDTH, 0.62, 0.16), Vector3(0, 3.1, FRONT))
+	shapes.box(CafePaint.red, Vector3(3.9, 0.66, 0.08), Vector3(0, 3.12, FRONT + 0.14), Vector3(-0.12, 0, 0))
+	for y: float in [2.79, 3.45]:
+		shapes.box(CafePaint.brass, Vector3(3.94, 0.035, 0.1), Vector3(0, y, FRONT + 0.14 - (y - 3.12) * 0.12), Vector3(-0.12, 0, 0))
+	add_child(_solid(shapes.build()))
+	for side: float in [-1.0, 1.0]:
+		_hang_awning((DOOR_HALF + span / 2.0) * side, span)
+	var words := Label3D.new()
+	words.text = SIGN
+	words.font = FONT
+	words.font_size = 96
+	words.outline_size = 14
+	words.pixel_size = 0.0052
+	words.modulate = Color("f2cf7a")
+	words.outline_modulate = Color("3a100c")
+	words.position = Vector3(0, 3.13, FRONT + 0.2)
+	words.rotation.x = -0.12
+	add_child(words)
+
+
+## Striped cloth over a window, inside where the viewer can see it, with a lantern below.
+func _hang_awning(x: float, width: float) -> void:
+	var slope := _upright(CafePaint.awning, Vector2(width + 0.1, 0.85), 2.4)
+	add_child(_solid(slope, Vector3(x, 2.62, FRONT + 0.42), Vector3(-0.95, 0, 0)))
+	add_child(_solid(_upright(CafePaint.awning, Vector2(width + 0.1, 0.2), 2.4), Vector3(x, 2.28, FRONT + 0.76), Vector3.ZERO))
+	var shapes := Shapes.new()
+	var lantern := Vector3(x, 1.72, FRONT + 0.4)
+	shapes.cylinder(CafePaint.iron, 0.012, 0.012, 0.5, lantern + Vector3(0, 0.5, 0), Vector3.ZERO, 4)
+	shapes.cylinder(CafePaint.brass, 0.02, 0.17, 0.14, lantern + Vector3(0, 0.23, 0), Vector3.ZERO, 6)
+	shapes.cylinder(CafePaint.lamp, 0.12, 0.09, 0.3, lantern, Vector3.ZERO, 6)
+	shapes.cylinder(CafePaint.brass, 0.1, 0.13, 0.05, lantern - Vector3(0, 0.17, 0), Vector3.ZERO, 6)
+	add_child(_solid(shapes.build(), Vector3.ZERO, Vector3.ZERO, false))
+
+
+func _build_street(street: Texture2D, is_night: bool) -> void:
+	add_child(_solid(_sheet(CafePaint.pavement, Vector2(26, 2.4), 1.6), Vector3(0, -0.02, FRONT - 1.2), Vector3.ZERO, false))
+	add_child(_solid(_sheet(CafePaint.asphalt, Vector2(26, 6), 6), Vector3(0, -0.1, FRONT - 5.4), Vector3.ZERO, false))
+	if street == null:
+		return
+	var view := MeshInstance3D.new()
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(STREET_WIDTH, STREET_WIDTH * street.get_height() / street.get_width())
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_texture = street
+	paint.albedo_color = Color(0.62, 0.58, 0.68) if is_night else Color(0.86, 0.84, 0.8)
+	sheet.material = paint
+	view.mesh = sheet
+	# Leaning back, so that the viewer above looks straight at it.
+	view.position = Vector3(0, sheet.size.y * STREET_LIFT, FRONT - 6.5)
+	view.rotation.x = -0.35
+	add_child(view)
+
+
+## Marble on wood, with the copper boiler, the sand for the coffee, and the glasses.
+func _build_counter() -> void:
+	var shapes := Shapes.new()
+	var c := Vector3(-2.85, 0, 5.6 + _depth)
+	shapes.box(CafePaint.dado, Vector3(1.45, 1.0, 2.9), c + Vector3(0, 0.5, 0))
+	shapes.box(CafePaint.marble, Vector3(1.6, 0.09, 3.05), c + Vector3(0, 1.05, 0))
+	shapes.box(CafePaint.brass, Vector3(0.05, 0.05, 2.9), c + Vector3(0.75, 0.96, 0))
+	for i in 3:
+		shapes.box(CafePaint.wood, Vector3(0.05, 0.7, 0.8), c + Vector3(0.73, 0.5, i * 0.95 - 0.95))
+	var boiler := c + Vector3(-0.3, 0, -0.85)
+	shapes.lathe(CafePaint.copper, [Vector2(0.001, 1.1), Vector2(0.3, 1.1), Vector2(0.32, 1.16), Vector2(0.27, 1.24), Vector2(0.33, 1.45), Vector2(0.35, 1.7), Vector2(0.3, 1.94), Vector2(0.17, 2.04), Vector2(0.15, 2.1), Vector2(0.19, 2.13), Vector2(0.1, 2.22), Vector2(0.001, 2.3)], boiler, 1.0, 24)
+	shapes.ball(CafePaint.brass, 0.06, boiler + Vector3(0, 2.33, 0))
+	shapes.cylinder(CafePaint.brass, 0.355, 0.355, 0.03, boiler + Vector3(0, 1.45, 0))
+	shapes.pipe(CafePaint.brass, [Vector3(0.3, 1.32, 0), Vector3(0.45, 1.33, 0), Vector3(0.5, 1.24, 0)], 0.03, boiler)
+	shapes.box(CafePaint.copper, Vector3(0.72, 0.12, 0.8), c + Vector3(-0.05, 1.16, 0.1))
+	shapes.box(CafePaint.straw, Vector3(0.64, 0.03, 0.72), c + Vector3(-0.05, 1.22, 0.1))
+	for spot: Vector2 in [Vector2(-0.2, -0.12), Vector2(0.08, 0.12), Vector2(-0.2, 0.28)]:
+		var pot := c + Vector3(spot.x - 0.05, 1.23, spot.y + 0.1)
+		shapes.lathe(CafePaint.brass, [Vector2(0.001, 0), Vector2(0.1, 0), Vector2(0.105, 0.05), Vector2(0.065, 0.13), Vector2(0.08, 0.19)], pot, 1.0, 14)
+		shapes.cylinder(CafePaint.dark_wood, 0.013, 0.017, 0.34, pot + Vector3(0.2, 0.2, 0), Vector3(0, 0, -1.2), 6)
+	for i in 8:
+		var place := c + Vector3(0.5 - (i % 2) * 0.17, 1.1, 0.75 + (i / 2) * 0.17)
+		shapes.cylinder(CafePaint.glass, 0.055, 0.045, 0.17, place + Vector3(0, 0.085, 0), Vector3.ZERO, 10)
+	for i in 3:
+		shapes.cylinder([CafePaint.red, CafePaint.brass, CafePaint.teal][i], 0.1, 0.1, 0.24, c + Vector3(-0.55, 1.22, 0.65 + i * 0.25))
+	shapes.cylinder(CafePaint.fire, 0.17, 0.17, 0.02, c + Vector3(-0.3, 1.1, -0.85))
+	add_child(_solid(shapes.build()))
+	var steam := Furniture.steam(0.5, 0.7)
+	steam.position = boiler + Vector3(0, 2.4, 0)
+	add_child(steam)
+
+
+## The waterpipes on their shelf, and the brazier.
+func _build_coal_corner() -> void:
+	var c := Vector3(3.85, 0, 6.1 + _depth)
+	var shapes := Shapes.new()
+	shapes.box(CafePaint.dark_wood, Vector3(1.0, 0.5, 2.4), c + Vector3(0, 0.25, 0))
+	shapes.box(CafePaint.wood, Vector3(1.08, 0.07, 2.5), c + Vector3(0, 0.53, 0))
+	shapes.lathe(CafePaint.iron, [Vector2(0.14, 0), Vector2(0.1, 0.2), Vector2(0.3, 0.4), Vector2(0.36, 0.52), Vector2(0.32, 0.52)], Vector3(2.3, 0, 5.2 + _depth))
+	shapes.ball(CafePaint.fire, 0.27, Vector3(2.3, 0.38, 5.2 + _depth), Vector3(1, 0.4, 1))
+	for i in 16:
+		var out := Vector2(0.06 + 0.2 * (i % 4) / 3.0, 0).rotated(i * 2.4)
+		shapes.box(CafePaint.coal, Vector3(0.1, 0.08, 0.09), Vector3(2.3 + out.x, 0.5 - out.length() * 0.2, 5.2 + _depth + out.y), Vector3(i, i * 2.0, i * 0.7))
+	add_child(_solid(shapes.build()))
+	for i in 4:
+		var glass: Material = [CafePaint.red, CafePaint.teal, CafePaint.copper, CafePaint.maroon][i]
+		add_child(_solid(Furniture.shisha(glass, 0.95).build(), c + Vector3(-0.05, 0.56, i * 0.55 - 0.85), Vector3(0, i * 1.3, 0)))
+
+
+## The radio, the pictures and the clock nobody has moved for years.
+func _build_old_things() -> void:
+	var shapes := Shapes.new()
+	var wall := WIDTH / 2.0
+	shapes.box(CafePaint.wood, Vector3(0.34, 0.05, 0.95), Vector3(-wall + 0.17, 1.82, 2.4))
+	shapes.box(CafePaint.dark_wood, Vector3(0.28, 0.44, 0.74), Vector3(-wall + 0.17, 2.07, 2.4))
+	shapes.box(CafePaint.straw, Vector3(0.02, 0.24, 0.4), Vector3(-wall + 0.32, 2.11, 2.26))
+	shapes.cylinder(CafePaint.china, 0.045, 0.045, 0.04, Vector3(-wall + 0.33, 2.12, 2.62), Vector3(0, 0, PI / 2))
+	var frames: Array = [[-1.0, -4.4, CafePaint.teal], [-1.0, -1.2, CafePaint.maroon], [1.0, -3.4, CafePaint.clay], [1.0, 0.6, CafePaint.teal]]
+	for frame: Array in frames:
+		var x: float = (wall - 0.03) * frame[0]
+		shapes.box(CafePaint.dark_wood, Vector3(0.05, 0.98, 0.76), Vector3(x, 2.2, frame[1]))
+		shapes.box(CafePaint.china, Vector3(0.06, 0.84, 0.62), Vector3(x, 2.2, frame[1]))
+		shapes.box(frame[2], Vector3(0.07, 0.56, 0.42), Vector3(x, 2.24, frame[1]))
+	shapes.cylinder(CafePaint.dark_wood, 0.36, 0.36, 0.08, Vector3(wall - 0.05, 2.45, 3.0), Vector3(0, 0, PI / 2), 28)
+	shapes.cylinder(CafePaint.china, 0.3, 0.3, 0.1, Vector3(wall - 0.05, 2.45, 3.0), Vector3(0, 0, PI / 2), 28)
+	shapes.box(CafePaint.iron, Vector3(0.02, 0.22, 0.025), Vector3(wall - 0.115, 2.54, 3.0))
+	shapes.box(CafePaint.iron, Vector3(0.02, 0.025, 0.16), Vector3(wall - 0.115, 2.45, 3.07))
+	_grow_plant(shapes, Vector3(-4.2, 0, -5.75))
+	_stand_fridge(shapes, Vector3(4.12, 0, -5.8))
+	for row in range(1, _floor.tables.size() / 2 + 1):
+		var z := CafeRoom.at(_floor.tables[row * 2 - 2]).z + PLANTS_EVERY / 2.0
+		for side: float in [-1.0, 1.0]:
+			_grow_plant(shapes, Vector3(4.28 * side, 0, z), 0.8)
+	var wire: PackedVector3Array = []
+	for i in 13:
+		var along := i / 12.0
+		wire.append(Vector3(lerpf(-wall, wall, along), 2.62 - absf(sin(along * TAU)) * 0.3, FRONT + 0.75))
+	shapes.pipe(CafePaint.iron, wire, 0.012, Vector3.ZERO, Vector3.ZERO, 4)
+	for i in range(1, 12):
+		shapes.ball(CafePaint.lamp, 0.06, wire[i] + Vector3(0, -0.07, 0), Vector3(1, 1.25, 1), 8)
+	add_child(_solid(shapes.build()))
+
+
+## A framed picture of each place that is finished: the newest ones, as many as fit.
+func _hang_photos(photos: Array[Texture2D]) -> void:
+	for i in mini(photos.size(), PHOTO_SPOTS.size()):
+		var spot := PHOTO_SPOTS[i]
+		var x := (WIDTH / 2.0 - 0.03) * spot.x
+		var shapes := Shapes.new()
+		shapes.box(CafePaint.brass, Vector3(0.08, 1.02, 0.8), Vector3(x, 2.2, spot.y))
+		add_child(_solid(shapes.build()))
+		var paint := StandardMaterial3D.new()
+		paint.albedo_texture = photos[-1 - i]
+		paint.roughness = 0.6
+		# The middle of the tall street picture.
+		paint.uv1_scale = Vector3(1, 0.58, 1)
+		paint.uv1_offset = Vector3(0, 0.3, 0)
+		var sheet := QuadMesh.new()
+		sheet.size = Vector2(0.68, 0.88)
+		sheet.material = paint
+		var picture := _solid(sheet, Vector3(x - 0.045 * spot.x, 2.2, spot.y), Vector3(0, -PI / 2.0 * spot.x, 0), false)
+		add_child(picture)
+
+
+## An enamelled fridge with round corners, for the cold drinks.
+func _stand_fridge(shapes: Shapes, foot: Vector3) -> void:
+	shapes.box(CafePaint.enamel, Vector3(0.78, 1.72, 0.74), foot + Vector3(0, 0.96, 0))
+	shapes.cylinder(CafePaint.enamel, 0.37, 0.37, 0.78, foot + Vector3(0, 1.72, 0), Vector3(0, 0, PI / 2), 20)
+	shapes.box(CafePaint.iron, Vector3(0.7, 0.12, 0.66), foot + Vector3(0, 0.06, 0))
+	shapes.box(CafePaint.iron, Vector3(0.8, 0.02, 0.01), foot + Vector3(0, 1.36, 0.372))
+	shapes.box(CafePaint.steel, Vector3(0.05, 0.34, 0.07), foot + Vector3(-0.3, 1.12, 0.4))
+	shapes.box(CafePaint.red, Vector3(0.26, 0.08, 0.02), foot + Vector3(0.08, 1.58, 0.375))
+
+
+func _grow_plant(shapes: Shapes, foot: Vector3, zoom := 1.0) -> void:
+	shapes.lathe(CafePaint.clay, [Vector2(0.001, 0), Vector2(0.16, 0), Vector2(0.22, 0.3), Vector2(0.27, 0.32), Vector2(0.27, 0.38), Vector2(0.2, 0.38)], foot, zoom, 14)
+	for i in 14:
+		var turn := i * 2.4
+		var lean := 0.25 + (i % 3) * 0.25
+		var out := Vector3(sin(turn), 0, cos(turn))
+		var tip := out * lean * 0.8 + Vector3.UP * (1.15 - lean * 0.45)
+		shapes.pipe(CafePaint.leaf, [Vector3(0, 0.35, 0) * zoom, (Vector3(0, 0.7, 0) + out * lean * 0.3) * zoom, tip * zoom], 0.03 * zoom, foot, Vector3.ZERO, 4)
+
+
+func _place_furniture() -> void:
+	var tables: Array[Transform3D] = []
+	var chairs: Array[Transform3D] = []
+	for table in _floor.tables:
+		tables.append(Transform3D(Basis(Vector3.UP, table.y), at(table)))
+		for chair in CafeFloor.CHAIRS:
+			chairs.append(Transform3D(Basis(Vector3.UP, atan2(-chair.x, -chair.y)), at(table + chair)))
+	add_child(many(Furniture.table(), tables))
+	add_child(many(Furniture.chair(), chairs))
+
+
+static func many(mesh: Mesh, places: Array[Transform3D]) -> MultiMeshInstance3D:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = mesh
+	many.instance_count = places.size()
+	for i in places.size():
+		many.set_instance_transform(i, places[i])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	return node
+
+
+func _solid(mesh: Mesh, place := Vector3.ZERO, turn := Vector3.ZERO, has_shadow := true) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = place
+	node.rotation = turn
+	if not has_shadow:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+## A flat floor whose picture repeats every [param repeat] metres.
+func _sheet(material: Material, size: Vector2, repeat: float) -> Mesh:
+	return _repeated(material, size, Vector2(repeat, repeat), Vector3.RIGHT, Vector3.BACK)
+
+
+## A wall that faces +z. Its picture fills the height once.
+func _upright(material: Material, size: Vector2, repeat: float) -> Mesh:
+	return _repeated(material, size, Vector2(repeat, size.y), Vector3.RIGHT, Vector3.DOWN)
+
+
+func _repeated(material: Material, size: Vector2, repeat: Vector2, right: Vector3, down: Vector3) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+		tool.set_normal(down.cross(right))
+		tool.set_uv(corner * size / repeat)
+		tool.add_vertex(right * (corner.x - 0.5) * size.x + down * (corner.y - 0.5) * size.y)
+	tool.set_material(material)
+	return tool.commit()
