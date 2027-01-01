@@ -101,7 +101,7 @@ func check() -> void:
 
 
 func _update_from(source: String) -> bool:
-	if not _is_safe(source):
+	if not is_safe(source):
 		push_warning("Packs may only come over HTTPS: " + source)
 		return false
 	var online := await _fetch_list(source.path_join(LIST_FILE))
@@ -205,5 +205,5 @@ func _request(url: String) -> PackedByteArray:
 
 
 ## HTTPS only. A server on this computer is allowed too, but only in development builds.
-func _is_safe(url: String) -> bool:
+static func is_safe(url: String) -> bool:
 	return url.begins_with("https://") or (OS.is_debug_build() and url.begins_with("http://127.0.0.1:"))

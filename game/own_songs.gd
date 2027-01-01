@@ -5,6 +5,7 @@ extends RefCounted
 
 const FOLDER := "res://private/"
 const KIND := ".ogg"
+const NAMES := FOLDER + "names.json"
 
 
 ## One song by its name, such as "parties/birthday-song", or null.
@@ -26,6 +27,14 @@ static func instead_of(usual: PackedStringArray, name: String) -> PackedStringAr
 		return [FOLDER + name + KIND]
 	var paths := _paths_in(name)
 	return paths if paths else usual
+
+
+## What the owner calls a song, in a file "names.json" beside them, or [param otherwise].
+static func title(name: String, otherwise: String) -> String:
+	if not FileAccess.file_exists(NAMES):
+		return otherwise
+	var names: Variant = JSON.parse_string(FileAccess.get_file_as_string(NAMES))
+	return str(names[name]) if names is Dictionary and names.has(name) else otherwise
 
 
 static func _paths_in(folder: String) -> PackedStringArray:

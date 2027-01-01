@@ -84,6 +84,7 @@ func _add_surfaces() -> void:
 	_panel(&"BoardRow", _aged("row", 20, _colors.card, Vector4.ONE * 16, [14, 12, 14, 12], dark, 3))
 	_panel(&"PickedRow", _aged("row", 20, _colors.hi, Vector4.ONE * 16, [14, 12, 14, 12], _colors.amber, 4))
 	_panel(&"NightCard", _aged("row", 20, Color("2c2042"), Vector4(3, 5, 2, 6), [18, 13, 18, 13]))
+	_panel(&"Plank", _aged("row", 20, Color("6b3a22"), Vector4(16, 12, 17, 11), [16, 12, 16, 14], Color("2b1410"), 5))
 	_panel(&"LockedRow", _aged("row", 20, Color(0, 0, 0, 0.22), Vector4.ONE * 16, [14, 12, 14, 12]))
 	_panel(&"SegmentWell", _aged("row", 18, dark, Vector4.ONE * 15, [5, 5, 5, 5]))
 	_panel(&"MoneyPill", _aged("btn", 22, Color("6e2a1f"), Vector4(10, 8, 11, 7), [18, 6, 24, 6], Color("24060a"), 4))
@@ -96,6 +97,10 @@ func _add_buttons() -> void:
 	_button(&"SecondButton", _colors.s1, _colors.s2, _colors.cream, 25, [22, 7, 22, 9], 5)
 	_button(&"PutButton", _colors.s1, _colors.s2, _colors.cream, 21, [18, 6, 18, 8], 4)
 	_button(&"BuyButton", _colors.amber, Color("6e3f10"), Color("3a1c06"), 21, [18, 6, 18, 8], 4)
+	# The radio: its own keys, and everything it can play.
+	_button(&"IvoryKey", Color("eadcb8"), Color("5a4526"), _colors.ink, 23, [10, 6, 10, 9], 6)
+	_button(&"ListKey", _colors.card, _colors.dark, _colors.cream, 19, [12, 4, 12, 6], 3)
+	_button(&"PickedKey", _colors.hi, _colors.amber, _colors.cream, 19, [12, 4, 12, 6], 3)
 
 
 ## Toggle buttons: one paper card out of a grid, one brass key out of a well.

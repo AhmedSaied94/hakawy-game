@@ -2,11 +2,14 @@ class_name PackContent
 extends RefCounted
 ## What one or more packs bring together: drinks, people, groups of friends, places, nights
 ## what the shop sells, the stages of the café, things to decorate it with, the rival,
-## and the big nights.
+## the big nights, what the way through Egypt looks like, and the stations of the radio.
 
 ## Every part is a JSON file of the same name in the pack.
 const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages", "things", "street",
-	"moves", "parties", "acts"]
+	"moves", "parties", "acts", "sights", "lands", "stations"]
+## The parts that are groups of named things.
+const NAMED: PackedStringArray = ["drinks", "people", "places", "upgrades", "things", "moves", "parties", "acts", "sights", "lands",
+	"stations"]
 
 var drinks: Dictionary[String, Dictionary] = {}
 var people: Dictionary[String, Dictionary] = {}
@@ -30,6 +33,13 @@ var moves: Dictionary[String, Dictionary] = {}
 var parties: Dictionary[String, Dictionary] = {}
 ## Who and what the player can hire for a big night. See [PartyPlan].
 var acts: Dictionary[String, Dictionary] = {}
+## What can stand along the way: id to how wide it is and what it is made of. See [Recipe].
+var sights: Dictionary[String, Dictionary] = {}
+## The land of a place, by the id of the place: its ground, is there water, and its sights. A place
+## without one looks like a street in a city. See [WayLand].
+var lands: Dictionary[String, Dictionary] = {}
+## Stations the radio can play live: id to name and address.
+var stations: Dictionary[String, Dictionary] = {}
 
 
 ## Adds everything in a pack. If anything is wrong it adds nothing and says what.
@@ -43,7 +53,7 @@ func add(files: PackFiles) -> PackedStringArray:
 				problems.append(part + ".json cannot be read")
 	if parts.is_empty():
 		problems.append("the pack is empty")
-	for part in ["drinks", "people", "places", "upgrades", "things", "moves", "parties", "acts"]:
+	for part: String in NAMED:
 		if parts.get(part) != null:
 			problems.append_array(_clashes(part, parts[part], get(part)))
 	for part in ["groups", "stages"]:
@@ -91,7 +101,7 @@ func places_in_order() -> Array[String]:
 
 
 func _take(parts: Dictionary[String, Variant]) -> void:
-	for part in ["drinks", "people", "places", "nights", "upgrades", "things", "street", "moves", "parties", "acts"]:
+	for part: String in NAMED + PackedStringArray(["nights", "street"]):
 		get(part).merge(parts.get(part, {}))
 	groups.append_array(parts.get("groups", []))
 	stages.append_array(parts.get("stages", []))

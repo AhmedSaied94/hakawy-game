@@ -22,6 +22,8 @@ func _exit_tree() -> void:
 
 
 func _game() -> Game:
+	# The shutter is up already.
+	HomeScreen._was_opened = true
 	var game: Game = load("res://game/game.tscn").instantiate()
 	add_child(game)
 	return game
@@ -81,9 +83,9 @@ func test_from_the_card_to_the_big_night() -> void:
 	equal(Progress.money, 100 + left, "the rest of the deposit:")
 	is_true(game._screen is ShiftScreen and (game._screen as ShiftScreen).plan != null, "and held")
 	(game._screen as ShiftScreen).left.emit()
-	is_true(game._screen is MapScreen, "the player can leave")
-	is_true(game._screen.get_node("%Party").visible, "and finds it on the map")
-	(game._screen as MapScreen).party_opened.emit()
+	is_true(game._screen is HomeScreen, "the player can leave")
+	is_true(game._screen.get_node("%Party").visible, "and finds it at home")
+	(game._screen as HomeScreen).party_opened.emit()
 	is_true(game._screen is ShiftScreen, "without paying again")
 	equal(Progress.money, 100 + left)
 
@@ -183,11 +185,11 @@ func test_nobody_walks_in_front_of_a_closer_look() -> void:
 	is_true(in_aisle.visible, "everyone is back")
 
 
-func test_a_party_whose_pack_is_gone_is_not_on_the_map() -> void:
+func test_a_party_whose_pack_is_gone_is_not_at_home() -> void:
 	Progress.bookings.plan = _plan("nowhere")
-	var map: MapScreen = load("res://game/map_screen.tscn").instantiate()
-	add_child(map)
-	is_true(not map.get_node("%Party").visible, "nothing to open")
+	var home: HomeScreen = load("res://game/home/home_screen.tscn").instantiate()
+	add_child(home)
+	is_true(not home.get_node("%Party").visible, "nothing to open")
 	is_true(Progress.bookings.plan == null, "it is forgotten")
 
 

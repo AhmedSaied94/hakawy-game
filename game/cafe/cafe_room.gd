@@ -7,6 +7,10 @@ extends Node3D
 
 const WIDTH := 9.2
 const WALL_HEIGHT := 3.4
+const FRIDGE_AT := Vector3(4.12, 0, -5.8)
+## The middle of the radio, which stands on the fridge, and how large it is.
+const RADIO_AT := FRIDGE_AT + Vector3(0, 2.32, 0.02)
+const RADIO_ZOOM := 0.33
 const DADO_HEIGHT := 1.25
 ## The far end, and how far the room reaches towards the viewer.
 const FRONT := -6.6
@@ -56,6 +60,7 @@ func _init(cafe_floor: CafeFloor, stage: Dictionary, street: Texture2D, is_night
 	_build_counter()
 	_build_coal_corner()
 	_build_old_things()
+	_place_radio()
 	_place_furniture()
 	_hang_lamps()
 	_hang_photos(photos)
@@ -322,14 +327,10 @@ func _build_coal_corner() -> void:
 		add_child(_solid(Furniture.shisha(glass, 0.95).build(), c + Vector3(-0.05, 0.56, i * 0.55 - 0.85), Vector3(0, i * 1.3, 0)))
 
 
-## The radio, the pictures and the clock nobody has moved for years.
+## The pictures and the clock nobody has moved for years.
 func _build_old_things() -> void:
 	var shapes := Shapes.new()
 	var wall := WIDTH / 2.0
-	shapes.box(CafePaint.wood, Vector3(0.34, 0.05, 0.95), Vector3(-wall + 0.17, 1.82, 2.4))
-	shapes.box(CafePaint.dark_wood, Vector3(0.28, 0.44, 0.74), Vector3(-wall + 0.17, 2.07, 2.4))
-	shapes.box(CafePaint.straw, Vector3(0.02, 0.24, 0.4), Vector3(-wall + 0.32, 2.11, 2.26))
-	shapes.cylinder(CafePaint.china, 0.045, 0.045, 0.04, Vector3(-wall + 0.33, 2.12, 2.62), Vector3(0, 0, PI / 2))
 	var frames: Array = [[-1.0, -4.4, CafePaint.teal], [-1.0, -1.2, CafePaint.maroon], [1.0, -3.4, CafePaint.clay], [1.0, 0.6, CafePaint.teal]]
 	for frame: Array in frames:
 		var x: float = (wall - 0.03) * frame[0]
@@ -341,7 +342,7 @@ func _build_old_things() -> void:
 	shapes.box(CafePaint.iron, Vector3(0.02, 0.22, 0.025), Vector3(wall - 0.115, 2.54, 3.0))
 	shapes.box(CafePaint.iron, Vector3(0.02, 0.025, 0.16), Vector3(wall - 0.115, 2.45, 3.07))
 	_grow_plant(shapes, Vector3(-4.2, 0, -5.75))
-	_stand_fridge(shapes, Vector3(4.12, 0, -5.8))
+	_stand_fridge(shapes, FRIDGE_AT)
 	for row in range(1, _floor.tables.size() / 2 + 1):
 		var z := CafeRoom.at(_floor.tables[row * 2 - 2]).z + PLANTS_EVERY / 2.0
 		for side: float in [-1.0, 1.0]:
@@ -371,6 +372,18 @@ func _hang_photos(photos: Array[Texture2D]) -> void:
 
 
 ## An enamelled fridge with round corners, for the cold drinks.
+func _place_radio() -> void:
+	var radio := OldRadio.new()
+	radio.scale = Vector3.ONE * RADIO_ZOOM
+	radio.position = RADIO_AT - Vector3.UP * OldRadio.SIZE.y / 2.0 * RADIO_ZOOM
+	radio.rotation.y = -0.18
+	add_child(radio)
+	var show_what_is_on := func() -> void: radio.is_on = Settings.has_radio
+	show_what_is_on.call()
+	Sounds.radio.changed.connect(show_what_is_on)
+	radio.tree_exiting.connect(Sounds.radio.changed.disconnect.bind(show_what_is_on))
+
+
 func _stand_fridge(shapes: Shapes, foot: Vector3) -> void:
 	shapes.box(CafePaint.enamel, Vector3(0.78, 1.72, 0.74), foot + Vector3(0, 0.96, 0))
 	shapes.cylinder(CafePaint.enamel, 0.37, 0.37, 0.78, foot + Vector3(0, 1.72, 0), Vector3(0, 0, PI / 2), 20)

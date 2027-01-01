@@ -148,9 +148,9 @@ func test_a_second_source_takes_over() -> void:
 
 
 func test_only_secure_addresses_are_used() -> void:
-	is_true(_downloader._is_safe("https://example.com/packs"), "https")
+	is_true(PackDownloader.is_safe("https://example.com/packs"), "https")
 	for address in ["http://example.com/packs", "ftp://example.com", "http://127.0.0.1.example.com/", "file:///etc"]:
-		is_true(not _downloader._is_safe(address), address)
+		is_true(not PackDownloader.is_safe(address), address)
 
 
 func test_junk_in_the_list_is_passed_over() -> void:

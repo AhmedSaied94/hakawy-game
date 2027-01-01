@@ -59,5 +59,5 @@ func _read_people(party: Dictionary) -> void:
 	everyone.id = plan.id
 	everyone.picks.assign(party.picks)
 	Content.prepare_people(PartyStage.who_comes(everyone, Content.all))
-	var night := Content.night(Game.newest_won_night())
+	var night := Content.night(Journey.newest_won_night())
 	Content.prepare_people(CafeCrowd.who_may_come(ShiftSetup.from_party(plan, night, Content.all, Progress.upgrades)))

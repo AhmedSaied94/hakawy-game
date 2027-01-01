@@ -84,13 +84,13 @@ func test_each_place_has_its_music() -> void:
 	is_true(Sounds._theme.stream != null and Sounds._theme.is_processing(), "the theme plays")
 	equal([Sounds._levels.theme, Sounds._levels.radio, Sounds._levels.murmur], [0.0, Sounds.SILENT, Sounds.SILENT], "map:")
 	_hear("shift")
-	Sounds._radio._process(1.0)
-	is_true(Sounds._radio.stream != null and Sounds._radio.is_processing(), "the radio plays")
+	Sounds.radio._process(1.0)
+	is_true(Sounds.radio.stream != null and Sounds.radio.is_processing(), "the radio plays")
 	equal([Sounds._levels.theme, Sounds._levels.radio, Sounds._levels.murmur], [Sounds.SILENT, 0.0, 0.0], "café:")
-	is_true(Sounds._theme.stream_paused and not Sounds._radio.stream_paused, "the theme waits")
+	is_true(Sounds._theme.stream_paused and not Sounds.radio.stream_paused, "the theme waits")
 	for place in ["map", "story"]:
 		_hear(place)
-		is_true(not Sounds._radio.is_processing(), "no new song in the closed café: " + place)
+		is_true(not Sounds.radio.is_processing(), "no new song in the closed café: " + place)
 	is_true(not Sounds._theme.is_processing(), "and none of the map in a story")
 	_hear("map")
 
@@ -128,11 +128,11 @@ func test_everything_steps_aside_for_a_voice() -> void:
 	Sounds.speech._left = 100.0
 	for i in 20:
 		Sounds._process(0.05)
-	equal(Sounds._radio.volume_db, Sounds.ASIDE.radio, "the radio:")
+	equal(Sounds.radio.volume_db, Sounds.ASIDE.radio, "the radio:")
 	Sounds.speech._left = 0.0
 	Sounds.speech._now = null
 	Sounds._process(0.1)
-	is_true(Sounds._radio.volume_db < 0.0, "it comes back slowly")
+	is_true(Sounds.radio.volume_db < 0.0, "it comes back slowly")
 	_hear("map")
 
 

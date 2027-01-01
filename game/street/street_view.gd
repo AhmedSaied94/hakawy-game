@@ -21,7 +21,6 @@ const SWING := 0.05
 const ROUND_TRIP := 18.0
 ## Seconds one owner talks before the other one answers.
 const TURN_TO_TALK := 3.2
-const SKY: Dictionary[float, Color] = {0.0: Color("35505c"), 0.28: Color("7d7a6c"), 0.52: Color("d99a5c"), 0.6: Color("e8b673")}
 
 ## Are the owners there?
 var has_owners := true
@@ -53,7 +52,7 @@ func _ready() -> void:
 	_camera.near = 0.3
 	_camera.far = 60.0
 	_view.add_child(_camera)
-	_shine()
+	_view.add_child(StreetLight.new())
 	_walk()
 
 
@@ -102,16 +101,8 @@ func _add_layer(layer: Control) -> void:
 
 
 func _sky() -> TextureRect:
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array(SKY.keys())
-	gradient.colors = PackedColorArray(SKY.values())
-	var colors := GradientTexture2D.new()
-	colors.gradient = gradient
-	colors.width = 4
-	colors.height = 256
-	colors.fill_to = Vector2(0, 1)
 	var sky := TextureRect.new()
-	sky.texture = colors
+	sky.texture = StreetLight.sky()
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	return sky
 
@@ -161,32 +152,6 @@ func _add(mesh: Mesh, place: Transform3D) -> MeshInstance3D:
 	node.transform = place
 	_view.add_child(node)
 	return node
-
-
-func _shine() -> void:
-	var around := Environment.new()
-	around.background_mode = Environment.BG_COLOR
-	around.background_color = Color(0, 0, 0, 0)
-	around.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	around.ambient_light_color = Color("c9b3b8")
-	around.ambient_light_energy = 0.3
-	# Strong colours grow pale, as on an old photo.
-	around.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	around.tonemap_white = 1.6
-	around.adjustment_enabled = true
-	around.adjustment_saturation = 0.82
-	var holder := WorldEnvironment.new()
-	holder.environment = around
-	_view.add_child(holder)
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color("ffd9ae")
-	sun.light_energy = 0.55
-	sun.shadow_enabled = true
-	sun.shadow_opacity = 0.7
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 30.0
-	sun.look_at_from_position(Vector3(-4.5, 8, 9), Vector3.ZERO)
-	_view.add_child(sun)
 
 
 func _walk() -> void:

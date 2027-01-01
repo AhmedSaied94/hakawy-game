@@ -82,6 +82,13 @@ def jobs(private: Path) -> list[Job]:
     return made
 
 
+def write_names(private: Path) -> None:
+    """What the radio shows while one of these plays: see game/own_songs.gd."""
+    nights = json.loads((private / "nights.json").read_text(encoding="utf-8"))
+    names = {night["k"]: f"{night['song']}، {night['singer']}" for night in nights if night["k"] != MATCH}
+    (HOME / "names.json").write_text(json.dumps(names, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -92,6 +99,7 @@ def main() -> None:
     with ThreadPoolExecutor(WORKERS) as pool:
         for told in pool.map(make, found):
             print(told)
+    write_names(Path(sys.argv[1]) / "private")
     print(f"{len(found)} songs in {HOME}. Keep them on this computer.")
 
 

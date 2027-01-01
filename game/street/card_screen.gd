@@ -41,7 +41,7 @@ static func sum_up(gain: Dictionary) -> String:
 func _show_place() -> void:
 	var content := Content.all
 	if card.is_booking() or not Progress.street.is_open(content, Progress.stars.size()):
-		%Backdrop.texture = Content.place_picture(MapScreen.newest_open_place(), "night")
+		%Backdrop.texture = Content.place_picture(Journey.newest_place(), "night")
 		return
 	var street := StreetView.new()
 	street.has_owners = false

@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/radio/radio_screen.gd" id="main"]
+[ext_resource type="Script" path="res://game/radio/radio_view.gd" id="view"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="worn"]
+[ext_resource type="Script" path="res://ui/old_wall.gd" id="wall"]
+
+[node name="RadioScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("main")
+
+[node name="Wall" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("wall")
+
+[node name="Frame" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Column" type="VBoxContainer" parent="Frame"]
+custom_minimum_size = Vector2(508, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 9
+
+[node name="Top" type="HBoxContainer" parent="Frame/Column"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="Frame/Column/Top"]
+material = ExtResource("worn")
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "راديو القهوة"
+
+[node name="Leave" type="Button" parent="Frame/Column/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "رجوع"
+script = ExtResource("sign")
+
+[node name="Window" type="PanelContainer" parent="Frame/Column"]
+layout_mode = 2
+theme_type_variation = &"SegmentWell"
+
+[node name="View" type="Control" parent="Frame/Column/Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+script = ExtResource("view")
+
+[node name="Now" type="VBoxContainer" parent="Frame/Column"]
+layout_mode = 2
+theme_override_constants/separation = -6
+
+[node name="Name" type="Label" parent="Frame/Column/Now"]
+unique_name_in_owner = true
+material = ExtResource("worn")
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Status" type="Label" parent="Frame/Column/Now"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="Frame/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Before" type="Button" parent="Frame/Column/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"IvoryKey"
+text = "اللي قبلها"
+script = ExtResource("sign")
+
+[node name="Power" type="Button" parent="Frame/Column/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"IvoryKey"
+text = "اقفل"
+script = ExtResource("sign")
+
+[node name="After" type="Button" parent="Frame/Column/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"IvoryKey"
+text = "اللي بعدها"
+script = ExtResource("sign")
+
+[node name="Loudness" type="HBoxContainer" parent="Frame/Column"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Word" type="Label" parent="Frame/Column/Loudness"]
+layout_mode = 2
+text = "الصوت"
+
+[node name="Volume" type="HSlider" parent="Frame/Column/Loudness"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+accessibility_name = "صوت الراديو"
+max_value = 1.0
+step = 0.01
+
+[node name="Message" type="Label" parent="Frame/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"StrongLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Frame/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Frame/Column/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7

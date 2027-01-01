@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/home/top_bar.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/icons/coin.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/icons/star.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/icons/gear.png" id="4"]
+
+[node name="TopBar" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 10
+script = ExtResource("1")
+
+[node name="MoneyPill" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"MoneyPill"
+
+[node name="Row" type="HBoxContainer" parent="MoneyPill"]
+layout_mode = 2
+
+[node name="Coin" type="TextureRect" parent="MoneyPill/Row"]
+texture_filter = 4
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Money" type="Label" parent="MoneyPill/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Money"
+
+[node name="StarPill" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"MoneyPill"
+
+[node name="Row" type="HBoxContainer" parent="StarPill"]
+layout_mode = 2
+
+[node name="Star" type="TextureRect" parent="StarPill/Row"]
+texture_filter = 4
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stars" type="Label" parent="StarPill/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Money"
+
+[node name="Space" type="Control" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Settings" type="TextureButton" parent="."]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+accessibility_name = "الإعدادات"
+texture_normal = ExtResource("4")
+ignore_texture_size = true
+stretch_mode = 5

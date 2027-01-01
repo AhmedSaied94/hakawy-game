@@ -1,233 +1,118 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/map_screen.gd" id="1"]
-[ext_resource type="Texture2D" path="res://art/icons/coin.png" id="2"]
-[ext_resource type="Texture2D" path="res://art/icons/star.png" id="3"]
-[ext_resource type="Script" path="res://ui/sign_button.gd" id="4"]
-[ext_resource type="Material" path="res://ui/worn_paint.tres" id="5"]
-[ext_resource type="Texture2D" path="res://art/icons/shop.png" id="6"]
-[ext_resource type="Texture2D" path="res://art/icons/gear.png" id="7"]
-[ext_resource type="Script" path="res://game/street/share_bar.gd" id="street_bar"]
+[ext_resource type="Script" path="res://game/map_screen.gd" id="main"]
+[ext_resource type="Script" path="res://game/way/way_view.gd" id="view"]
+[ext_resource type="PackedScene" path="res://game/home/top_bar.tscn" id="top"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Script" path="res://game/home/news_tag.gd" id="news"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="worn"]
+[ext_resource type="Texture2D" path="res://art/icons/shop.png" id="shop"]
+[ext_resource type="Texture2D" path="res://art/icons/street.png" id="street"]
+[ext_resource type="Texture2D" path="res://art/icons/home.png" id="home"]
+[ext_resource type="PackedScene" path="res://game/night_row.tscn" id="night"]
 
-[node name="MapScreen" type="MarginContainer"]
+[node name="MapScreen" type="Control"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+script = ExtResource("main")
+
+[node name="View" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("view")
+
+[node name="Play" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(112, 54)
+layout_mode = 0
+theme_override_font_sizes/font_size = 27
+text = "العب"
+script = ExtResource("sign")
+
+[node name="Frame" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 18
+theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 14
-script = ExtResource("1")
 
-[node name="Column" type="VBoxContainer" parent="."]
+[node name="Column" type="VBoxContainer" parent="Frame"]
+custom_minimum_size = Vector2(508, 0)
 layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Top" type="HBoxContainer" parent="Column"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="MoneyPill" type="PanelContainer" parent="Column/Top"]
-layout_mode = 2
-theme_type_variation = &"MoneyPill"
-
-[node name="Row" type="HBoxContainer" parent="Column/Top/MoneyPill"]
-layout_mode = 2
-
-[node name="Coin" type="TextureRect" parent="Column/Top/MoneyPill/Row"]
-texture_filter = 4
-custom_minimum_size = Vector2(30, 30)
-layout_mode = 2
-texture = ExtResource("2")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Money" type="Label" parent="Column/Top/MoneyPill/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"Money"
-
-[node name="Space" type="Control" parent="Column/Top"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Shop" type="Button" parent="Column/Top"]
-unique_name_in_owner = true
-texture_filter = 4
-layout_mode = 2
-theme_type_variation = &"BuyButton"
-theme_override_constants/icon_max_width = 34
-text = "الدكان"
-icon = ExtResource("6")
-script = ExtResource("4")
-
-[node name="News" type="Label" parent="Column/Top/Shop"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 0
-offset_left = -6.0
-offset_top = -12.0
+size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"NewsTag"
+theme_override_constants/separation = 9
 
-[node name="Space2" type="Control" parent="Column/Top"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="StarPill" type="PanelContainer" parent="Column/Top"]
-layout_mode = 2
-theme_type_variation = &"MoneyPill"
-
-[node name="Row" type="HBoxContainer" parent="Column/Top/StarPill"]
-layout_mode = 2
-
-[node name="Star" type="TextureRect" parent="Column/Top/StarPill/Row"]
-texture_filter = 4
-custom_minimum_size = Vector2(30, 30)
-layout_mode = 2
-texture = ExtResource("3")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Stars" type="Label" parent="Column/Top/StarPill/Row"]
+[node name="Top" parent="Frame/Column" instance=ExtResource("top")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Money"
 
-[node name="Settings" type="TextureButton" parent="Column/Top"]
-unique_name_in_owner = true
-texture_filter = 4
-custom_minimum_size = Vector2(46, 46)
-layout_mode = 2
-size_flags_vertical = 4
-accessibility_name = "الإعدادات"
-texture_normal = ExtResource("7")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Street" type="Button" parent="Column"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_type_variation = &"PutButton"
-script = ExtResource("4")
-
-[node name="Row" type="HBoxContainer" parent="Column/Street"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_right = -18.0
-offset_bottom = -4.0
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Name" type="Label" parent="Column/Street/Row"]
-layout_mode = 2
-theme_type_variation = &"Money"
-text = "الشارع"
-
-[node name="StreetBar" type="Control" parent="Column/Street/Row"]
+[node name="Page" type="PanelContainer" parent="Frame/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-script = ExtResource("street_bar")
+theme_type_variation = &"BoardRow"
 
-[node name="StreetPart" type="Label" parent="Column/Street/Row"]
-unique_name_in_owner = true
+[node name="Lines" type="VBoxContainer" parent="Frame/Column/Page"]
 layout_mode = 2
-theme_type_variation = &"StrongLabel"
+theme_override_constants/separation = 4
 
-[node name="Party" type="Button" parent="Column"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_type_variation = &"BuyButton"
-script = ExtResource("4")
-
-[node name="Row" type="HBoxContainer" parent="Column/Party"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_right = -18.0
-offset_bottom = -4.0
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="PartyName" type="Label" parent="Column/Party/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"PaperHeading"
-text_overrun_behavior = 3
-
-[node name="PartyState" type="Label" parent="Column/Party/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PaperHeading"
-
-[node name="Page" type="HBoxContainer" parent="Column"]
+[node name="Row" type="HBoxContainer" parent="Frame/Column/Page/Lines"]
 layout_mode = 2
 
-[node name="Previous" type="Button" parent="Column/Page"]
+[node name="Previous" type="Button" parent="Frame/Column/Page/Lines/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 48)
+custom_minimum_size = Vector2(84, 52)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"BuyButton"
 text = "قبلها"
-script = ExtResource("4")
+script = ExtResource("sign")
 
-[node name="Names" type="VBoxContainer" parent="Column/Page"]
+[node name="Names" type="VBoxContainer" parent="Frame/Column/Page/Lines/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = -8
 
-[node name="Place" type="Label" parent="Column/Page/Names"]
+[node name="Place" type="Label" parent="Frame/Column/Page/Lines/Row/Names"]
 unique_name_in_owner = true
-material = ExtResource("5")
+material = ExtResource("worn")
 layout_mode = 2
 theme_type_variation = &"Heading"
 horizontal_alignment = 1
 
-[node name="Area" type="Label" parent="Column/Page/Names"]
+[node name="Area" type="Label" parent="Frame/Column/Page/Lines/Row/Names"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Next" type="Button" parent="Column/Page"]
+[node name="Next" type="Button" parent="Frame/Column/Page/Lines/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 48)
+custom_minimum_size = Vector2(84, 52)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"BuyButton"
 text = "بعدها"
-script = ExtResource("4")
+script = ExtResource("sign")
 
-[node name="Scroll" type="ScrollContainer" parent="Column"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Nights" type="VBoxContainer" parent="Column/Scroll"]
+[node name="Status" type="Label" parent="Frame/Column/Page/Lines"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 9
-
-[node name="Status" type="Label" parent="Column"]
-unique_name_in_owner = true
+visible = false
 layout_mode = 2
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="Download" type="ProgressBar" parent="Column"]
+[node name="Download" type="ProgressBar" parent="Frame/Column/Page/Lines"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 10)
@@ -235,3 +120,90 @@ layout_mode = 2
 max_value = 1.0
 step = 0.0
 show_percentage = false
+
+[node name="Space" type="Control" parent="Frame/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Locked" type="PanelContainer" parent="Frame/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"PaperCard"
+
+[node name="Key" type="Label" parent="Frame/Column/Locked"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PaperHeading"
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Card" parent="Frame/Column" instance=ExtResource("night")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Dock" type="HBoxContainer" parent="Frame/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Home" type="Button" parent="Frame/Column/Dock"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+theme_override_constants/icon_max_width = 54
+text = "القهوة"
+icon = ExtResource("home")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("sign")
+
+[node name="Shop" type="Button" parent="Frame/Column/Dock"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+theme_override_constants/icon_max_width = 54
+text = "الدكان"
+icon = ExtResource("shop")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("sign")
+
+[node name="News" type="Label" parent="Frame/Column/Dock/Shop"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = -4.0
+offset_top = -13.0
+script = ExtResource("news")
+about = 0
+
+[node name="Street" type="Button" parent="Frame/Column/Dock"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+theme_override_constants/icon_max_width = 54
+text = "الشارع"
+icon = ExtResource("street")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("sign")
+
+[node name="News" type="Label" parent="Frame/Column/Dock/Street"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = -4.0
+offset_top = -13.0
+script = ExtResource("news")
+about = 1

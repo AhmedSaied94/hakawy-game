@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/pause_screen.gd" id="main"]
 [ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
 [ext_resource type="Script" path="res://ui/wall_switch.gd" id="switch"]
+[ext_resource type="Texture2D" path="res://art/icons/radio.png" id="radio"]
 [ext_resource type="Material" path="res://ui/worn_paint.tres" id="worn"]
 
 [node name="PauseScreen" type="Control"]
@@ -73,6 +74,16 @@ script = ExtResource("switch")
 layout_mode = 2
 text = "الاهتزاز"
 script = ExtResource("switch")
+
+[node name="Radio" type="Button" parent="Middle/Panel/Column"]
+unique_name_in_owner = true
+texture_filter = 4
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+theme_override_constants/icon_max_width = 34
+text = "راديو القهوة"
+icon = ExtResource("radio")
+script = ExtResource("sign")
 
 [node name="Resume" type="Button" parent="Middle/Panel/Column"]
 unique_name_in_owner = true

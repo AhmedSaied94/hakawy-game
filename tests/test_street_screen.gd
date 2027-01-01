@@ -37,25 +37,28 @@ func _press(screen: TalkScreen, number := 0) -> void:
 
 
 func _game() -> Game:
+	# The shutter is up already.
+	HomeScreen._was_opened = true
 	var game: Game = load("res://game/game.tscn").instantiate()
 	add_child(game)
 	return game
 
 
-func test_the_map_leads_to_the_street_once_he_is_there() -> void:
+func test_there_is_a_way_to_the_street_once_he_is_there() -> void:
 	for pair: Array in [[6, false], [7, true]]:
 		Progress.stars.clear()
 		_win(pair[0])
-		var map: MapScreen = load("res://game/map_screen.tscn").instantiate()
-		add_child(map)
-		equal(map.get_node("%Street").visible, pair[1], "after %d nights:" % pair[0])
-		map.free()
+		for path: String in ["res://game/home/home_screen.tscn", "res://game/map_screen.tscn"]:
+			var screen: Control = load(path).instantiate()
+			add_child(screen)
+			equal(screen.get_node("%Street").visible, pair[1], "%s after %d nights:" % [screen.name, pair[0]])
+			screen.free()
 
 
 func test_he_introduces_himself_and_then_the_street_opens() -> void:
 	_win(7)
 	var game := _game()
-	is_true(game._screen is CardScreen, "before the map he comes in")
+	is_true(game._screen is CardScreen, "he comes in first")
 	var screen: CardScreen = game._screen
 	equal(screen.card.key, "move/arrival")
 	screen._decide()
@@ -64,7 +67,7 @@ func test_he_introduces_himself_and_then_the_street_opens() -> void:
 	_press(screen)
 	is_true(game._screen is StreetScreen, "then the player sees what it is about")
 	(game._screen as StreetScreen).left.emit()
-	is_true(game._screen is MapScreen, "and gets to the map")
+	is_true(game._screen is HomeScreen, "and gets home")
 
 
 func test_all_lines_are_read_before_the_choice() -> void:
@@ -191,7 +194,9 @@ func test_the_back_button_leads_out_of_the_street() -> void:
 	_win(7)
 	Progress.street.last_card = 0
 	var game := _game()
-	is_true(game._screen is MapScreen, "one card an evening")
-	game.show_street()
-	game.go_back()
-	is_true(game._screen is MapScreen, "back on the map")
+	is_true(game._screen is HomeScreen, "one card an evening")
+	for place: Array in [[game.show_home, HomeScreen], [game.show_map, MapScreen]]:
+		place[0].call()
+		game.show_street()
+		game.go_back()
+		is_true(is_instance_of(game._screen, place[1]), "back where the player was")

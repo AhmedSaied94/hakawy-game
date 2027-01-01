@@ -130,15 +130,16 @@ func _read(files: PackFiles, own: PackContent, before: PackContent) -> void:
 		_check_move(own.moves[key], key)
 	if own.moves.size() > MOST_MOVES:
 		_problem("moves", "at most %d in one pack" % MOST_MOVES)
-	_check_parties(own, before)
+	for checker: PieceChecker in [PartyChecker.new(), LandChecker.new()]:
+		checker.read(own, before)
+		_take_over(checker)
 	if own.things.size() > MOST_THINGS or hung.size() > MOST_HUNG:
 		_problem("things", "at most %d, with %d pictures, in one pack" % [MOST_THINGS, MOST_HUNG])
 	_check_pictures(files, own)
 
 
-func _check_parties(own: PackContent, before: PackContent) -> void:
-	var checker := PartyChecker.new()
-	checker.read(own, before)
+## What another checker found belongs to the whole pack.
+func _take_over(checker: PieceChecker) -> void:
 	problems.append_array(checker.problems)
 	level = maxi(level, checker.level)
 	hung.merge(checker.hung)

@@ -5,6 +5,7 @@ const TABLE_HEIGHT := 0.86
 const TABLE_RADIUS := 0.56
 const SEAT_HEIGHT := 0.55
 ## What a drink is served in, if the pack does not say.
+const TEA := Color("a8380e")
 const USUAL_CUP := "glass"
 const HOT_CUPS: PackedStringArray = ["glass", "cup", "mug", "plate"]
 
@@ -24,6 +25,18 @@ static func tray() -> Mesh:
 	shapes.lathe(CafePaint.copper, [Vector2(0.33, 0.01), Vector2(0.36, 0.045), Vector2(0.34, 0.045), Vector2(0.32, 0.016)],
 		Vector3.ZERO, 1.0, 26)
 	return shapes.build()
+
+
+## A tray with [param glasses] of tea on it.
+static func tray_of_tea(glasses := 3) -> Node3D:
+	var node := MeshInstance3D.new()
+	node.mesh = tray()
+	for i in glasses:
+		var glass := MeshInstance3D.new()
+		glass.mesh = drink(USUAL_CUP, TEA)
+		glass.position = Vector3(0, 0.02, 0) + Vector3(0.17, 0, 0).rotated(Vector3.UP, TAU * i / glasses)
+		node.add_child(glass)
+	return node
 
 
 ## Steam or smoke that rises from a point. [param size] is the width of a puff in metres.

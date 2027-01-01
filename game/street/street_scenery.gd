@@ -10,7 +10,6 @@ const PAVEMENT := Vector3(5.6, 0.12, 4.4)
 static var _far := _paint(Color("8d6f5c"))
 static var _farther := _paint(Color("a98468"))
 static var _pavement := _paint(Color("9a8a74"))
-static var _blue_plaster := _paint(Color("8fa3a0"))
 
 
 ## The house and the pavement of one café. [param side] is 1 on the right and -1 on the left.
@@ -19,7 +18,7 @@ static func house(side: float) -> ArrayMesh:
 	shapes.box(_pavement, PAVEMENT, Vector3(0, -0.06, PAVEMENT.z / 2.0 - 0.7))
 	# The kerb ends where it meets the other one.
 	shapes.box(CafePaint.marble, Vector3(4.5, 0.13, 0.1), Vector3(0.55 * side, -0.06, 3.72))
-	shapes.box(CafePaint.plaster if side > 0.0 else _blue_plaster, HOUSE, Vector3(0, HOUSE.y / 2.0, HOUSE_FRONT - HOUSE.z / 2.0))
+	shapes.box(CafePaint.plaster if side > 0.0 else CafePaint.blue_plaster, HOUSE, Vector3(0, HOUSE.y / 2.0, HOUSE_FRONT - HOUSE.z / 2.0))
 	for x: float in [-WINDOWS_AT.x, WINDOWS_AT.x]:
 		_add_window(shapes, Vector3(x, WINDOWS_AT.y, HOUSE_FRONT))
 	return shapes.build()
@@ -35,6 +34,34 @@ static func beyond() -> ArrayMesh:
 	_add_minaret(shapes, Vector3(0.12, 0, -14))
 	_add_lamp(shapes, Vector3(-1, 0, -4), 1.0)
 	_add_lamp(shapes, Vector3(1.05, 0, -5.5), -1.0)
+	return shapes.build()
+
+
+## The street in front of the player's café alone.
+static func home_ground() -> ArrayMesh:
+	var shapes := Shapes.new()
+	shapes.box(CafePaint.asphalt, Vector3(60, 0.1, 40), Vector3(0, -0.08, 0))
+	shapes.box(_pavement, Vector3(60, 0.12, 5.6), Vector3(0, -0.04, 2.1))
+	shapes.box(CafePaint.marble, Vector3(60, 0.14, 0.12), Vector3(0, -0.04, 4.95))
+	return shapes.build()
+
+
+## The house over the player's café, with room for the name of the game.
+static func tall_front() -> ArrayMesh:
+	var shapes := Shapes.new()
+	shapes.box(CafePaint.plaster, Vector3(4.7, 7.6, 1), Vector3(0, 3.8, -0.68))
+	shapes.box(CafePaint.wood, Vector3(4.9, 0.14, 1.3), Vector3(0, 7.6, -0.6))
+	return shapes.build()
+
+
+## A small table with a white cloth.
+static func radio_table() -> ArrayMesh:
+	var shapes := Shapes.new()
+	shapes.box(CafePaint.dark_wood, Vector3(0.94, 0.04, 0.5), Vector3(0, 0.45, 0))
+	shapes.box(CafePaint.cream, Vector3(0.7, 0.01, 0.52), Vector3(0, 0.472, 0))
+	for x: float in [-0.41, 0.41]:
+		for z: float in [-0.19, 0.19]:
+			shapes.cylinder(CafePaint.dark_wood, 0.022, 0.016, 0.45, Vector3(x, 0.225, z), Vector3.ZERO, 8)
 	return shapes.build()
 
 

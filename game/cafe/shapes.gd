@@ -105,11 +105,14 @@ func pipe(material: Material, points: PackedVector3Array, radius: float, at := V
 
 
 func add(material: Material, mesh: Mesh, at: Vector3, turn := Vector3.ZERO, stretch := Vector3.ONE) -> Shapes:
-	if not _tools.has(material):
-		_tools[material] = SurfaceTool.new()
-		_tools[material].begin(Mesh.PRIMITIVE_TRIANGLES)
-	_tools[material].append_from(mesh, 0, frame * Transform3D(Basis.from_euler(turn) * Basis.from_scale(stretch), at))
+	_tool_of(material).append_from(mesh, 0, frame * Transform3D(Basis.from_euler(turn) * Basis.from_scale(stretch), at))
 	return self
+
+
+## Takes in something that is built already, such as one palm of many.
+func add_built(built: ArrayMesh, place: Transform3D) -> void:
+	for surface in built.get_surface_count():
+		_tool_of(built.surface_get_material(surface)).append_from(built, surface, frame * place)
 
 
 func build() -> ArrayMesh:
@@ -118,6 +121,13 @@ func build() -> ArrayMesh:
 		_tools[material].set_material(material)
 		_tools[material].commit(mesh)
 	return mesh
+
+
+func _tool_of(material: Material) -> SurfaceTool:
+	if not _tools.has(material):
+		_tools[material] = SurfaceTool.new()
+		_tools[material].begin(Mesh.PRIMITIVE_TRIANGLES)
+	return _tools[material]
 
 
 ## Joins rows of points into a skin.

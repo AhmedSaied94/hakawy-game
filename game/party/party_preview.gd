@@ -19,7 +19,7 @@ func _init() -> void:
 
 
 func show_party(plan: PartyPlan) -> void:
-	show_stage(Progress.upgrades.get(Progress.CAFE, 0), Content.place_picture(MapScreen.newest_open_place(), "night"))
+	show_stage(Progress.upgrades.get(Progress.CAFE, 0), Content.place_picture(Journey.newest_place(), "night"))
 	if _stage_of_party:
 		_stage_of_party.queue_free()
 	_stage_of_party = PartyStage.new(plan, Content.all)

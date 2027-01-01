@@ -6,8 +6,10 @@ extends Control
 ## and holds the order bubbles.
 
 signal table_tapped(table: int)
+signal radio_tapped
 
 const TAP_REACH := 84.0
+const RADIO_REACH := 46.0
 ## How much is seen from side to side on a phone, in degrees.
 const SEEN_WIDTH := 33.4
 ## On anything wider than this the whole length of the room stays in view instead.
@@ -255,6 +257,8 @@ func _gui_input(event: InputEvent) -> void:
 			nearest = table
 	if nearest >= 0:
 		table_tapped.emit(nearest)
+	elif event.position.distance_to(to_view(CafeRoom.RADIO_AT)) < RADIO_REACH:
+		radio_tapped.emit()
 
 
 func _fit() -> void:

@@ -15,7 +15,11 @@ const PLACES: Dictionary[String, Dictionary] = {
 	"story": {"theme": SILENT, "radio": SILENT, "stage": SILENT, "murmur": -8.0},
 	"shift": {"theme": SILENT, "radio": 0.0, "stage": 0.0, "murmur": 0.0},
 	"pause": {"theme": SILENT, "radio": -10.0, "stage": -10.0, "murmur": -14.0},
+	# In front of the radio itself.
+	"radio": {"theme": SILENT, "radio": RADIO_ALONE, "stage": SILENT, "murmur": SILENT},
 }
+## Where a radio the player turned on is heard instead of the theme, nobody talks over it.
+const RADIO_ALONE := 5.0
 const SILENT := -60.0
 ## Decibels in a second, when the place changes.
 const FADE := 55.0
@@ -41,7 +45,11 @@ const SAME_SOUND_GAP := 0.07
 ## Nothing sounds exactly the same twice. Music and voices do.
 const PITCH_SPREAD := 0.04
 
+## These belong to the café. Going somewhere else closes it.
+const CAFE: PackedStringArray = ["shift", "pause", "radio"]
+
 var speech := Speech.new()
+var radio := Radio.new()
 ## The radio needs electricity.
 var has_power := true
 
@@ -51,7 +59,6 @@ var _heard: Dictionary[String, float] = {}
 var _clock := 0.0
 var _held := AudioStreamPlayer.new()
 var _theme := Playlist.new()
-var _radio := Playlist.new()
 var _stage := AudioStreamPlayer.new()
 var _is_performing := false
 var _murmur := AudioStreamPlayer.new()
@@ -69,27 +76,29 @@ func _ready() -> void:
 	_add(_held, &"Sounds")
 	_add(_murmur, &"Sounds")
 	_add(_theme, &"Music")
-	_add(_radio, &"Music")
+	_add(radio, &"Music")
 	_add(_stage, &"Music")
 	add_child(speech)
 	_stage.finished.connect(_play_again)
 	# Nothing plays before the game asks for it: tools and tests start this file too.
 	_theme.set_process(false)
-	_radio.set_process(false)
+	radio.set_process(false)
+	radio.changed.connect(_let_music_in)
 	_theme.tune(OwnSongs.instead_of(THEME, "theme"), REST_OF_THEME)
+	radio.open(OwnSongs.instead_of(RADIO, "radio"), REST_OF_RADIO)
 	get_tree().node_added.connect(_listen_to)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_aside = move_toward(_aside, 1.0 if speech.is_talking() else 0.0, delta * (ASIDE_DOWN if speech.is_talking() else ASIDE_UP))
+	var is_talking := speech.is_talking() and not speech.is_held
+	_aside = move_toward(_aside, 1.0 if is_talking else 0.0, delta * (ASIDE_DOWN if is_talking else ASIDE_UP))
 	for layer: String in _levels:
-		var wanted: float = PLACES[_place][layer] if layer != _silent_layer() else SILENT
 		if layer == "radio" and not has_power:
 			# It does not fade when the fuse blows.
 			_levels.radio = SILENT
 		else:
-			_levels[layer] = move_toward(_levels[layer], wanted, FADE * delta)
+			_levels[layer] = move_toward(_levels[layer], _level_here(layer), FADE * delta)
 		_set_level(layer)
 
 
@@ -120,22 +129,38 @@ func let_go() -> void:
 
 ## Brings everything to what suits this part of the game: see [constant PLACES].
 func go_to(place: String) -> void:
-	speech.is_held = place == "pause"
-	if place != "pause" and place != "shift":
-		speech.hush()
-		_radio.stop()
-		stop_performing()
-	# No new song starts where it would not be heard.
-	_theme.set_process(PLACES[place].theme > SILENT)
-	_radio.set_process(PLACES[place].radio > SILENT)
 	_place = place
+	speech.is_held = place in ["pause", "radio"]
+	if place not in CAFE:
+		speech.hush()
+		stop_performing()
+		radio.end_party()
+		if not radio.is_everywhere():
+			radio.stop()
+	_let_music_in()
+
+
+## No new song starts where it would not be heard.
+func _let_music_in() -> void:
+	_theme.set_process(_level_here("theme") > SILENT)
+	radio.set_process(_level_here("radio") > SILENT)
+
+
+## The volume of a layer in this part of the game.
+func _level_here(layer: String) -> float:
+	var here := PLACES[_place]
+	if layer == _silent_layer():
+		return SILENT
+	if here.theme > SILENT and radio.is_everywhere() and layer != "murmur":
+		return here.theme + RADIO_ALONE if layer == "radio" else SILENT
+	return here[layer]
 
 
 ## The night belongs to whoever booked it: their song instead of the radio, or nothing if they
 ## have none.
 func open_party(song: AudioStream) -> void:
 	open_cafe(true, true)
-	_radio.tune([song] if song else [], REST_OF_PARTY)
+	radio.open_party(song, REST_OF_PARTY)
 
 
 ## Somebody plays in the café until [method stop_performing]. The radio waits.
@@ -168,9 +193,9 @@ func _silent_layer() -> String:
 func open_cafe(is_night: bool, is_party: bool) -> void:
 	has_power = true
 	if is_party:
-		_radio.tune(OwnSongs.instead_of(PARTY, "radio_party"), REST_OF_PARTY)
+		radio.open(OwnSongs.instead_of(PARTY, "radio_party"), REST_OF_PARTY)
 	else:
-		_radio.tune(OwnSongs.instead_of(RADIO, "radio"), REST_OF_RADIO)
+		radio.open(OwnSongs.instead_of(RADIO, "radio"), REST_OF_RADIO)
 	var crowd: AudioStreamOggVorbis = load(FOLDER % ("murmur_night" if is_night else "murmur_day"))
 	crowd.loop = true
 	if _murmur.stream != crowd:
@@ -179,10 +204,15 @@ func open_cafe(is_night: bool, is_party: bool) -> void:
 
 
 func _set_level(layer: String) -> void:
-	var player: AudioStreamPlayer = {"theme": _theme, "radio": _radio, "stage": _stage, "murmur": _murmur}[layer]
+	var player: AudioStreamPlayer = {"theme": _theme, "radio": radio, "stage": _stage, "murmur": _murmur}[layer]
 	player.volume_db = _levels[layer] + ASIDE[layer] * _aside
 	# A song waits where it was while nobody can hear it.
 	player.stream_paused = _levels[layer] <= SILENT
+	if layer == "radio":
+		player.volume_db += radio.loudness()
+		# A station goes on meanwhile.
+		radio.live.volume_db = player.volume_db
+		radio.live.is_heard = _levels[layer] > SILENT and radio.can_be_heard()
 
 
 func _add(player: AudioStreamPlayer, bus: StringName) -> AudioStreamPlayer:

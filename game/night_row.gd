@@ -1,7 +1,7 @@
 class_name NightRow
 extends PanelContainer
-## One night on the map: its number, name, stars, what it brings to the shop, and the button
-## that opens it.
+## One night of the map: its number, name, stars, what it brings to the shop, and the button that
+## opens it.
 
 signal chosen
 
@@ -10,6 +10,9 @@ const STAR_OFF := preload("res://art/icons/star_off.png")
 const PRIZE_SIZE := 34.0
 ## What is still far away is only a shadow.
 const DIMMED := Color(1, 1, 1, 0.45)
+
+## Off where something else opens the night.
+var has_button := true
 
 @onready var _number: Label = %Number
 @onready var _title: Label = %Title
@@ -30,7 +33,7 @@ func show_night(number: int, night: Dictionary, prizes: Array[Texture2D] = []) -
 	theme_type_variation = &"BoardRow" if is_open else &"LockedRow"
 	_number.text = str(number)
 	_title.text = night.title
-	_play.visible = is_open
+	_play.visible = is_open and has_button
 	_play.text = "تاني" if best else "يلا"
 	_stars.visible = best > 0
 	for i in _stars.get_child_count():
@@ -42,6 +45,8 @@ func show_night(number: int, night: Dictionary, prizes: Array[Texture2D] = []) -
 		_detail.text = "خلّص الليلة اللي قبلها"
 	_prizes.visible = best == 0 and not prizes.is_empty()
 	_prizes.modulate = Color.WHITE if is_open else DIMMED
+	for old in _prizes.get_children():
+		old.queue_free()
 	for prize in prizes:
 		_prizes.add_child(picture_of(prize, PRIZE_SIZE))
 

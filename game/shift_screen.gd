@@ -10,6 +10,7 @@ const POUR := preload("res://game/panels/pour_panel.tscn")
 const DRUM := preload("res://game/panels/drum_panel.tscn")
 const RESULT := preload("res://game/panels/result_panel.tscn")
 const PAUSE := preload("res://game/pause_screen.tscn")
+const RADIO := preload("res://game/radio/radio_screen.tscn")
 ## The night goes on slowly while the player counts the change. Other panels stop it.
 const PACE_AT_THE_TILL := 0.3
 ## A slow frame must not jump over anything.
@@ -48,6 +49,9 @@ var _shift: Shift
 var _sounds: ShiftSounds
 var _panel: Control
 var _pause: PauseScreen
+var _radio: RadioScreen
+## Was the night paused before the radio was opened?
+var _was_paused := false
 ## The night stands still until the player did what the teacher shows.
 var _is_lesson := false
 ## Orders that wait for the player to pour them.
@@ -85,6 +89,7 @@ func _ready() -> void:
 	_rail.shift = _shift
 	_mood.kind = _weather()
 	_cafe.table_tapped.connect(_tap)
+	_cafe.radio_tapped.connect(_open_radio)
 	_event.pressed.connect(_deal_with_event)
 	_drum.pressed.connect(_open_drum)
 	%Pause.pressed.connect(pause)
@@ -112,6 +117,7 @@ func pause() -> void:
 		return
 	_pause = PAUSE.instantiate()
 	_pause.goal = _shift.setup.goal_sentence()
+	_pause.has_radio = plan == null
 	# The glass must not fill and the drum must not go on behind it.
 	_let_go_on(Node.PROCESS_MODE_DISABLED)
 	add_child(_pause)
@@ -119,11 +125,38 @@ func pause() -> void:
 	_pause.resumed.connect(_resume)
 	_pause.again.connect(again.emit)
 	_pause.left.connect(left.emit)
+	_pause.radio_opened.connect(_open_radio)
+
+
+## The night waits while the player looks for something on the radio.
+func _open_radio() -> void:
+	# At a big night the radio is silent.
+	if plan or _radio:
+		return
+	_was_paused = _pause != null
+	pause()
+	if _pause == null:
+		return
+	_radio = RADIO.instantiate()
+	add_child(_radio)
+	Sounds.go_to("radio")
+	_radio.left.connect(_close_radio)
+
+
+func _close_radio() -> void:
+	_radio.queue_free()
+	_radio = null
+	if _was_paused:
+		Sounds.go_to("pause")
+	else:
+		_resume()
 
 
 ## The back button of the phone.
 func go_back() -> void:
-	if _pause:
+	if _radio:
+		_close_radio()
+	elif _pause:
 		_resume()
 	elif _shift.result:
 		left.emit()

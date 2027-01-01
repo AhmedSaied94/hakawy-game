@@ -1,7 +1,7 @@
 class_name PieceChecker
 extends RefCounted
 ## What every checker of a pack needs: numbers, texts, names, lines that are spoken, and things
-## made of simple pieces. See [PackChecker] and [PartyChecker].
+## made of simple pieces. See [PackChecker], [PartyChecker] and [LandChecker].
 
 const THING_KEYS: PackedStringArray = ["at", "turn", "by_counter", "parts", "moving"]
 const MOVING_KEYS: PackedStringArray = ["motion", "size", "seconds", "at", "parts"]
@@ -32,6 +32,11 @@ var hung: Dictionary[String, bool] = {}
 ## Names the pack may use: its own and those of the packs before it.
 var _people: Dictionary = {}
 var _knows_names := false
+
+
+## Checks what a pack brings. [param before] holds what the packs before it bring, or null.
+func read(_own: PackContent, _before: PackContent) -> void:
+	pass
 
 
 func _check_talk(talk: Variant, where: String) -> void:

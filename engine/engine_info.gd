@@ -42,6 +42,8 @@ const FEATURES: Dictionary[String, int] = {
 	"grip.left": 5, "grip.right": 5, "grip.mouth": 5, "grip.belly": 5, "grip.high": 5,
 	"pose.none": 5, "pose.chat": 5, "pose.talk": 5, "pose.clap": 5, "pose.hip": 5, "pose.call": 5, "pose.drum": 5, "pose.dance": 5,
 	"pose.sing": 5, "pose.blow": 5, "pose.cheer": 5,
+	"part.sights": 5, "part.lands": 5, "part.stations": 5, "ground.street": 5, "ground.sand": 5, "ground.field": 5,
+	"paint.stone": 5, "paint.dark_stone": 5, "paint.sand_plaster": 5, "paint.rose_plaster": 5, "paint.grass": 5, "paint.coal": 5,
 }
 
 
