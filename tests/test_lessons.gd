@@ -14,6 +14,8 @@ func _enter_tree() -> void:
 	_screen.night = Content.night("cairo-01")
 	add_child(_screen)
 	_screen.set_process(false)
+	# The same guests every time. Some others are so slow that the lights go out before they pay.
+	_screen._shift._random.seed = 1
 
 
 func _exit_tree() -> void:
