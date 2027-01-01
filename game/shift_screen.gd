@@ -67,6 +67,7 @@ var _drum_is_due := false
 
 func _ready() -> void:
 	var setup := ShiftSetup.from_night(night, choice, Content.all, Progress.losses.get(night.id, 0), Progress.upgrades)
+	setup.put_away(Progress.hidden.keys())
 	_shift = Shift.new(setup)
 	_cafe.open(_shift, Content.place_picture(night.place, night.time), night.time == "night", Progress.photos(Content))
 	_rail.shift = _shift

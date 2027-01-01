@@ -42,13 +42,27 @@ func plane(material: Material, size: Vector2, at: Vector3, turn := Vector3.ZERO)
 	return add(material, mesh, at, turn)
 
 
-## Turns a profile of (radius, height) points around the upright axis, like a potter does.
-func lathe(material: Material, profile: PackedVector2Array, at := Vector3.ZERO, zoom := 1.0, sides := SMOOTH) -> Shapes:
+## The soft line that [method lathe] makes out of a few points.
+static func turned_line(profile: PackedVector2Array) -> PackedVector2Array:
 	var curve := Curve2D.new()
 	for i in profile.size():
 		var slope := (profile[mini(i + 1, profile.size() - 1)] - profile[maxi(i - 1, 0)]) / 6.0
 		curve.add_point(profile[i], -slope, slope)
-	var line := curve.tessellate(3, 10)
+	return curve.tessellate(3, 10)
+
+
+## The same for [method pipe].
+static func bent_line(points: PackedVector3Array) -> PackedVector3Array:
+	var curve := Curve3D.new()
+	for i in points.size():
+		var slope := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) / 6.0
+		curve.add_point(points[i], -slope, slope)
+	return curve.tessellate(2, 12)
+
+
+## Turns a profile of (radius, height) points around the upright axis, like a potter does.
+func lathe(material: Material, profile: PackedVector2Array, at := Vector3.ZERO, zoom := 1.0, sides := SMOOTH) -> Shapes:
+	var line := turned_line(profile)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in line.size():
@@ -65,11 +79,7 @@ func lathe(material: Material, profile: PackedVector2Array, at := Vector3.ZERO, 
 
 ## A bent pipe through some points.
 func pipe(material: Material, points: PackedVector3Array, radius: float, at := Vector3.ZERO, turn := Vector3.ZERO, sides := 6) -> Shapes:
-	var curve := Curve3D.new()
-	for i in points.size():
-		var slope := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) / 6.0
-		curve.add_point(points[i], -slope, slope)
-	var line := curve.tessellate(2, 12)
+	var line := bent_line(points)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var side_way := Vector3.RIGHT

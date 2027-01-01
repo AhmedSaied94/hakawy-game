@@ -9,6 +9,22 @@ size_flags_vertical = 3
 theme_override_constants/separation = 9
 script = ExtResource("1")
 
+[node name="Sign" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Sign"]
+layout_mode = 2
+theme_type_variation = &"RowTitle"
+text = "اسم قهوتك"
+
+[node name="Name" type="LineEdit" parent="Sign"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
 [node name="Window" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 3

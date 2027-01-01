@@ -65,6 +65,8 @@ var events: Array = []
 var vip: Dictionary = {}
 ## What the player bought and can see in the café: its look to its level.
 var looks: Dictionary[String, int] = {}
+## Decoration the player bought, as named in the packs.
+var things: Array[String] = []
 
 ## Facts about the drinks and the people, from the packs.
 var content: PackContent
@@ -81,6 +83,22 @@ static func from_night(night: Dictionary, choice: int, from: PackContent, losses
 	setup._apply(night.choices[choice].effect)
 	setup._help(mini(losses, MAX_HELP))
 	return setup
+
+
+## The café without a night, for whoever only wants to look at it.
+static func of_cafe(from: PackContent, owned: Dictionary[String, int]) -> ShiftSetup:
+	var setup := ShiftSetup.new()
+	setup.content = from
+	setup._use_upgrades(owned)
+	return setup
+
+
+## Leaves out how some of what the player bought looks. It helps all the same.
+func put_away(upgrades: Array) -> void:
+	for id: String in upgrades:
+		var upgrade: Dictionary = content.upgrades.get(id, {})
+		looks.erase(upgrade.get("look", ""))
+		things.erase(upgrade.get("thing", ""))
 
 
 ## The goal in words, with the present numbers.
@@ -127,6 +145,8 @@ func _use_upgrades(owned: Dictionary[String, int]) -> void:
 			continue
 		if upgrade.has("look"):
 			looks[upgrade.look] = level
+		if upgrade.has("thing") and upgrade.thing not in things:
+			things.append(upgrade.thing)
 		if upgrade.has("adds"):
 			recipes.append(upgrade.adds)
 

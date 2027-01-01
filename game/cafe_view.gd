@@ -62,6 +62,8 @@ func open(shift: Shift, street: Texture2D, is_night: bool, photos: Array[Texture
 	add_child(CafeRoom.new(shift.floor_plan, stage, street, is_night, photos))
 	add_child(BoughtThings.new(shift.floor_plan, shift.setup.looks, stage))
 	add_child(DecorThings.new(shift.floor_plan, shift.setup.looks))
+	for thing in shift.setup.things:
+		add_child(CafeThing.new(Content.all.things[thing], depth))
 	_ashes = _make_ashes()
 	add_child(_ashes)
 	add_child(_crowd)

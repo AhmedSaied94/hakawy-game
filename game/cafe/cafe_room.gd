@@ -20,12 +20,15 @@ const STREET_LIFT := 0.14
 const TILE_SIZE := 1.85
 const FONT := preload("res://fonts/Rakkas-Regular.woff2")
 const SIGN := "حكاوي القهاوي"
+const SIGN_LETTERS := 96
+## Metres for a pixel of a letter. A long name gets smaller letters.
+const LETTER_SIZE := 0.0052
+const SIGN_WIDTH := 3.55
 const BORDER := 0.55
 ## Plants along the walls, where nobody sits.
 const PLANTS_EVERY := 3.15
 ## Side of the room and distance along it.
-const PHOTO_SPOTS: PackedVector2Array = [Vector2(-1, -4.4), Vector2(1, -3.4), Vector2(-1, -1.2), Vector2(1, 0.6),
-	Vector2(-1, -2.8), Vector2(1, -0.7)]
+const PHOTO_SPOTS: PackedVector2Array = [Vector2(-1, -4.4), Vector2(1, -3.4), Vector2(-1, -1.2), Vector2(1, 0.6)]
 
 ## Where the lamps of the café hang: how far from the wall and how high, and how far apart.
 const LAMP_PLACE := Vector2(0.5, 3.35)
@@ -129,11 +132,12 @@ func _build_front() -> void:
 	for side: float in [-1.0, 1.0]:
 		_hang_awning((DOOR_HALF + span / 2.0) * side, span)
 	var words := Label3D.new()
-	words.text = SIGN
+	words.text = Progress.cafe_name if Progress.cafe_name else SIGN
 	words.font = FONT
-	words.font_size = 96
+	words.font_size = SIGN_LETTERS
 	words.outline_size = 14
-	words.pixel_size = 0.0052
+	var width := FONT.get_string_size(words.text, HORIZONTAL_ALIGNMENT_CENTER, -1, SIGN_LETTERS).x
+	words.pixel_size = minf(LETTER_SIZE, SIGN_WIDTH / maxf(width, 1.0))
 	words.modulate = Color("f2cf7a")
 	words.outline_modulate = Color("3a100c")
 	words.position = Vector3(0, 3.13, FRONT + 0.2)

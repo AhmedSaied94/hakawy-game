@@ -7,6 +7,7 @@ class_name Recipe
 ##   ball      radius, at, stretch
 ##   lathe     line of [radius, height], at, sides
 ##   pipe      line of [x, y, z], radius, at, turn
+##   picture   picture from the pack instead of a paint, size [width, height], at, turn
 ## Two more put other pieces in place:
 ##   both      parts: on this side and, mirrored, on the other
 ##   ring      parts, count, from: around the middle, starting at an angle
@@ -38,6 +39,11 @@ static func add(shapes: Shapes, parts: Array) -> void:
 					shapes.frame = frame * Transform3D(Basis(Vector3.UP, part.get("from", 0.0) + TAU * i / part.count), Vector3.ZERO)
 					add(shapes, part.parts)
 				shapes.frame = frame
+			"picture":
+				var sheet := QuadMesh.new()
+				sheet.size = Vector2(part.size[0], part.size[1])
+				var paint := CafePaint.cover(Content.thing_picture(part.picture))
+				shapes.add(paint, sheet, _point(part.get("at", [0, 0, 0])), _point(part.get("turn", [0, 0, 0])))
 			_:
 				_add_piece(shapes, part, CafePaint.named(part.paint))
 

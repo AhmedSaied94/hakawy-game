@@ -6,8 +6,9 @@ var _shop: ShopScreen
 func _enter_tree() -> void:
 	Progress._file = "user://test_shop.json"
 	Progress.money = 10000
-	for list: Dictionary in [Progress.stars, Progress.upgrades, Progress.seen]:
+	for list: Dictionary in [Progress.stars, Progress.upgrades, Progress.seen, Progress.hidden]:
 		list.clear()
+	Progress.cafe_name = ""
 
 
 func _open() -> void:
@@ -86,9 +87,14 @@ func test_new_things_are_marked_once() -> void:
 
 
 func test_an_empty_shelf_stays_a_secret() -> void:
+	var all := Content.all.upgrades.duplicate()
+	for id: String in all:
+		if all[id].get("shelf") == ShopScreen.DECOR:
+			Content.all.upgrades[id] = all[id].merged({"nights": [float(ShopScreen.SOON + 1)]}, true)
 	_open()
-	is_true(_shop._shelves.get_node_or_null("decor") == null, "no decoration in the first nights")
+	is_true(not _shop._shelves.has_node(ShopScreen.DECOR), "no decoration in the next nights")
 	_shop.free()
+	Content.all.upgrades.assign(all)
 	_win(1000)
 	_open()
 	for shelf in ShopScreen.SHELVES:
@@ -151,3 +157,68 @@ func test_stages_can_be_for_sale_from_the_first_night() -> void:
 	var page := _open_page()
 	is_true(not page._buy.disabled and page._buy.text.contains(str(int(upgrade.prices[0]))), "for sale: " + page._buy.text)
 	upgrade.nights = nights
+
+
+func _tap(row: ShopRow, moved := 0.0) -> void:
+	for is_pressed: bool in [true, false]:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = is_pressed
+		tap.global_position = Vector2(100, 100 if is_pressed else 100 + moved)
+		row._gui_input(tap)
+
+
+func test_decoration_can_be_tried_on_and_bought() -> void:
+	_win(20)
+	_open()
+	_shop.open_shelf(ShopScreen.DECOR)
+	var tag: Label = _shop.get_node("%DecorTag")
+	is_true(_shop._window.visible and _shop.get_node("%Scroll").visible, "a window over the rows")
+	is_true(_shop._goods.get_child(0).is_picked, "the first one is in it")
+	_tap(_row("posters"))
+	is_true(_row("posters").is_picked and not _shop._goods.get_child(0).is_picked, "a tap picks another")
+	equal(tag.text, "هتبقى كده")
+	is_true(_shop._window._preview._pieces.has("thing posters"), "it is tried on")
+	_tap(_row("canary"), 60.0)
+	is_true(_row("posters").is_picked, "pulling the shelf picks nothing")
+	_row("posters")._buy.pressed.emit()
+	equal(Progress.upgrades.get("posters"), 1)
+	equal(tag.text, "في قهوتك")
+
+
+func test_decoration_can_be_put_away_and_back() -> void:
+	_win(20)
+	Progress.upgrades["zeer"] = 1
+	_open()
+	_shop.open_shelf(ShopScreen.DECOR)
+	var button := _row("zeer")._buy
+	equal(button.text, "شيلها")
+	button.pressed.emit()
+	is_true(Progress.hidden.has("zeer") and Progress.upgrades.has("zeer"), "away, but not lost")
+	is_true(not _shop._window._preview._pieces["thing zeer"].visible, "its place is empty")
+	equal(button.text, "حطّها")
+	button.pressed.emit()
+	is_true(not Progress.hidden.has("zeer"), "back again")
+	button.pressed.emit()
+	var upgrade: Dictionary = Content.all.upgrades.zeer
+	Content.all.upgrades["zeer"] = upgrade.merged({"prices": [150.0, 300.0], "nights": [2.0, 3.0]}, true)
+	Progress.changed.emit()
+	equal(button.text, "حطّها", "away, while a new pack sells more of it:")
+	Progress.buy("zeer", Content.all)
+	is_true(not Progress.hidden.has("zeer"), "what is bought is shown")
+	Content.all.upgrades["zeer"] = upgrade
+	_shop.open_shelf("tools")
+	is_true(not _shop._window.visible, "no window over the tools")
+
+
+func test_the_player_names_the_cafe() -> void:
+	var page := _open_page()
+	page._name.text = "  قهوة المعلم\t "
+	page._paint_sign()
+	equal(Progress.cafe_name, "قهوة المعلم")
+	equal(page._name.text, "قهوة المعلم")
+	var sign: Label3D = page._preview._room.find_children("*", "Label3D", true, false)[0]
+	equal(sign.text, "قهوة المعلم")
+	page._name.text = " "
+	page._paint_sign()
+	equal(Progress.cafe_name, "")

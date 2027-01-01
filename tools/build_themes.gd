@@ -53,6 +53,7 @@ func _build(id: String) -> Theme:
 	_add_choices()
 	_add_bars()
 	_add_switch()
+	_add_writing()
 	return _theme
 
 
@@ -81,6 +82,7 @@ func _add_surfaces() -> void:
 	var dark := _colors.dark
 	_theme.set_stylebox(&"panel", &"PanelContainer", _aged("panel", 36, _colors.card, Vector4(14, 11, 15, 10), [24, 18, 24, 20], dark, 4))
 	_panel(&"BoardRow", _aged("row", 20, _colors.card, Vector4.ONE * 16, [14, 12, 14, 12], dark, 3))
+	_panel(&"PickedRow", _aged("row", 20, _colors.hi, Vector4.ONE * 16, [14, 12, 14, 12], _colors.amber, 4))
 	_panel(&"NightCard", _aged("row", 20, Color("2c2042"), Vector4(3, 5, 2, 6), [18, 13, 18, 13]))
 	_panel(&"LockedRow", _aged("row", 20, Color(0, 0, 0, 0.22), Vector4.ONE * 16, [14, 12, 14, 12]))
 	_panel(&"SegmentWell", _aged("row", 18, dark, Vector4.ONE * 15, [5, 5, 5, 5]))
@@ -92,6 +94,7 @@ func _add_buttons() -> void:
 	_theme.set_font(&"font", &"Button", _painted)
 	_button(&"Button", _colors.red, _colors.red_edge, _colors.cream, 25, [22, 7, 22, 9], 5)
 	_button(&"SecondButton", _colors.s1, _colors.s2, _colors.cream, 25, [22, 7, 22, 9], 5)
+	_button(&"PutButton", _colors.s1, _colors.s2, _colors.cream, 21, [18, 6, 18, 8], 4)
 	_button(&"BuyButton", _colors.amber, Color("6e3f10"), Color("3a1c06"), 21, [18, 6, 18, 8], 4)
 
 
@@ -157,6 +160,20 @@ func _add_switch() -> void:
 	_theme.set_stylebox(&"focus", &"CheckButton", _focus_ring())
 	_text(&"CheckButton", _bold, 17, _colors.cream, _colors.cream)
 	_theme.set_constant(&"h_separation", &"CheckButton", 64)
+
+
+## Where the player writes something, with the letters of an old sign.
+func _add_writing() -> void:
+	var board := _aged("row", 18, _colors.dark, Vector4.ONE * 12, [12, 4, 12, 4])
+	for state in ["normal", "read_only"]:
+		_theme.set_stylebox(state, &"LineEdit", board)
+	_theme.set_stylebox(&"focus", &"LineEdit", _focus_ring())
+	_theme.set_font(&"font", &"LineEdit", _painted)
+	_theme.set_font_size(&"font_size", &"LineEdit", 24)
+	_theme.set_color(&"font_color", &"LineEdit", _colors.gold_light)
+	_theme.set_color(&"font_placeholder_color", &"LineEdit", Color(_colors.gold_light, 0.55))
+	_theme.set_color(&"caret_color", &"LineEdit", _colors.cream)
+	_theme.set_color(&"selection_color", &"LineEdit", Color(_colors.amber, 0.5))
 
 
 func _label(type: StringName, font: Font, size: int, color: Color) -> void:

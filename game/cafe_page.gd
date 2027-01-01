@@ -11,10 +11,16 @@ var _shown := -1
 @onready var _preview: CafePreview = %Preview
 @onready var _steps: HBoxContainer = %Steps
 @onready var _buy: Button = %Buy
+@onready var _name: LineEdit = %Name
 
 
 func _ready() -> void:
 	_buy.pressed.connect(bought.emit)
+	_name.max_length = Progress.LONGEST_NAME
+	_name.placeholder_text = CafeRoom.SIGN
+	_name.text = Progress.cafe_name
+	_name.text_submitted.connect(func(_text: String) -> void: _name.release_focus())
+	_name.focus_exited.connect(_paint_sign)
 	Progress.changed.connect(_refresh)
 
 
@@ -29,8 +35,22 @@ func show_upgrade(id: String) -> void:
 func look_at_stage(level: int) -> void:
 	if level != _shown:
 		_shown = level
-		_preview.show_stage(level, Content.place_picture(Content.all.places_in_order()[0], "night"))
+		_show_cafe()
 	_refresh()
+
+
+func _show_cafe() -> void:
+	_preview.show_stage(_shown, Content.place_picture(Content.all.places_in_order()[0], "night"))
+
+
+## What the player wrote goes on the sign. Without anything the old name comes back.
+func _paint_sign() -> void:
+	if _name.text == Progress.cafe_name:
+		return
+	Progress.name_cafe(_name.text)
+	_name.text = Progress.cafe_name
+	if _shown >= 0:
+		_show_cafe()
 
 
 func _mine() -> int:

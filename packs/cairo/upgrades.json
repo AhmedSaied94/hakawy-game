@@ -158,5 +158,95 @@
 		"nights": [9],
 		"effect": {"tips": 1.01},
 		"needs": {"grind": 1}
+	},
+	"zeer": {
+		"name": "زير وقلل",
+		"note": "ميّه ساقعة للي جاي من الحر، والزبون يستنى أكتر",
+		"shelf": "decor",
+		"prices": [150],
+		"nights": [2],
+		"effect": {"patience": 1.02},
+		"thing": "zeer"
+	},
+	"canary": {
+		"name": "قفص كناري",
+		"note": "صوته يفرّح القعدة، والزبون يستنى أكتر",
+		"shelf": "decor",
+		"prices": [900],
+		"nights": [12],
+		"effect": {"patience": 1.02},
+		"thing": "canary"
+	},
+	"posters": {
+		"name": "أفيشات سيما",
+		"note": "الناس تتفرج وتتبسط، والبقشيش يزيد",
+		"shelf": "decor",
+		"prices": [1600],
+		"nights": [16],
+		"effect": {"tips": 1.02},
+		"thing": "posters"
+	},
+	"samovar": {
+		"name": "سماور نحاس",
+		"note": "الشاي يفضل سخن، والطلبات تجهز أسرع",
+		"shelf": "decor",
+		"prices": [2800],
+		"nights": [24],
+		"effect": {"brewing": 0.98},
+		"thing": "samovar"
+	},
+	"oud": {
+		"name": "عود ورق وناي",
+		"note": "تخت كامل على الحيطة، والبقشيش يزيد",
+		"shelf": "decor",
+		"prices": [3400],
+		"nights": [36],
+		"effect": {"tips": 1.02},
+		"thing": "oud"
+	},
+	"clock": {
+		"name": "ساعة بندول",
+		"note": "محدش بياخد باله من الوقت، والزبون يطلب تاني",
+		"shelf": "decor",
+		"prices": [4200],
+		"nights": [48],
+		"effect": {"rounds": 0.02},
+		"thing": "clock"
+	},
+	"mirror": {
+		"name": "مراية مدهّبة",
+		"note": "الكل يظبط طربوشه ويروّق، والبقشيش يزيد",
+		"shelf": "decor",
+		"prices": [4800],
+		"nights": [60],
+		"effect": {"tips": 1.02},
+		"thing": "mirror"
+	},
+	"windows": {
+		"name": "شبابيك مشربية",
+		"note": "النور يدخل ملوّن، والزبون يستنى أكتر",
+		"shelf": "decor",
+		"prices": [6500],
+		"nights": [76],
+		"effect": {"patience": 1.02},
+		"thing": "windows"
+	},
+	"aquarium": {
+		"name": "حوض سمك",
+		"note": "الزبون يسرح مع السمك، ويستنى أكتر",
+		"shelf": "decor",
+		"prices": [9000],
+		"nights": [112],
+		"effect": {"patience": 1.03},
+		"thing": "aquarium"
+	},
+	"arch": {
+		"name": "بوابة أرابيسك",
+		"note": "تشد اللي ماشي في الشارع، وزباين أكتر تيجي",
+		"shelf": "decor",
+		"prices": [13000],
+		"nights": [161],
+		"effect": {"gap": 0.98},
+		"thing": "arch"
 	}
 }

@@ -1,10 +1,10 @@
 class_name PackContent
 extends RefCounted
 ## What one or more packs bring together: drinks, people, groups of friends, places, nights
-## what the shop sells, and the stages of the café.
+## what the shop sells, the stages of the café, and things to decorate it with.
 
 ## Every part is a JSON file of the same name in the pack.
-const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages"]
+const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages", "things"]
 
 var drinks: Dictionary[String, Dictionary] = {}
 var people: Dictionary[String, Dictionary] = {}
@@ -16,6 +16,8 @@ var nights: Dictionary[String, Dictionary] = {}
 var upgrades: Dictionary[String, Dictionary] = {}
 ## What the café looks like, from a few crates on a corner to a hall for pashas. See [Recipe].
 var stages: Array = []
+## Decoration: id to where it stands and what it is made of. See [CafeThing].
+var things: Dictionary[String, Dictionary] = {}
 
 
 ## Adds everything in a pack. If anything is wrong it adds nothing and says what.
@@ -29,7 +31,7 @@ func add(files: PackFiles) -> PackedStringArray:
 				problems.append(part + ".json cannot be read")
 	if parts.is_empty():
 		problems.append("the pack is empty")
-	for part in ["drinks", "people", "places", "upgrades"]:
+	for part in ["drinks", "people", "places", "upgrades", "things"]:
 		if parts.get(part) != null:
 			problems.append_array(_clashes(part, parts[part], get(part)))
 	for part in ["groups", "stages"]:
@@ -75,7 +77,7 @@ func places_in_order() -> Array[String]:
 
 
 func _take(parts: Dictionary[String, Variant]) -> void:
-	for part in ["drinks", "people", "places", "nights", "upgrades"]:
+	for part in ["drinks", "people", "places", "nights", "upgrades", "things"]:
 		get(part).merge(parts.get(part, {}))
 	groups.append_array(parts.get("groups", []))
 	stages.append_array(parts.get("stages", []))

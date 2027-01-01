@@ -8,6 +8,8 @@ const ROW := preload("res://game/shop_row.tscn")
 const SHELVES: Dictionary[String, String] = {"tools": "الأدوات", "menu": "المنيو", "decor": "الديكور", "cafe": "القهوة"}
 ## The shelf with a window instead of rows.
 const CAFE := "cafe"
+## The shelf with a window over its rows.
+const DECOR := "decor"
 ## Something that comes after more nights than this is still a secret.
 const SOON := 12
 
@@ -20,6 +22,7 @@ var _fresh: PackedStringArray = []
 @onready var _goods: VBoxContainer = %Goods
 @onready var _shelves: HBoxContainer = %Shelves
 @onready var _page: CafePage = %CafePage
+@onready var _window: DecorWindow = %DecorWindow
 
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func open_shelf(name: String) -> void:
 		_goods.remove_child(row)
 		row.queue_free()
 	_page.visible = name == CAFE
+	_window.visible = name == DECOR
 	%Scroll.visible = not _page.visible
 	if _page.visible:
 		_page.show_upgrade(goods_on(name)[0])
@@ -50,6 +54,12 @@ func open_shelf(name: String) -> void:
 		_goods.add_child(row)
 		row.show_upgrade(id, _fresh.has(id))
 		row.bought.connect(_buy.bind(id))
+		if name == DECOR:
+			row.bought.connect(_pick.bind(id))
+			row.moved.connect(_move.bind(id))
+			row.picked.connect(_pick.bind(id))
+	if name == DECOR:
+		_pick(goods_on(name)[0])
 
 
 ## What can be had now comes first, then what comes soon, then what is complete.
@@ -65,6 +75,18 @@ func _buy(id: String) -> bool:
 	if is_bought:
 		Sounds.play("win")
 	return is_bought
+
+
+## Shows a piece of decoration in the window.
+func _pick(id: String) -> void:
+	for row: ShopRow in _goods.get_children():
+		row.is_picked = row.name == id
+	_window.show_upgrade(id)
+
+
+func _move(id: String) -> void:
+	_pick(id)
+	Progress.show_thing(id, Progress.hidden.has(id))
 
 
 ## The boss is proud of the new café.

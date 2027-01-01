@@ -186,3 +186,23 @@ func test_a_new_player_starts_with_the_first_cafe() -> void:
 	_progress.save()
 	_progress.restore()
 	is_true(not _progress.upgrades.has("cafe"), "a few crates on a corner")
+
+
+func test_what_is_put_away_and_the_name_are_kept() -> void:
+	_progress.show_thing("zeer", false)
+	_progress.show_thing("oud", false)
+	_progress.show_thing("oud", true)
+	_progress.name_cafe(" قهوة\nالأصحاب الجديدة في الحارة ")
+	var again: Node = PROGRESS.new()
+	again._file = FILE
+	again.restore()
+	equal(again.hidden, {"zeer": 1} as Dictionary[String, int])
+	equal(again.cafe_name, "قهوةالأصحاب الجديدة في الحارة".left(again.LONGEST_NAME))
+	again.free()
+
+
+func test_a_name_that_is_not_text_is_no_name() -> void:
+	for wrong in ["null", "5", "{\"a\": 1}", "[]"]:
+		FileAccess.open(FILE, FileAccess.WRITE).store_string('{"money": 5, "hidden": 3, "cafe_name": %s}' % wrong)
+		_progress.restore()
+		equal(_progress.cafe_name, "", wrong + ":")

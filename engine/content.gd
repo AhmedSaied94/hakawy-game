@@ -151,6 +151,11 @@ func stage_picture(name: String) -> Texture2D:
 	return _picture("art/stages/" + name)
 
 
+## A poster, or another picture that is part of the decoration.
+func thing_picture(name: String) -> Texture2D:
+	return _picture("art/things/" + name)
+
+
 ## Everything somebody recorded for one moment, such as "ask" or "tip", or an empty list.
 func sayings(who: String, moment: String) -> Array[AudioStream]:
 	var key := who + "-" + moment

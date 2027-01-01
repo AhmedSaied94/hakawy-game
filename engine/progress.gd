@@ -15,6 +15,8 @@ const OLD_HAND := 6
 ## The café of everybody who played before it could be rebuilt looked like its third stage.
 const CAFE := "cafe"
 const CAFE_OF_OLD_PLAYERS := 2
+## The longest name that can still be read on the sign.
+const LONGEST_NAME := 18
 
 var money := 0
 var fame := 0
@@ -28,6 +30,10 @@ var upgrades: Dictionary[String, int] = {}
 var seen: Dictionary[String, int] = {}
 ## What the player was shown how to do, each with a 1.
 var lessons: Dictionary[String, int] = {}
+## Decoration that was bought but is not shown, each with a 1.
+var hidden: Dictionary[String, int] = {}
+## What the player wrote on the sign, or nothing.
+var cafe_name := ""
 
 var _file := FILE
 
@@ -149,6 +155,7 @@ func buy(id: String, content: PackContent) -> bool:
 		return false
 	money -= price_of(id, content)
 	upgrades[id] = upgrades.get(id, 0) + 1
+	hidden.erase(id)
 	save()
 	changed.emit()
 	return true
@@ -165,6 +172,22 @@ func learn(lesson: String) -> void:
 		save()
 
 
+## Shows something that was bought, or puts it away.
+func show_thing(id: String, is_shown: bool) -> void:
+	if is_shown:
+		hidden.erase(id)
+	else:
+		hidden[id] = 1
+	save()
+	changed.emit()
+
+
+func name_cafe(name: String) -> void:
+	cafe_name = name.strip_escapes().strip_edges().left(LONGEST_NAME)
+	save()
+	changed.emit()
+
+
 ## Written beside the old file first, so a crash in the middle cannot lose everything.
 func save() -> void:
 	var file := FileAccess.open(_file + ".new", FileAccess.WRITE)
@@ -172,7 +195,7 @@ func save() -> void:
 		push_error("Cannot save the game: " + error_string(FileAccess.get_open_error()))
 		return
 	var text := JSON.stringify({"money": money, "fame": fame, "stars": stars, "losses": losses, "upgrades": upgrades, "seen": seen,
-		"lessons": lessons})
+		"lessons": lessons, "hidden": hidden, "cafe_name": cafe_name})
 	file.store_string(text)
 	file.close()
 	# On a full phone the file ends up empty or cut short, and Godot reports no error. The old
@@ -199,6 +222,8 @@ func restore() -> void:
 	_take_numbers(data.get("upgrades"), upgrades)
 	_take_numbers(data.get("seen"), seen)
 	_take_numbers(data.get("lessons"), lessons)
+	_take_numbers(data.get("hidden"), hidden)
+	cafe_name = data.cafe_name.left(LONGEST_NAME) if data.get("cafe_name") is String else ""
 	if not data.has("lessons") and not stars.is_empty() and not upgrades.has(CAFE):
 		upgrades[CAFE] = CAFE_OF_OLD_PLAYERS
 
