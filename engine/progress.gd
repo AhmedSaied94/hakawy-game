@@ -34,6 +34,8 @@ var lessons: Dictionary[String, int] = {}
 var hidden: Dictionary[String, int] = {}
 ## What the player wrote on the sign, or nothing.
 var cafe_name := ""
+## The rival, and what is still to come of older answers.
+var street := Street.new()
 
 var _file := FILE
 
@@ -71,9 +73,15 @@ func settle(night: Dictionary, setup: ShiftSetup, result: ShiftResult) -> Array:
 		lines.append(["مصاريف قرارك", -setup.cost])
 	if is_first_win:
 		lines.append(["جايزة الليلة", int(night.reward)])
+	var is_rival_here := street.is_open(setup.content, stars.size())
+	if is_rival_here:
+		lines.append_array(_line_of_rival(lines, setup.content.street))
 	for line: Array in lines:
 		money += line[1]
 	money = maxi(0, money)
+	street.end_evening(result.stars(), is_rival_here)
+	if is_first_win:
+		street.remember(Street.NIGHT, night.id, setup.choice, night.choices[setup.choice])
 	if result.is_won:
 		fame += FAME_PER_STAR * result.stars() + (setup.fame if is_first_win else 0)
 		stars[night.id] = maxi(result.stars(), stars.get(night.id, 0))
@@ -85,6 +93,34 @@ func settle(night: Dictionary, setup: ShiftSetup, result: ShiftResult) -> Array:
 	save()
 	changed.emit()
 	return lines
+
+
+## A part of everything that came in goes to the rival, or comes from him.
+func _line_of_rival(lines: Array, rival: Dictionary) -> Array:
+	var income: int = lines.reduce(func(sum: int, line: Array) -> int: return sum + maxi(0, line[1]), 0)
+	var part := roundi(income * street.percent() / 100.0)
+	return [[rival.lost if part < 0 else rival.won, part]] if part else []
+
+
+## The player has read a card, and gave answer number [param choice] if it asked something.
+func close_card(card: EveningCard, content: PackContent, choice := 0) -> void:
+	var gain := street.close_card(card, choice, street.is_open(content, stars.size()))
+	money = maxi(0, money + int(gain.get("money", 0)))
+	fame = maxi(0, fame + int(gain.get("fame", 0)))
+	save()
+	changed.emit()
+
+
+## Pays for something that wins guests back from the rival. Returns false if it cannot be had.
+func play_trick(trick: Dictionary) -> bool:
+	var price := Street.price_of(trick, stars.size())
+	if price > money or not street.can_play_trick():
+		return false
+	money -= price
+	street.play_trick(trick)
+	save()
+	changed.emit()
+	return true
 
 
 ## Pictures of the places where every night is won, oldest first.
@@ -195,7 +231,7 @@ func save() -> void:
 		push_error("Cannot save the game: " + error_string(FileAccess.get_open_error()))
 		return
 	var text := JSON.stringify({"money": money, "fame": fame, "stars": stars, "losses": losses, "upgrades": upgrades, "seen": seen,
-		"lessons": lessons, "hidden": hidden, "cafe_name": cafe_name})
+		"lessons": lessons, "hidden": hidden, "cafe_name": cafe_name, "street": street.to_json()})
 	file.store_string(text)
 	file.close()
 	# On a full phone the file ends up empty or cut short, and Godot reports no error. The old
@@ -224,6 +260,7 @@ func restore() -> void:
 	_take_numbers(data.get("lessons"), lessons)
 	_take_numbers(data.get("hidden"), hidden)
 	cafe_name = data.cafe_name.left(LONGEST_NAME) if data.get("cafe_name") is String else ""
+	street = Street.from_json(data.get("street"))
 	if not data.has("lessons") and not stars.is_empty() and not upgrades.has(CAFE):
 		upgrades[CAFE] = CAFE_OF_OLD_PLAYERS
 

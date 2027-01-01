@@ -6,7 +6,7 @@ class_name EngineInfo
 ## or change an old line: packs that are already on players' phones depend on it.
 
 ## Goes up by one with every game release that can do more than the one before.
-const LEVEL := 3
+const LEVEL := 4
 
 ## Everything a pack can ask for, and the engine level that brought it.
 const FEATURES: Dictionary[String, int] = {
@@ -36,6 +36,7 @@ const FEATURES: Dictionary[String, int] = {
 	"part.things": 3, "upgrade.thing": 3, "shape.picture": 3, "motion.swing": 3, "motion.swim": 3,
 	"paint.clay": 3, "paint.leaf": 3, "paint.canary": 3, "paint.honey": 3, "paint.cream": 3,
 	"paint.ginger": 3, "paint.red": 3, "paint.glass_water": 3,
+	"part.street": 4, "part.moves": 4, "choice.later": 4,
 }
 
 

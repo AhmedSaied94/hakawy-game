@@ -58,6 +58,21 @@ const PIECE_KEYS: PackedStringArray = ["shape", "paint", "size", "at", "turn", "
 	"parts", "count", "from", "picture"]
 const LINE_NUMBERS := {"lathe": 2, "pipe": 3}
 const LINE_POINTS := [2, 24]
+const STREET_KEYS: PackedStringArray = ["who", "name", "after", "lost", "won", "ours", "his", "guests", "tricks", "beaten"]
+## About how many triangles the front of a café may have.
+const MOST_IN_FRONT := 20000
+## How many people sit at the tables of both cafés.
+const STREET_GUESTS := 6
+const TRICK_KEYS: PackedStringArray = ["name", "note", "price", "each_night", "pull", "reply"]
+const MOST_TRICKS := 3
+const BEATEN_KEYS: PackedStringArray = ["title", "talk", "price", "each_night", "fame"]
+const MOVE_KEYS: PackedStringArray = ["title", "after", "talk", "question", "choices"]
+const ANSWER_KEYS: PackedStringArray = ["text", "note", "reply", "money", "fame", "street", "later"]
+const LATER_KEYS: PackedStringArray = ["nights", "talk", "money", "fame", "street"]
+## What an answer may bring, at once or later.
+const GAIN_NUMBERS := {"money": [-10000, 10000], "fame": [-30, 30], "street": [-40, 40]}
+const LATER_NIGHTS := [1, 30]
+const MOST_MOVES := 60
 const NIGHT_KEYS: PackedStringArray = ["id", "place", "title", "time", "mood", "talk", "question", "choices", "shop",
 	"reward", "goal", "shift"]
 const SHIFT_KEYS: PackedStringArray = ["seconds", "tables", "gap", "patience", "groups", "rush", "stoves", "perfect",
@@ -137,6 +152,12 @@ func _read(files: PackFiles, own: PackContent, before: PackContent) -> void:
 		_check_stage(stage)
 	for key in own.things:
 		_check_thing(own.things[key], "thing " + key)
+	if own.street:
+		_check_street(own.street)
+	for key in own.moves:
+		_check_move(own.moves[key], key)
+	if own.moves.size() > MOST_MOVES:
+		_problem("moves", "at most %d in one pack" % MOST_MOVES)
 	if own.things.size() > MOST_THINGS or _hung.size() > MOST_HUNG:
 		_problem("things", "at most %d, with %d pictures, in one pack" % [MOST_THINGS, MOST_HUNG])
 	_check_pictures(files, own)
@@ -240,6 +261,100 @@ func _check_choices(choices: Variant, where: String) -> void:
 		_text(choice, "note", where)
 		_check_line(choice.get("reply"), where)
 		_check_effect(choice.effect, where)
+		if choice.has("later"):
+			_check_later(choice.later, where)
+
+
+## The café across the street. See [Street].
+func _check_street(street: Dictionary) -> void:
+	var where := "street"
+	_known_keys(street, STREET_KEYS, "street", where)
+	for key in ["who", "name", "lost", "won"]:
+		_text(street, key, where)
+	_known(street.get("who"), _people, where)
+	_number(street, "after", where, 1, 10000)
+	_names(street.get("guests"), _people, where)
+	if street.get("guests") is Array and street.guests.size() != STREET_GUESTS:
+		_problem(where, "there must be %d guests" % STREET_GUESTS)
+	for front in ["ours", "his"]:
+		if _check_pieces(street.get(front), "street, " + front) > MOST_IN_FRONT:
+			_problem("street, " + front, "too much for a phone: more than %d triangles" % MOST_IN_FRONT)
+	if street.get("tricks") is not Array or street.tricks.is_empty() or street.tricks.size() > MOST_TRICKS:
+		_problem(where, "there must be 1 to %d tricks" % MOST_TRICKS)
+		return
+	for trick: Variant in street.tricks:
+		if trick is not Dictionary:
+			_problem(where, "a trick must be a group of fields")
+			continue
+		_known_keys(trick, TRICK_KEYS, "trick", where)
+		_text(trick, "name", where)
+		_text(trick, "note", where)
+		_number(trick, "pull", where, 1, 100)
+		_check_price(trick, where)
+		_check_line(trick.get("reply"), where)
+	if street.get("beaten") is not Dictionary:
+		_problem(where, "what happens when he is beaten is missing")
+		return
+	_known_keys(street.beaten, BEATEN_KEYS, "beaten", where)
+	_text(street.beaten, "title", where)
+	_check_talk(street.beaten.get("talk"), where)
+	_check_price(street.beaten, where)
+	_number(street.beaten, "fame", where, 0, 100)
+
+
+## Money that grows with the nights.
+func _check_price(data: Dictionary, where: String) -> void:
+	_number(data, "price", where, 1, 10000)
+	_number(data, "each_night", where, 0, 100)
+
+
+## Something the rival does. At least one answer must cost nothing, or a poor player is stuck.
+func _check_move(move: Dictionary, id: String) -> void:
+	var where := "move " + id
+	if not id.is_valid_filename():
+		_problem(where, "the id is unusable")
+	_known_keys(move, MOVE_KEYS, "move", where)
+	_text(move, "title", where)
+	_text(move, "question", where)
+	_number(move, "after", where, 1, 10000)
+	_check_talk(move.get("talk"), where)
+	var choices: Variant = move.get("choices")
+	if choices is not Array or choices.size() < 2 or choices.size() > 3:
+		_problem(where, "there must be two or three choices")
+		return
+	var is_free := false
+	for choice: Variant in choices:
+		if choice is not Dictionary:
+			_problem(where, "a choice must be a group of fields")
+			continue
+		_known_keys(choice, ANSWER_KEYS, "answer", where)
+		_text(choice, "text", where)
+		_text(choice, "note", where)
+		_check_line(choice.get("reply"), where)
+		_check_gain(choice, where)
+		if choice.has("later"):
+			_check_later(choice.later, where)
+		is_free = is_free or (choice.get("money", 0.0) is float and choice.get("money", 0.0) >= 0)
+	if not is_free:
+		_problem(where, "one answer must cost nothing")
+
+
+## What comes of an answer some evenings later.
+func _check_later(later: Variant, where: String) -> void:
+	_uses("choice.later", where)
+	if later is not Dictionary:
+		_problem(where, "later must be a group of fields")
+		return
+	_known_keys(later, LATER_KEYS, "later", where)
+	_number(later, "nights", where, LATER_NIGHTS[0], LATER_NIGHTS[1])
+	_check_talk(later.get("talk"), where)
+	_check_gain(later, where)
+
+
+func _check_gain(gain: Dictionary, where: String) -> void:
+	for key: String in GAIN_NUMBERS:
+		if gain.has(key):
+			_number(gain, key, where, GAIN_NUMBERS[key][0], GAIN_NUMBERS[key][1])
 
 
 ## Other things that must be bought first: their id to their level.

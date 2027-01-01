@@ -1,10 +1,11 @@
 class_name PackContent
 extends RefCounted
 ## What one or more packs bring together: drinks, people, groups of friends, places, nights
-## what the shop sells, the stages of the café, and things to decorate it with.
+## what the shop sells, the stages of the café, things to decorate it with, and the rival.
 
 ## Every part is a JSON file of the same name in the pack.
-const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages", "things"]
+const PARTS: PackedStringArray = ["drinks", "people", "groups", "places", "nights", "upgrades", "stages", "things", "street",
+	"moves"]
 
 var drinks: Dictionary[String, Dictionary] = {}
 var people: Dictionary[String, Dictionary] = {}
@@ -18,6 +19,11 @@ var upgrades: Dictionary[String, Dictionary] = {}
 var stages: Array = []
 ## Decoration: id to where it stands and what it is made of. See [CafeThing].
 var things: Dictionary[String, Dictionary] = {}
+## The café across the street: whose it is, how both look from outside, who sits there, what the
+## player can do about it, and what happens when its owner gives up. See [Street].
+var street: Dictionary = {}
+## What the rival does from time to time: id to what is said and the answers.
+var moves: Dictionary[String, Dictionary] = {}
 
 
 ## Adds everything in a pack. If anything is wrong it adds nothing and says what.
@@ -31,7 +37,7 @@ func add(files: PackFiles) -> PackedStringArray:
 				problems.append(part + ".json cannot be read")
 	if parts.is_empty():
 		problems.append("the pack is empty")
-	for part in ["drinks", "people", "places", "upgrades", "things"]:
+	for part in ["drinks", "people", "places", "upgrades", "things", "moves"]:
 		if parts.get(part) != null:
 			problems.append_array(_clashes(part, parts[part], get(part)))
 	for part in ["groups", "stages"]:
@@ -39,6 +45,8 @@ func add(files: PackFiles) -> PackedStringArray:
 			problems.append(part + ".json must be a list")
 	if parts.get("stages") and stages:
 		problems.append("stages: another pack has them already")
+	if parts.get("street") != null and (parts.street is not Dictionary or street):
+		problems.append("street: it must be a group of fields, and only one pack can have it")
 	if parts.get("nights") != null:
 		parts.nights = _nights_by_id(parts.nights, problems)
 	if problems.is_empty():
@@ -77,7 +85,7 @@ func places_in_order() -> Array[String]:
 
 
 func _take(parts: Dictionary[String, Variant]) -> void:
-	for part in ["drinks", "people", "places", "nights", "upgrades", "things"]:
+	for part in ["drinks", "people", "places", "nights", "upgrades", "things", "street", "moves"]:
 		get(part).merge(parts.get(part, {}))
 	groups.append_array(parts.get("groups", []))
 	stages.append_array(parts.get("stages", []))

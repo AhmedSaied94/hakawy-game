@@ -74,6 +74,12 @@ func walk(path: PackedVector3Array) -> void:
 	_path = path
 
 
+## Sits without sitting down first.
+func be_seated() -> void:
+	is_seated = true
+	_seat = 1.0
+
+
 func is_walking() -> bool:
 	return not _path.is_empty()
 

@@ -8,6 +8,9 @@ const FOLDER := "res://art/sounds/%s.ogg"
 ## How loud each part of the game has the theme, the radio and the people in the background, in decibels.
 const PLACES: Dictionary[String, Dictionary] = {
 	"map": {"theme": 0.0, "radio": SILENT, "murmur": SILENT},
+	"street": {"theme": -7.0, "radio": SILENT, "murmur": -12.0},
+	# Nobody recorded what is said between two nights, so the theme stays.
+	"card": {"theme": -10.0, "radio": SILENT, "murmur": -8.0},
 	"story": {"theme": SILENT, "radio": SILENT, "murmur": -8.0},
 	"shift": {"theme": SILENT, "radio": 0.0, "murmur": 0.0},
 	"pause": {"theme": SILENT, "radio": -10.0, "murmur": -14.0},
@@ -115,8 +118,8 @@ func go_to(place: String) -> void:
 		speech.hush()
 		_radio.stop()
 	# No new song starts where it would not be heard.
-	_theme.set_process(place == "map")
-	_radio.set_process(place == "shift" or place == "pause")
+	_theme.set_process(PLACES[place].theme > SILENT)
+	_radio.set_process(PLACES[place].radio > SILENT)
 	_place = place
 
 

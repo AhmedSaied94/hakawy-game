@@ -44,6 +44,16 @@ func step(delta: float) -> void:
 			stage = Stage.GONE
 
 
+## Was there before anybody looked.
+func sit_at_once() -> void:
+	person.walk([])
+	person.position = _chair
+	person.rotation.y = _chair_facing
+	person.facing = _chair_facing
+	person.be_seated()
+	stage = Stage.SEATED
+
+
 ## Gets up and goes home. [param speed] is in metres per second.
 func leave(speed: float) -> void:
 	person.act = Act.NONE

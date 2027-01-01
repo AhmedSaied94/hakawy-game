@@ -66,7 +66,8 @@ func _play_campaign(folder: String, kind: String, rounds: int, last: int) -> voi
 		print("%-16s %-8s tries %4.1f  money %6d  %s" % [ids[i], content.nights[ids[i]].goal.kind, tries, money, diaries[0][i][2]])
 
 
-## Returns [tries, money before it, things owned] for every night.
+## Returns [tries, money before it, things owned] for every night. The first thing is the rival,
+## with his part of the guests.
 func _play_game(content: PackContent, ids: PackedStringArray, kind: String, round: int) -> Array:
 	var diary := []
 	var progress: Node = load("res://engine/progress.gd").new()
@@ -74,7 +75,8 @@ func _play_game(content: PackContent, ids: PackedStringArray, kind: String, roun
 	for id in ids:
 		var money: int = progress.money
 		var tries := _play_until_won(progress, content, id, kind, round)
-		var owned := " ".join(progress.upgrades.keys().map(func(key: String) -> String: return "%s%d" % [key, progress.upgrades[key]]))
+		var owned := "rival%d " % progress.street.share
+		owned += " ".join(progress.upgrades.keys().map(func(key: String) -> String: return "%s%d" % [key, progress.upgrades[key]]))
 		diary.append([tries, money, owned])
 	progress.free()
 	return diary
@@ -87,6 +89,7 @@ func _play_until_won(progress: Node, content: PackContent, id: String, kind: Str
 		var setup := ShiftSetup.from_night(night, (round + tries) % 2, content, progress.losses.get(id, 0), progress.upgrades)
 		var result := AutoPlayer.new(kind).play(setup, hash(id) % 10000 + round * 100 + tries)
 		progress.settle(night, setup, result)
+		AutoPlayer.look_at_street(progress, content, round)
 		AutoPlayer.go_shopping(progress, content)
 		if result.is_won:
 			return tries

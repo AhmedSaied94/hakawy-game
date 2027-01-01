@@ -1,11 +1,13 @@
 class_name Game
 extends Control
-## Moves between the map, the shop, a night's story and its shift.
+## Moves between the map, the shop, the street, a night's story and its shift.
 
 const MAP := preload("res://game/map_screen.tscn")
 const SHOP := preload("res://game/shop_screen.tscn")
 const STORY := preload("res://game/story_screen.tscn")
 const SHIFT := preload("res://game/shift_screen.tscn")
+const CARD := preload("res://game/street/card_screen.tscn")
+const STREET := preload("res://game/street/street_screen.tscn")
 const PAUSE := preload("res://game/pause_screen.tscn")
 ## Seconds until the old man at the coals says welcome.
 const UNTIL_WELCOME := 1.5
@@ -39,13 +41,14 @@ func _welcome() -> void:
 		Sounds.speech.say(sayings[0], "coal")
 
 
-## The back button of the phone: one step back, and out of the game from the map.
+## The back button of the phone: one step back, and out of the game from the map. A card waits
+## until the game is opened again.
 func go_back() -> void:
 	if _settings:
 		_close_settings()
 	elif _screen is ShiftScreen:
 		_screen.go_back()
-	elif _screen is MapScreen:
+	elif _screen is MapScreen or _screen is CardScreen:
 		get_tree().quit()
 	else:
 		show_map()
@@ -63,12 +66,18 @@ func _close_settings() -> void:
 	_settings = null
 
 
+## The map, unless something happened in the street that the player should hear about first.
 func show_map() -> void:
+	var card := Progress.street.next_card(Content.all, Progress.stars.size())
+	if card:
+		show_card(card)
+		return
 	var map: MapScreen = MAP.instantiate()
 	_show(map)
 	map.night_chosen.connect(show_story)
 	map.shop_opened.connect(show_shop)
 	map.settings_opened.connect(show_settings)
+	map.street_opened.connect(show_street)
 	Sounds.go_to("map")
 	_use_new_packs()
 
@@ -77,6 +86,25 @@ func show_shop() -> void:
 	var shop: ShopScreen = SHOP.instantiate()
 	_show(shop)
 	shop.left.connect(show_map)
+
+
+func show_street() -> void:
+	var street: StreetScreen = STREET.instantiate()
+	_show(street)
+	street.left.connect(show_map)
+	Sounds.open_cafe(true, false)
+	Sounds.go_to("street")
+
+
+func show_card(card: EveningCard) -> void:
+	var screen: CardScreen = CARD.instantiate()
+	screen.card = card
+	_show(screen)
+	Sounds.open_cafe(true, false)
+	Sounds.go_to("card")
+	# The rival is new here. Show the player what it is about.
+	var is_first_move := card.is_move() and Progress.street.answers.is_empty()
+	screen.left.connect(show_street if is_first_move else show_map)
 
 
 func show_story(night_id: String) -> void:

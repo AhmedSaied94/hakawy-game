@@ -5,6 +5,7 @@ extends Control
 signal night_chosen(night_id: String)
 signal shop_opened
 signal settings_opened
+signal street_opened
 
 const NIGHT_ROW := preload("res://game/night_row.tscn")
 
@@ -27,6 +28,7 @@ var _places: Array[String] = []
 func _ready() -> void:
 	%Shop.pressed.connect(shop_opened.emit)
 	%Settings.pressed.connect(settings_opened.emit)
+	%Street.pressed.connect(street_opened.emit)
 	_previous.pressed.connect(_turn.bind(-1))
 	_next.pressed.connect(_turn.bind(1))
 	Content.changed.connect(_refresh)
@@ -38,14 +40,21 @@ func _ready() -> void:
 func _refresh() -> void:
 	_places = Content.all.places_in_order()
 	if not Content.all.places.has(_place):
-		_place = _newest_open_place()
+		_place = newest_open_place()
 	_money.text = "%d ج" % Progress.money
 	_stars.text = str(Progress.all_stars())
 	var news := Progress.news(Content.all).size()
 	%News.visible = news > 0
 	%News.text = "%d جديد" % news
+	_show_street()
 	_show_place()
 	_show_status()
+
+
+func _show_street() -> void:
+	%Street.visible = Progress.street.is_open(Content.all, Progress.stars.size())
+	%StreetBar.share = Progress.street.share
+	%StreetPart.text = "زباينك %d%%" % (100 - Progress.street.share)
 
 
 func _turn(by: int) -> void:
@@ -77,9 +86,11 @@ func _prizes_after(nights_won: int) -> Array[Texture2D]:
 	return prizes
 
 
-func _newest_open_place() -> String:
-	var newest := _places[0]
-	for place in _places:
+## Where the player has got to.
+static func newest_open_place() -> String:
+	var places := Content.all.places_in_order()
+	var newest := places[0]
+	for place in places:
 		var nights := Content.all.nights_of(place)
 		if nights and Progress.is_open(nights[0], Content.all):
 			newest = place

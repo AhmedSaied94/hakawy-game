@@ -68,6 +68,8 @@ var looks: Dictionary[String, int] = {}
 ## Decoration the player bought, as named in the packs.
 var things: Array[String] = []
 
+## The number of the player's answer before the night.
+var choice := 0
 ## Facts about the drinks and the people, from the packs.
 var content: PackContent
 
@@ -77,6 +79,7 @@ var content: PackContent
 static func from_night(night: Dictionary, choice: int, from: PackContent, losses := 0, owned: Dictionary[String, int] = {}) -> ShiftSetup:
 	var setup := ShiftSetup.new()
 	setup.content = from
+	setup.choice = choice
 	setup._read_shift(night.shift)
 	setup._read_goal(night.goal)
 	setup._use_upgrades(owned)

@@ -17,7 +17,7 @@ var _shown := -1
 func _ready() -> void:
 	_buy.pressed.connect(bought.emit)
 	_name.max_length = Progress.LONGEST_NAME
-	_name.placeholder_text = CafeRoom.SIGN
+	_name.placeholder_text = SignLetters.NAME
 	_name.text = Progress.cafe_name
 	_name.text_submitted.connect(func(_text: String) -> void: _name.release_focus())
 	_name.focus_exited.connect(_paint_sign)

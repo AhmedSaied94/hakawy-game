@@ -195,8 +195,8 @@ func test_the_sign_shows_the_name_and_long_ones_fit() -> void:
 		Progress.cafe_name = name
 		var room := CafeRoom.new(CafeFloor.new(2), Content.stage(0), null, true)
 		var words: Label3D = room.find_children("*", "Label3D", true, false)[0]
-		equal(words.text, name if name else CafeRoom.SIGN)
-		var width := CafeRoom.FONT.get_string_size(words.text, HORIZONTAL_ALIGNMENT_CENTER, -1, CafeRoom.SIGN_LETTERS).x
+		equal(words.text, name if name else SignLetters.NAME)
+		var width := SignLetters.FONT.get_string_size(words.text, HORIZONTAL_ALIGNMENT_CENTER, -1, SignLetters.LETTERS).x
 		is_true(width * words.pixel_size <= CafeRoom.SIGN_WIDTH + 0.01, "%s fits on the sign" % words.text)
 		room.free()
 	Progress.cafe_name = ""

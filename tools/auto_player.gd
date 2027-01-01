@@ -53,6 +53,24 @@ static func go_shopping(progress: Node, content: PackContent) -> void:
 		progress.buy(goods[0], content)
 
 
+## Reads what happened in the street, and answers a move with one answer after the other. Pays
+## for a trick when the rival has many guests and there is money for three.
+static func look_at_street(progress: Node, content: PackContent, round: int) -> void:
+	var nights: int = progress.stars.size()
+	var card: EveningCard = progress.street.next_card(content, nights)
+	if card:
+		var choice: int = (round + progress.street.answers.size()) % maxi(1, card.choices.size())
+		while card.is_move() and -card.choices[choice].get("money", 0) > progress.money:
+			choice = (choice + 1) % card.choices.size()
+		progress.close_card(card, content, choice)
+	if not progress.street.is_open(content, nights):
+		return
+	for trick: Dictionary in content.street.tricks:
+		var can_pay: bool = Street.price_of(trick, nights) * 3 < progress.money
+		if can_pay and progress.street.share > Street.FAIR:
+			progress.play_trick(trick)
+
+
 func _look_up(_event: String) -> void:
 	_event_time = 0.0
 	_is_missed = _random.randf() < _kind.miss

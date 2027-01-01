@@ -18,11 +18,7 @@ const STREET_COPIES := 3
 ## How much of the street picture is above the ground, so that its houses stand on the road.
 const STREET_LIFT := 0.14
 const TILE_SIZE := 1.85
-const FONT := preload("res://fonts/Rakkas-Regular.woff2")
-const SIGN := "حكاوي القهاوي"
-const SIGN_LETTERS := 96
-## Metres for a pixel of a letter. A long name gets smaller letters.
-const LETTER_SIZE := 0.0052
+## The room for the name on the sign.
 const SIGN_WIDTH := 3.55
 const BORDER := 0.55
 ## Plants along the walls, where nobody sits.
@@ -131,15 +127,7 @@ func _build_front() -> void:
 	add_child(_solid(shapes.build()))
 	for side: float in [-1.0, 1.0]:
 		_hang_awning((DOOR_HALF + span / 2.0) * side, span)
-	var words := Label3D.new()
-	words.text = Progress.cafe_name if Progress.cafe_name else SIGN
-	words.font = FONT
-	words.font_size = SIGN_LETTERS
-	words.outline_size = 14
-	var width := FONT.get_string_size(words.text, HORIZONTAL_ALIGNMENT_CENTER, -1, SIGN_LETTERS).x
-	words.pixel_size = minf(LETTER_SIZE, SIGN_WIDTH / maxf(width, 1.0))
-	words.modulate = Color("f2cf7a")
-	words.outline_modulate = Color("3a100c")
+	var words := SignLetters.ours(SIGN_WIDTH)
 	words.position = Vector3(0, 3.13, FRONT + 0.2)
 	words.rotation.x = -0.12
 	add_child(words)
