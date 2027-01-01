@@ -11,8 +11,10 @@ config_version=5
 [application]
 
 config/name="Godot Test"
+config/name.ios="حكاوي القهاوي"
 run/main_scene="res://game/game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://art/icon.svg"
 
 [autoload]
 
