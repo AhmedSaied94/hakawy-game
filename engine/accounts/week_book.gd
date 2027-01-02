@@ -6,6 +6,7 @@ const SALES := "sales"
 const TIPS := "tips"
 const REWARDS := "rewards"
 const PARTIES := "parties"
+const GAMES := "games"
 const RIVAL := "rival"
 const OTHER := "other"
 const SHOP := "shop"
@@ -17,8 +18,8 @@ const BILLS := "bills"
 const STOCK := "stock"
 ## Every line, in the order in which it is written down.
 const NAMES: Dictionary[String, String] = {
-	SALES: "مبيعات القهوة", TIPS: "بقشيش", REWARDS: "جوايز الليالي", PARTIES: "ليالي المناسبات", RIVAL: "فرق زباين الشارع",
-	OTHER: "حاجات تانية", WAGES: "قبض العمال", RENT: "الإيجار", BILLS: "الفواتير", STOCK: "الخامات", SHOP: "الدكان",
+	SALES: "مبيعات القهوة", TIPS: "بقشيش", REWARDS: "جوايز الليالي", PARTIES: "ليالي المناسبات", GAMES: "مكسب الألعاب",
+	RIVAL: "فرق زباين الشارع", OTHER: "حاجات تانية", WAGES: "قبض العمال", RENT: "الإيجار", BILLS: "الفواتير", STOCK: "الخامات", SHOP: "الدكان",
 	STREET: "حركات الشارع", CHOICES: "مصاريف قراراتك",
 }
 ## Money that only changes hands, such as a loan, is no income and no expense. It has no line.

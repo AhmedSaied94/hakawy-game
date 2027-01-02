@@ -13,6 +13,12 @@ static func newest_place() -> String:
 	return newest
 
 
+## Every place up to the newest one, in order.
+static func places_so_far() -> PackedStringArray:
+	var places := Content.all.places_in_order()
+	return places.slice(0, places.find(newest_place()) + 1)
+
+
 ## The night to play next: the first one that is open and not won yet, or the last one of all.
 static func next_night() -> String:
 	var nights := Content.all.all_nights()

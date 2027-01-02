@@ -40,6 +40,8 @@ var street := Street.new()
 var bookings := Bookings.new()
 ## The books: who must be paid, and what is on the shelves.
 var accounts := Accounts.new()
+## The games on the tables of the café.
+var games := TableRecords.new()
 
 var _file := FILE
 
@@ -262,7 +264,7 @@ func save() -> void:
 		return
 	var text := JSON.stringify({"money": money, "fame": fame, "stars": stars, "losses": losses, "upgrades": upgrades, "seen": seen,
 		"lessons": lessons, "hidden": hidden, "cafe_name": cafe_name, "street": street.to_json(), "bookings": bookings.to_json(),
-		"accounts": accounts.to_json()})
+		"accounts": accounts.to_json(), "games": games.to_json()})
 	file.store_string(text)
 	file.close()
 	# On a full phone the file ends up empty or cut short, and Godot reports no error. The old
@@ -294,6 +296,7 @@ func restore() -> void:
 	street = Street.from_json(data.get("street"))
 	bookings = Bookings.from_json(data.get("bookings"))
 	accounts = Accounts.from_json(data.get("accounts"))
+	games = TableRecords.from_json(data.get("games"))
 	if not data.has("lessons") and not stars.is_empty() and not upgrades.has(CAFE):
 		upgrades[CAFE] = CAFE_OF_OLD_PLAYERS
 
