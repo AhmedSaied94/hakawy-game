@@ -49,9 +49,13 @@ as before, only the button to the telephone is not there.
 3. Authentication: turn on the anonymous sign-in, and nothing else.
 4. Register a web app. Its `apiKey` is the key above.
 
-The rules in `firestore.rules` are all that protects the tables. They were never tried on a real server
-yet: do that before many people play. Change them together with
-`engine/online/far_table.gd`, and with `tests/fake_firestore.gd`, which pretends to be the server.
+The rules in `firestore.rules` are all that protects the tables. Change them together with
+`engine/online/far_table.gd`, and with `tests/fake_firestore.gd`, which pretends to be the server. Then put
+them up and try them on the real one:
+
+```bash
+python3 tools/online/try_rules.py
+```
 
 ## What it costs
 
