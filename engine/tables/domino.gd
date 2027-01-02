@@ -26,6 +26,8 @@ class Outcome:
 
 
 var is_american := false
+## Whoever has this many points wins the match.
+var goal := TARGET
 ## The tiles of every player. 0 is the one who holds the phone.
 var hands: Array[Array] = []
 var stock: Array[Vector2i] = []
@@ -51,20 +53,34 @@ var _passes := 0
 var _score_before: PackedInt32Array = [0, 0]
 
 
-## Deals a round. Whoever won the last one begins as [param starter]. Nobody did yet if that is -1.
+## All the tiles there are, in order.
+static func heap() -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	for high in HIGHEST + 1:
+		for low in high + 1:
+			tiles.append(Vector2i(low, high))
+	return tiles
+
+
+## Mixes the tiles and deals a round. Whoever won the last one begins as [param starter]. Nobody did
+## yet if that is -1.
 static func deal(players: int, american: bool, luck: RandomNumberGenerator, points: PackedInt32Array = [0, 0], starter := -1) -> Domino:
+	var tiles := heap()
+	Luck.shuffle(tiles, luck)
+	return deal_from(tiles, players, american, points, starter)
+
+
+## The same with tiles that are mixed already. The first seven are those of the first player, and the
+## last one of all is the first to be drawn.
+static func deal_from(tiles: Array[Vector2i], players: int, american: bool, points: PackedInt32Array = [0, 0], starter := -1) -> Domino:
 	var game := Domino.new()
 	game.is_american = american
 	game.score = points.duplicate()
 	game._score_before = points.duplicate()
-	for high in HIGHEST + 1:
-		for low in high + 1:
-			game.stock.append(Vector2i(low, high))
-	Luck.shuffle(game.stock, luck)
 	for player in players:
-		game.hands.append(game.stock.slice(0, TILES_EACH))
-		game.stock = game.stock.slice(TILES_EACH)
+		game.hands.append(tiles.slice(player * TILES_EACH, (player + 1) * TILES_EACH))
 		game.lacks.append([])
+	game.stock = tiles.slice(players * TILES_EACH)
 	game.turn = starter if starter >= 0 else game._find_first()
 	return game
 
@@ -144,9 +160,9 @@ func play(move: Vector2i) -> int:
 ## All seven tiles of every open number lie on the table, so nothing can ever follow. Everybody sees
 ## that: nobody draws any more. While the double of the number is still missing it is not closed.
 func is_closed() -> bool:
-	var left: Array = hands.reduce(func(all: Array, hand: Array) -> Array: return all + hand, stock)
+	var lying := line + up + down
 	return ends().all(func(end: Vector2i) -> bool:
-		return not left.any(func(tile: Vector2i) -> bool: return tile.x == end.y or tile.y == end.y))
+		return lying.filter(func(tile: Vector2i) -> bool: return tile.x == end.y or tile.y == end.y).size() > HIGHEST)
 
 
 ## Takes a tile from the stock.
@@ -192,7 +208,7 @@ func give_up(player: int) -> void:
 
 ## The team that won the whole match, or -1.
 func match_winner() -> int:
-	if maxi(score[0], score[1]) < TARGET or score[0] == score[1]:
+	if maxi(score[0], score[1]) < goal or score[0] == score[1]:
 		return -1
 	return 0 if score[0] > score[1] else 1
 
@@ -201,6 +217,7 @@ func match_winner() -> int:
 func copy() -> Domino:
 	var other := Domino.new()
 	other.is_american = is_american
+	other.goal = goal
 	for player in hands.size():
 		other.hands.append(hands[player].duplicate())
 		other.lacks.append(lacks[player].duplicate())
@@ -219,16 +236,21 @@ func copy() -> Domino:
 
 ## The highest double opens a match, or the heaviest tile if nobody has a double.
 func _find_first() -> int:
-	var starter := 0
-	var best := -1
-	for player in hands.size():
-		for tile: Vector2i in hands[player]:
-			var worth := tile.x + tile.y + (100 if is_double(tile) else 0)
-			if worth > best:
-				best = worth
-				starter = player
-				must = tile
+	var openers := hands.map(opener)
+	var worth := openers.map(_opening_worth)
+	var starter := worth.find(worth.max())
+	must = openers[starter]
 	return starter
+
+
+## The tile of a hand that would open a match.
+static func opener(hand: Array) -> Vector2i:
+	return hand.reduce(func(best: Vector2i, tile: Vector2i) -> Vector2i:
+		return tile if _opening_worth(tile) > _opening_worth(best) else best)
+
+
+static func _opening_worth(tile: Vector2i) -> int:
+	return tile.x + tile.y + (100 if is_double(tile) else 0)
 
 
 func _put(tile: Vector2i, end: int) -> void:

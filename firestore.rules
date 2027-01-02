@@ -1,0 +1,150 @@
+rules_version = '2';
+
+// The tables where two phones play with each other. There is no server of our own: these rules are all
+// that stands between a phone with a changed game and the others.
+//
+// ===============================================================
+// Data model
+// ===============================================================
+//
+// Collection: tables. Document: five digits, 10000 to 99999. Somebody opens it, and one other sits down.
+//   - a: string (required, never changes), the uid of who opened it
+//   - a_name: string (required, never changes), three digits, a ready-made name
+//   - a_letter: string (required, at most 6000 characters), written by a only
+//   - kind: int (required, never changes), 0 or 1, what is played
+//   - version: int (required, never changes), 1 to 1000
+//   - made: timestamp (required, never changes), the time of the server
+//   - b, b_name, b_letter: the same of who sat down. All of them or none
+//   - sat: timestamp, the time of the server when b sat down. Who is the host depends on it, so nobody
+//     may choose it, or write it a second time
+//
+// Collection: rooms/{version}-{kind}/waiting. Document: the uid of who waits for anybody.
+//   - table: string (required), the five digits of their table
+//   - at: timestamp (required), the time of the server
+//
+// There are no addresses, real names or free texts anywhere.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helpers
+
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Only these fields are different from what was there.
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function isName(text) {
+      return text is string && text.matches('^[0-9]{3}$');
+    }
+
+    function isLetter(text) {
+      return text is string && text.size() <= 6000;
+    }
+
+    function isNumberOfTable(text) {
+      return text is string && text.matches('^[1-9][0-9]{4}$');
+    }
+
+    // Validators, for everything that is written
+
+    function isFirstPart(data) {
+      return data.keys().hasAll(['a', 'a_name', 'a_letter', 'kind', 'version', 'made'])
+        && data.a is string
+        && isName(data.a_name)
+        && isLetter(data.a_letter)
+        && data.kind is int && data.kind in [0, 1]
+        && data.version is int && data.version >= 1 && data.version <= 1000
+        && data.made is timestamp;
+    }
+
+    function isFreeTable(data) {
+      return isFirstPart(data)
+        && data.keys().hasOnly(['a', 'a_name', 'a_letter', 'kind', 'version', 'made']);
+    }
+
+    function isFullTable(data) {
+      return isFirstPart(data)
+        && data.keys().hasAll(['b', 'b_name', 'b_letter', 'sat'])
+        && data.keys().hasOnly(['a', 'a_name', 'a_letter', 'kind', 'version', 'made', 'b', 'b_name', 'b_letter', 'sat'])
+        && data.b is string && data.b != data.a
+        && isName(data.b_name)
+        && isLetter(data.b_letter)
+        && data.sat is timestamp;
+    }
+
+    function isNote(data) {
+      return data.keys().hasAll(['table', 'at'])
+        && data.keys().hasOnly(['table', 'at'])
+        && isNumberOfTable(data.table)
+        && data.at == request.time;
+    }
+
+    match /tables/{number} {
+
+      function hasGuest() {
+        return 'b' in resource.data;
+      }
+
+      function isAtTable() {
+        return isOwner(resource.data.a) || (hasGuest() && isOwner(resource.data.b));
+      }
+
+      // Somebody sits down on the free chair. Nothing of the first one changes.
+      function sitsDown() {
+        return !hasGuest()
+          && changesOnly(['b', 'b_name', 'b_letter', 'sat'])
+          && isFullTable(request.resource.data)
+          && isOwner(request.resource.data.b)
+          && request.resource.data.sat == request.time;
+      }
+
+      // Each one writes their own letter and nothing else.
+      function writesOwnLetter() {
+        return (isFreeTable(request.resource.data) || isFullTable(request.resource.data))
+          && ((isOwner(resource.data.a) && changesOnly(['a_letter']))
+            || (hasGuest() && isOwner(resource.data.b) && changesOnly(['b_letter'])));
+      }
+
+      // Whoever knows the number may look if somebody waits there. Once two sit there, it is between them.
+      // That a table does not exist may be known, too: the game says so to whoever dialled a wrong number.
+      // There is no list: nobody can go through the tables.
+      allow get: if isAuthenticated() && (resource == null || !hasGuest() || isAtTable());
+
+      allow create: if isNumberOfTable(number)
+        && isFreeTable(request.resource.data)
+        && isOwner(request.resource.data.a)
+        && request.resource.data.made == request.time;
+
+      allow update: if isAuthenticated() && (sitsDown() || writesOwnLetter());
+
+      // Once somebody sits there, the first one cannot take the table away under them. After a day nobody
+      // plays there anymore, and somebody else may need the number.
+      allow delete: if isAuthenticated()
+        && (resource == null
+          || (!hasGuest() && isOwner(resource.data.a))
+          || resource.data.made < request.time - duration.value(1, 'd'));
+    }
+
+    match /rooms/{room}/waiting/{uid} {
+      allow get, delete: if isOwner(uid);
+      // Whoever looks for somebody sees the last few who wait.
+      allow list: if isAuthenticated() && request.query.limit <= 5;
+      allow create, update: if isOwner(uid) && room.matches('^[1-9][0-9]{0,3}-[01]$') && isNote(request.resource.data);
+    }
+
+    // Everything else stays closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
