@@ -32,6 +32,7 @@ NAME_LENGTH = 12
 # Who was recorded as somebody else there when new lines were added.
 ALSO = {"waiter": ["zik2"], "boss": ["bos2"]}
 CAIRO = "cairo"
+DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 # One [who, words] as it is written in the scripts there.
 SCRIPT_LINE = r"\['(\w+)', '((?:[^'\\]|\\.)*)'\]"
 # The files of a pack in which somebody talks.
@@ -58,7 +59,26 @@ def read_lines(there: Path) -> dict[Line, Path]:
             file = there / f"a/l_{who}_{i + 1:03d}.mp3"
             if file.exists():
                 found[who, words] = file
+    more = (there / "more.js").read_text(encoding="utf-8")
+    later: dict[str, list[str]] = json.loads(more[more.index("{") : more.rindex("}") + 1])
+    for who, listed in later.items():
+        for i, words in enumerate(listed):
+            file = there / f"a/l_x_{who}_{i + 1:03d}.mp3"
+            if file.exists():
+                found.setdefault((who, words), file)
     return found
+
+
+def named_by_words(there: Path, line: Line) -> Path:
+    """The newest recordings there are named by who says what, as __talk.id in talk.js does it."""
+    number = 2166136261
+    for sign in "|".join(line):
+        number = (number ^ ord(sign)) * 16777619 % 2**32
+    name = ""
+    while number:
+        number, digit = divmod(number, len(DIGITS))
+        name = DIGITS[digit] + name
+    return there / f"a/k_{name}.mp3"
 
 
 def said_in(thing: Any, people: set[str]) -> Iterator[Line]:
@@ -103,9 +123,14 @@ def first_nights(there: Path) -> dict[Line, Path]:
     return found
 
 
-def find(line: Line, recorded: dict[Line, Path]) -> Path | None:
+def find(line: Line, recorded: dict[Line, Path], there: Path) -> Path | None:
     who, words = line
-    return next((recorded[name, words] for name in [who, *ALSO.get(who, [])] if (name, words) in recorded), None)
+    for name in [who, *ALSO.get(who, [])]:
+        if (name, words) in recorded:
+            return recorded[name, words]
+        if (newest := named_by_words(there, (name, words))).exists():
+            return newest
+    return None
 
 
 def target(pack: Path, line: Line) -> Path:
@@ -140,7 +165,7 @@ def main() -> None:
             if pack == cairo:
                 talk = (game / TABLE_TALK).read_text(encoding="utf-8")
                 said |= dict.fromkeys(said_at_the_table(talk))
-            files = {line: find(line, recorded) for line in said}
+            files = {line: find(line, recorded, there) for line in said}
             if only_missing:
                 for (who, words), file in files.items():
                     if file is None:
