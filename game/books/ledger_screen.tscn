@@ -83,6 +83,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 5
 
+[node name="Front" type="HBoxContainer" parent="Column/Book"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
 [node name="Paper" type="PanelContainer" parent="Column/Book"]
 layout_mode = 2
 size_flags_vertical = 3

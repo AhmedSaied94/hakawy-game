@@ -17,6 +17,7 @@ const STAMP_FROM := 2.4
 const STAMP_TIME := 0.16
 
 var _things := Node3D.new()
+var _lamp := DeskThings.lamp()
 var _paid: PackedStringArray = []
 
 
@@ -28,7 +29,7 @@ func _ready() -> void:
 	_world.add_child(light)
 	_world.add_child(_glow(is_night))
 	_put(_world, DeskThings.desk(), Vector3.ZERO)
-	_put(_world, DeskThings.lamp(), LAMP_AT, -0.1, 0.95)
+	_put(_world, _lamp, LAMP_AT, -0.1, 0.95)
 	_world.add_child(_things)
 
 
@@ -70,7 +71,19 @@ func show_payday(list: Array[Payday.Due], paid: PackedStringArray, accounts: Acc
 			_put(_things, envelope, Vector3(-1.22, 0, -0.28), 0.22, 1.05)
 		elif due.id == Accounts.BILLS:
 			_put(_things, DeskThings.spike(8 if paid.has(due.id) else 2), Vector3(-0.34, 0, -0.5), 0.2)
+		elif due.id == Accounts.CLUB:
+			_put(_things, TradeThings.club_tin(0.5 if paid.has(due.id) else 0.0), Vector3(0.42, 0, -0.35), 0.1, 0.62)
 	_paid = paid
+
+
+## One of the later pages of the ledger.
+func show_scene(scene: TradeDesk.Scene) -> void:
+	_clear()
+	_look(scene.eye, scene.look_at, scene.width)
+	_lamp.position = scene.lamp_at
+	_lamp.visible = scene.has_lamp
+	for entry in scene.things:
+		_put(_things, entry[0], entry[1], entry[2], entry[3])
 
 
 ## How full the cash box looks, from 0 to 1.
@@ -79,6 +92,8 @@ static func fullness(money: int) -> float:
 
 
 func _clear() -> void:
+	_lamp.position = LAMP_AT
+	_lamp.visible = true
 	for thing in _things.get_children():
 		_things.remove_child(thing)
 		thing.queue_free()

@@ -29,7 +29,7 @@ func _check(change: Callable) -> PieceChecker:
 func test_the_books_of_the_game_are_right() -> void:
 	var checker := _check(func(_facts: Dictionary) -> void: pass)
 	equal(checker.problems, PackedStringArray())
-	equal(checker.level, 6, "older games leave it alone:")
+	equal(checker.level, 7, "older games leave it alone:")
 
 
 func test_mistakes_are_found() -> void:
@@ -56,6 +56,34 @@ func test_mistakes_are_found() -> void:
 		"a loan without an end": func(facts: Dictionary) -> void: facts.loan.price = 1e9,
 		"nothing to say": func(facts: Dictionary) -> void: facts.words.erase("gift"),
 	}
+	_all_found(mistakes)
+
+
+func test_mistakes_in_the_later_chapters_are_found() -> void:
+	var mistakes: Dictionary[String, Callable] = {
+		"nobody hires a king": func(facts: Dictionary) -> void: facts.workers.samir.job = "king",
+		"a worker who never thanks": func(facts: Dictionary) -> void: facts.workers.coal.says.erase("thanks"),
+		"a worker who says a number": func(facts: Dictionary) -> void: facts.workers.coal.says = 5.0,
+		"a worker called like the club": func(facts: Dictionary) -> void: facts.workers["club"] = facts.workers.waiter,
+		"taxes of everything": func(facts: Dictionary) -> void: facts.bills.tax.of_sales = 2.0,
+		"no kinds": func(facts: Dictionary) -> void: facts.erase("kinds"),
+		"a kind without cups": func(facts: Dictionary) -> void: facts.kinds.hot.cups = [],
+		"a cup nobody can draw": func(facts: Dictionary) -> void: facts.kinds.hot.cups = ["bucket"],
+		"a small club": func(facts: Dictionary) -> void: facts.club.members = ["miser"],
+		"a stranger in the club": func(facts: Dictionary) -> void: facts.club.members[0] = "nobody",
+		"a club that closes the café": func(facts: Dictionary) -> void: facts.club.late = {"patience": 0.1},
+		"nobody borrows": func(facts: Dictionary) -> void: facts.lending.people = [],
+		"somebody forgets too much": func(facts: Dictionary) -> void: facts.lending.people.miser.forgets = 3.0,
+		"no excuse": func(facts: Dictionary) -> void: facts.lending.people.miser.excuses = [],
+		"a rocket breaks": func(facts: Dictionary) -> void: facts.devices["rocket"] = facts.devices.fan,
+		"mended for nothing": func(facts: Dictionary) -> void: facts.devices.fan.price = 0.0,
+		"a branch without a price": func(facts: Dictionary) -> void: facts.branches.price = [5.0],
+		"a branch that pays at once": func(facts: Dictionary) -> void: facts.branches.nights = 0.0,
+	}
+	_all_found(mistakes)
+
+
+func _all_found(mistakes: Dictionary[String, Callable]) -> void:
 	for what in mistakes:
 		is_true(not _check(mistakes[what]).problems.is_empty(), what)
 

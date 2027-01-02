@@ -345,7 +345,7 @@ func serve(order: DrinkOrder) -> void:
 	var count := to.drinks.size()
 	var price := 0
 	for drink in to.drinks:
-		price += int(setup.content.drinks[drink].price)
+		price += setup.price_of(drink)
 		sold[drink] = sold.get(drink, 0) + 1
 	served += count
 	run += 1

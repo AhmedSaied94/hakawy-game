@@ -11,6 +11,9 @@ const HELP_STEP := 0.1
 ## The same for the drum: beginners lose those nights the most.
 const DRUM_HELP_STEP := 0.2
 
+## Effects that are multiplied. All others are added.
+const TIMES: Array[String] = ["patience", "gap", "tips", "young_tips", "brewing"]
+
 ## The newest night that was won is what a party is like, but longer and with calmer guests.
 const PARTY_SECONDS := 100.0
 const PARTY_PATIENCE := 1.35
@@ -79,18 +82,24 @@ var looks: Dictionary[String, int] = {}
 ## Decoration the player bought, as named in the packs.
 var things: Array[String] = []
 
+
 ## The number of the player's answer before the night.
 var choice := 0
 ## What was agreed on with whoever booked the café for a big night, or null.
 var plan: PartyPlan
 ## What the drinks are made of, or null as long as the player does not buy it.
 var pantry: Pantry
+## What the drinks cost here, or null as long as they cost what the packs say.
+var prices: PriceList
 ## The bills were not paid: the lamps are weak.
 var is_dim := false
 ## The guests pay nothing for what they drink.
 var is_on_the_house := false
 ## Facts about the drinks and the people, from the packs.
 var content: PackContent
+
+## Everything from the shop that helps, to its level.
+var _bought: Dictionary[String, int] = {}
 
 
 ## [param choice] is the number of the player's answer, [param losses] how often in a row
@@ -140,13 +149,49 @@ static func of_cafe(from: PackContent, owned: Dictionary[String, int]) -> ShiftS
 	return setup
 
 
-## What the books say: what is on the shelves, and what nobody got paid for. At a big night the
-## owner brings the drinks.
-func use_accounts(accounts: Accounts) -> void:
+## What the books say: what is on the shelves, what the drinks cost, what is broken, and who was not
+## paid. At a big night the owner brings the drinks.
+func use_accounts(accounts: Accounts, known := 0) -> void:
 	_apply(accounts.trouble(content.accounts))
+	_send_home(accounts.late)
+	for id in accounts.repairs.broken:
+		if content.upgrades.has(id) and _bought.has(id):
+			_take_back(content.upgrades[id].effect)
+	if accounts.counts(Accounts.PRICES) and plan == null:
+		prices = accounts.prices
+		_apply(PriceList.effect(too_dear(prices, known)))
 	is_dim = accounts.late.has(Accounts.BILLS)
 	if accounts.counts(Accounts.STOCK) and plan == null:
 		pantry = Pantry.new(content.accounts.goods, accounts.stock, StockRoom.room(looks.get("stage", 0)))
+
+
+## How much more this list asks for the drinks of the night than the guests put up with.
+func too_dear(list: PriceList, known: int) -> float:
+	var asked := list.average(Array(menu) + Array(recipes), content.drinks, content.accounts.kinds)
+	return asked - PriceList.bearable(looks.get("stage", 0), known)
+
+
+## What one drink costs tonight.
+func price_of(drink: String) -> int:
+	var facts: Dictionary = content.drinks[drink]
+	return prices.price_of(facts, content.accounts.kinds) if prices else int(facts.price)
+
+
+## Who was hired and not paid does not come.
+func _send_home(late: Dictionary[String, int]) -> void:
+	var workers: Dictionary = content.accounts.get("workers", {})
+	for id: String in workers:
+		if late.has(id) and workers[id].has("job"):
+			set(workers[id].job, 0)
+			looks.erase(workers[id].job)
+
+
+## Undoes one level of something that is broken.
+func _take_back(effect: Dictionary) -> void:
+	var undone := {}
+	for key: String in effect:
+		undone[key] = 1.0 / effect[key] if key in TIMES else -effect[key]
+	_apply(undone)
 
 
 ## Leaves out how some of what the player bought looks. It helps all the same.
@@ -220,6 +265,7 @@ func _use_upgrades(owned: Dictionary[String, int]) -> void:
 			_apply(upgrade.effect)
 		if level == 0:
 			continue
+		_bought[id] = level
 		if upgrade.has("look"):
 			looks[upgrade.look] = level
 		if upgrade.has("thing") and upgrade.thing not in things:
@@ -230,7 +276,7 @@ func _use_upgrades(owned: Dictionary[String, int]) -> void:
 
 ## What the player's choice changes, or one level of something bought.
 func _apply(effect: Dictionary) -> void:
-	for key in ["patience", "gap", "tips", "young_tips", "brewing"]:
+	for key in TIMES:
 		set(key, get(key) * effect.get(key, 1.0))
 	for key in ["seconds", "speed", "rounds"]:
 		set(key, get(key) + effect.get(key, 0.0))

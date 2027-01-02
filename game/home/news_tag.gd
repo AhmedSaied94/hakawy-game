@@ -24,7 +24,12 @@ func refresh() -> void:
 			text = "%d%% ليك" % (100 - Progress.street.share)
 		About.BOOKS:
 			var late: int = Progress.accounts.late.values().reduce(func(sum: int, amount: int) -> int: return sum + amount, 0)
-			text = "عليك %d ج" % late if late else "القبض بعد %d" % Progress.accounts.nights_to_payday()
+			var owed := Progress.accounts.debts.overdue(Progress.street.evenings)
+			text = "القبض بعد %d" % Progress.accounts.nights_to_payday()
+			if late:
+				text = "عليك %d ج" % late
+			elif owed:
+				text = "ليك %d ج" % owed
 		About.GAMES:
 			visible = not Progress.games.news(Progress.stars.size()).is_empty()
 			text = "جديد"

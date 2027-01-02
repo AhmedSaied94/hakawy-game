@@ -85,7 +85,7 @@ func settle(night: Dictionary, setup: ShiftSetup, result: ShiftResult) -> Array:
 	var is_rival_here := street.is_open(setup.content, stars.size())
 	if is_rival_here:
 		lines.append_array(_line_of_rival(lines, setup.content.street))
-	_take_in(lines, setup, result)
+	_take_in(lines, setup, result, street.evenings + 1)
 	street.end_evening(result.stars(), is_rival_here)
 	if is_first_win:
 		street.remember(Street.NIGHT, night.id, setup.choice, night.choices[setup.choice])
@@ -108,15 +108,15 @@ func _settle_party(setup: ShiftSetup, result: ShiftResult) -> Array:
 	var lines := [["بقشيش المعازيم", result.money, WeekBook.TIPS]]
 	street.end_evening(result.stars(), is_rival_here)
 	lines.append(bookings.finish(result.stars(), street.evenings) + [WeekBook.PARTIES])
-	_take_in(lines, setup, result)
+	_take_in(lines, setup, result, street.evenings)
 	earn({"fame": Bookings.FAME[result.stars()]})
 	return lines
 
 
 ## Adds the lines of an evening to the money, and what the books want at once to the lines.
-func _take_in(lines: Array, setup: ShiftSetup, result: ShiftResult) -> void:
+func _take_in(lines: Array, setup: ShiftSetup, result: ShiftResult, evenings: int) -> void:
 	money = maxi(0, money + WeekBook.total(lines))
-	var spent := accounts.end_evening(setup, result, lines, money)
+	var spent := accounts.end_evening(setup, result, lines, money, evenings)
 	money = maxi(0, money + WeekBook.total(spent))
 	lines.append_array(spent)
 

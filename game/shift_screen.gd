@@ -116,7 +116,7 @@ func _plan_evening() -> ShiftSetup:
 	else:
 		setup = ShiftSetup.from_night(night, choice, Content.all, Progress.losses.get(night.id, 0), Progress.upgrades)
 	StockRoom.send_zika(Progress, setup)
-	setup.use_accounts(Progress.accounts)
+	setup.use_accounts(Progress.accounts, Progress.fame)
 	return setup
 
 

@@ -21,21 +21,21 @@ var gain: Dictionary = {}
 
 
 func is_move() -> bool:
-	return _kind() == Street.MOVE and is_question()
+	return kind() == Street.MOVE and is_question()
 
 
 ## Somebody wants the café for a party. See [Bookings].
 func is_booking() -> bool:
-	return _kind() == Bookings.PARTY
+	return kind() == Bookings.PARTY
 
 
-## A new chapter of the books, or the landlord at the door. See [Accounts].
+## Something about the books: see [member Accounts.CARDS].
 func is_of_accounts() -> bool:
-	return _kind() in [Accounts.CHAPTER, Accounts.LANDLORD]
+	return kind() in Accounts.CARDS
 
 
 func is_chapter() -> bool:
-	return _kind() == Accounts.CHAPTER
+	return kind() == Accounts.CHAPTER
 
 
 ## The chapter of the books, the party or the move: whatever comes after the kind of the card.
@@ -48,5 +48,6 @@ func is_question() -> bool:
 	return not choices.is_empty()
 
 
-func _kind() -> String:
+## What this is about: one of the words above, or of [Accounts].
+func kind() -> String:
 	return key.get_slice(Street.BETWEEN, 0)

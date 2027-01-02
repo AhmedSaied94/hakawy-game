@@ -8,7 +8,7 @@ const ROW := preload("res://game/books/due_row.tscn")
 
 var _content := Content.all
 var _facts: Dictionary = _content.accounts
-var _dues := Payday.dues(Progress.accounts, _content)
+var _dues := Payday.dues(Progress.accounts, _content, Progress.upgrades)
 ## Ids of what the player is going to pay. Everything, until they think of something else.
 var _paid := PackedStringArray(_dues.map(func(due: Payday.Due) -> String: return due.id))
 

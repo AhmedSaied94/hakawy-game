@@ -122,16 +122,16 @@ func _play_until_won(progress: Node, content: PackContent, id: String, kind: Str
 	for tries in range(1, MOST_TRIES + 1):
 		var setup := ShiftSetup.from_night(night, (round + tries) % 2, content, progress.losses.get(id, 0), progress.upgrades)
 		StockRoom.send_zika(progress, setup)
-		setup.use_accounts(progress.accounts)
+		setup.use_accounts(progress.accounts, progress.fame)
 		var result := AutoPlayer.new(kind).play(setup, hash(id) % 10000 + round * 100 + tries)
 		progress.settle(night, setup, result)
 		AutoPlayer.look_at_street(progress, content, round)
 		AutoPlayer.hold_party(progress, content, kind, round)
-		var statement := AutoPlayer.keep_books(progress, content, round)
+		var statement := BookKeeper.keep_books(progress, content, round)
 		# The rounds are played at the same time. One of them is enough to read.
 		if statement and round == 0:
 			_weeks.append("week %d %s before %s: %s" % [statement.week, statement.verdict, id, statement.book.sums])
-		AutoPlayer.go_shopping(progress, content, 0 if kind == "new" else AutoPlayer.kept_for_payday(progress, content))
+		AutoPlayer.go_shopping(progress, content, 0 if kind == "new" else BookKeeper.kept_for_payday(progress, content))
 		if result.is_won:
 			return tries
 	return MOST_TRIES

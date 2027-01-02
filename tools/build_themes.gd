@@ -189,12 +189,17 @@ func _add_books() -> void:
 	_label(&"BookTitle", _painted, 23, _colors.ink)
 	_label(&"BookLine", _body, 18, _colors.ink)
 	_label(&"BookSum", _bold, 18, _colors.ink)
-	for type: StringName in [&"BookTab", &"DueRow"]:
+	_panel(&"BookSlip", _aged("row", 18, Color("e4cd97"), Vector4(12, 9, 13, 8), [13, 7, 13, 9], Color("a9832f"), 3))
+	for type: StringName in [&"BookTab", &"DueRow", &"BookChoice"]:
 		_theme.set_type_variation(type, &"Button")
 	var away := _aged("row", 18, Color("7a5a34"), Vector4(12, 10, 2, 2), [6, 7, 6, 9], Color("2b1410"), 3)
 	var open := _aged("row", 18, Color("efdcae"), Vector4(12, 10, 2, 2), [6, 7, 6, 9])
 	_states(&"BookTab", away, away, open, away)
 	_text(&"BookTab", _painted, 21, _colors.cream, _colors.paper_red)
+	var choice := _aged("row", 18, Color("dcc48a"), Vector4(11, 9, 12, 8), [4, 6, 4, 8], Color("7a5a34"), 3)
+	var chosen := _aged("row", 18, _colors.red, Vector4(11, 9, 12, 8), [4, 6, 4, 8], Color("2b1410"), 3)
+	_states(&"BookChoice", choice, choice, chosen, choice)
+	_text(&"BookChoice", _painted, 19, _colors.ink, _colors.cream)
 	var waits := _aged("paper", 24, Color.TRANSPARENT, Vector4.ZERO, [12, 8, 12, 8])
 	waits.wear_tint = Color(0.78, 0.74, 0.68)
 	var paid := _aged("paper_on", 24, Color.TRANSPARENT, Vector4.ZERO, [12, 8, 12, 8])

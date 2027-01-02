@@ -2,10 +2,10 @@ extends BooksCase
 
 
 func test_the_books_open_with_the_first_chapter() -> void:
-	equal(accounts.next_card(content.accounts, 5, 9), null, "not before the sixth night:")
+	equal(accounts.next_card(content, 5, 9), null, "not before the sixth night:")
 	play()
 	equal(accounts.days, 0, "nobody counts evenings yet:")
-	var card := accounts.next_card(content.accounts, 6, 9)
+	var card := accounts.next_card(content, 6, 9)
 	equal(card.key, "chapter/wages")
 	is_true(card.is_of_accounts() and not card.is_question() and not card.is_move(), "it only tells something")
 	read_chapter("wages")
@@ -16,9 +16,9 @@ func test_the_books_open_with_the_first_chapter() -> void:
 func test_old_players_get_one_chapter_after_the_other() -> void:
 	open_books(["wages"], 100)
 	var evening: int = progress.street.evenings
-	equal(accounts.next_card(content.accounts, 100, evening), null, "one is enough for now:")
-	equal(accounts.next_card(content.accounts, 100, evening + 2).key, "chapter/rent")
-	equal(accounts.next_card(content.accounts, 11, evening + 2), null, "the rent comes after twelve nights:")
+	equal(accounts.next_card(content, 100, evening), null, "one is enough for now:")
+	equal(accounts.next_card(content, 100, evening + 2).key, "chapter/rent")
+	equal(accounts.next_card(content, 11, evening + 2), null, "the rent comes after twelve nights:")
 
 
 func test_a_week_is_six_evenings_that_went_well() -> void:
@@ -116,13 +116,13 @@ func test_the_landlord_comes_for_his_money() -> void:
 	progress.money = 2000
 	accounts.late["rent"] = 690
 	accounts.visit = progress.street.evenings + 1
-	equal(accounts.next_card(content.accounts, 12, progress.street.evenings), null, "he waits:")
-	var card := accounts.next_card(content.accounts, 12, progress.street.evenings + 1)
+	equal(accounts.next_card(content, 12, progress.street.evenings), null, "he waits:")
+	var card := accounts.next_card(content, 12, progress.street.evenings + 1)
 	is_true(card.is_question() and card.is_of_accounts() and not card.is_move(), "he wants an answer")
 	progress.close_card(card, content, Accounts.Answer.HALF)
 	equal(progress.money, 2000 - 345)
 	equal(accounts.late["rent"], 345)
-	card = accounts.next_card(content.accounts, 12, accounts.visit)
+	card = accounts.next_card(content, 12, accounts.visit)
 	progress.close_card(card, content, Accounts.Answer.ALL)
 	equal(progress.money, 2000 - 690)
 	is_true(accounts.late.is_empty() and accounts.visit < 0, "nothing is owed any more")
@@ -134,7 +134,7 @@ func test_the_landlord_can_take_his_part_every_evening() -> void:
 	progress.money = 0
 	accounts.late["rent"] = 100
 	accounts.visit = 0
-	progress.close_card(accounts.next_card(content.accounts, 12, 50), content, Accounts.Answer.DRAWER)
+	progress.close_card(accounts.next_card(content, 12, 50), content, Accounts.Answer.DRAWER)
 	equal(accounts.late["rent"], 100)
 	var lines := play(1, true, 500)
 	equal(lines[-1], ["الحاج عوض خد من الدرج", -90])
@@ -153,6 +153,15 @@ func test_everything_comes_back_after_a_restart() -> void:
 	accounts.late["coal"] = 30
 	play(3)
 	Payday.borrow(progress, 200)
+	accounts.prices.levels["hot"] = 2
+	accounts.crew.give_advance("waiter", 50, 5)
+	accounts.crew.give_raise("coal")
+	accounts.club.begin(100, SavingsClub.Turn.MIDDLE, content.accounts.club.members, Luck.from_seed(1))
+	accounts.club.close_week(false)
+	accounts.debts.lend("miser", 80, 9)
+	accounts.debts.debts[0].excuses = 2
+	accounts.repairs.broken["fan"] = 1
+	accounts.branches.open["cairo"] = 1
 	progress.save()
 	var again: Node = PROGRESS.new()
 	again._file = FILE
@@ -163,7 +172,9 @@ func test_everything_comes_back_after_a_restart() -> void:
 
 func test_a_damaged_file_does_no_harm() -> void:
 	var start := JSON.stringify(Accounts.new().to_json())
-	for data: Variant in [null, [], {"chapters": 5, "days": "x", "late": {"rent": -4.0}, "stock": {"tea": "a lot"}, "book": [], "saves": 1.0}]:
+	for data: Variant in [null, [], {"prices": [], "crew": {"mood": {"coal": 900.0}}, "club": {"part": 50.0, "members": ["miser"]},
+		"debts": {"debts": [5.0, {"who": 3.0}]}, "repairs": {"broken": {"fan": -2.0}}, "branches": 7.0},
+		{"chapters": 5, "days": "x", "late": {"rent": -4.0}, "stock": {"tea": "a lot"}, "book": [], "saves": 1.0}]:
 		equal(JSON.stringify(Accounts.from_json(data).to_json()), start)
 	var odd := Accounts.from_json({"days": -5.0, "saved": -100.0, "loan": -3.0, "orders": 1e300})
 	is_true(odd.days == 0 and odd.saved == 0 and odd.loan == 0 and odd.orders <= 1000.0, "no number is out of reach")

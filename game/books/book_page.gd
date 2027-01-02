@@ -4,6 +4,9 @@ extends VBoxContainer
 
 const BUTTON_HEIGHT := 54.0
 const SPACE := 8
+const CHOICE_HEIGHT := 46.0
+const CHOICE_ROOM := 62.0
+const OFFER_ROOM := 158.0
 const RULE := Color("b79f6c")
 const PROFIT := Color("1d5a3c")
 
@@ -80,6 +83,74 @@ func bar(part: float, meaning: String) -> void:
 	add_child(progress)
 
 
+## Words on both sides of a line, where no sum stands.
+func note(what: String, words: String, ink := PROFIT) -> void:
+	_row(what, words, ink, &"BookLine")
+
+
+## One out of a few: [param on_pick] gets the number of it.
+func choice(what: String, names: Array, chosen: int, on_pick: Callable) -> void:
+	var around := MarginContainer.new()
+	around.add_theme_constant_override(&"margin_bottom", 4)
+	add_child(around)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 5)
+	around.add_child(row)
+	_word(what, &"BookSum", row).custom_minimum_size.x = CHOICE_ROOM
+	for i in names.size():
+		var button := Button.new()
+		button.text = names[i]
+		button.theme_type_variation = &"BookChoice"
+		button.toggle_mode = true
+		button.custom_minimum_size.y = CHOICE_HEIGHT
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.set_pressed_no_signal(i == chosen)
+		button.accessibility_name = "%s: %s" % [what, names[i]]
+		button.pressed.connect(on_pick.call.bind(i))
+		row.add_child(button)
+
+
+## Something that can be paid for, with what comes of it.
+func offer(what: String, comes_of_it: String, words: String, on_press: Callable, can_press: bool) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", SPACE)
+	add_child(row)
+	_two_lines(what, comes_of_it, row)
+	var button := SignButton.new()
+	button.text = words
+	button.theme_type_variation = &"BuyButton"
+	button.custom_minimum_size = Vector2(OFFER_ROOM, BUTTON_HEIGHT)
+	button.disabled = not can_press
+	button.pressed.connect(on_press)
+	row.add_child(button)
+
+
+## Somebody who works here, how they feel, and what they get.
+func worker(who: String, feeling: String, tone: Color, words: String, amount: int) -> void:
+	var row := HBoxContainer.new()
+	add_child(row)
+	var lines := _two_lines(who, words, row)
+	if feeling:
+		var first := HBoxContainer.new()
+		var name_label := lines.get_child(0)
+		name_label.reparent(first)
+		_word(feeling, &"BookSum", first).add_theme_color_override(&"font_color", tone)
+		lines.add_child(first)
+		lines.move_child(first, 0)
+	_word("%d ج" % amount, &"BookSum", row).add_theme_color_override(&"font_color", BookPaint.RED_INK)
+
+
+## What somebody says or thinks, on a slip of paper of its own.
+func saying(words: String) -> void:
+	space()
+	var slip := PanelContainer.new()
+	slip.theme_type_variation = &"BookSlip"
+	add_child(slip)
+	var label := _word(words, &"BookLine", slip)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	space()
+
+
 ## The old light switch of the settings.
 func switch(words: String, is_on: bool, on_toggle: Callable) -> void:
 	var button := CheckButton.new()
@@ -92,16 +163,11 @@ func switch(words: String, is_on: bool, on_toggle: Callable) -> void:
 
 
 ## A chapter of the ledger, and since when, or from when on, there is one.
-func chapter(title: String, note: String, state: String, is_open: bool) -> void:
+func chapter(title: String, words: String, state: String, is_open: bool) -> void:
 	var row := HBoxContainer.new()
 	row.modulate.a = 1.0 if is_open else 0.65
 	add_child(row)
-	var words := VBoxContainer.new()
-	words.size_flags_horizontal = SIZE_EXPAND_FILL
-	words.add_theme_constant_override(&"separation", -3)
-	row.add_child(words)
-	_word(title, &"BookTitle", words)
-	_word(note, &"PaperText", words).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_two_lines(title, words, row, &"BookTitle")
 	_word(state, &"BookSum", row).add_theme_color_override(&"font_color", PROFIT if is_open else BookPaint.PENCIL)
 	space()
 
@@ -130,6 +196,16 @@ func _row(what: String, how_much: String, ink: Color, type: StringName) -> void:
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var sum := _word(how_much, &"BookTitle" if type == &"BookTitle" else &"BookSum", row)
 	sum.add_theme_color_override(&"font_color", ink)
+
+
+static func _two_lines(title: String, words: String, on: Container, type := &"BookLine") -> VBoxContainer:
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = SIZE_EXPAND_FILL
+	lines.add_theme_constant_override(&"separation", -3)
+	on.add_child(lines)
+	_word(title, type, lines)
+	_word(words, &"PaperText", lines).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return lines
 
 
 static func _word(words: String, type: StringName, on: Container) -> Label:

@@ -7,8 +7,13 @@ signal stock_opened
 
 const WEEK := "week"
 const INDEX := "index"
-const TITLES: Dictionary[String, String] = {WEEK: "الأسبوع", Accounts.WAGES: "القبض", Accounts.RENT: "الإيجار", Accounts.BILLS: "الفواتير",
-	INDEX: "الفهرس"}
+const TITLES: Dictionary[String, String] = {WEEK: "الأسبوع", Accounts.WAGES: "العمال", Accounts.RENT: "الإيجار", Accounts.BILLS: "الفواتير",
+	INDEX: "الفهرس", Accounts.PRICES: "الأسعار", Accounts.CLUB: "الجمعية", Accounts.LENDING: "السلف", Accounts.BRANCHES: "الفروع"}
+## The pages of the second row of tabs. See [TradePages].
+const TRADE: PackedStringArray = [Accounts.PRICES, Accounts.CLUB, Accounts.LENDING, Accounts.BRANCHES]
+## Chapters that are written on the page of another one.
+const ALSO_ON: Dictionary[String, String] = {Accounts.CREW: Accounts.WAGES, Accounts.TAXES: Accounts.BILLS,
+	Accounts.REPAIRS: Accounts.BILLS}
 ## Nobody puts 124 pounds into an envelope.
 const ROUND := 5
 
@@ -21,6 +26,7 @@ var _facts: Dictionary = _content.accounts
 
 @onready var _view: DeskView = %View
 @onready var _paper: BookPage = %Page
+@onready var _trade := TradePages.new(_paper, _show_page)
 
 
 func _ready() -> void:
@@ -33,6 +39,12 @@ func _ready() -> void:
 	Sounds.play("paper")
 
 
+## Where a chapter is to be found.
+static func page_of(chapter: String) -> String:
+	var found: String = ALSO_ON.get(chapter, chapter)
+	return found if TITLES.has(found) else INDEX
+
+
 func _add_tabs() -> void:
 	for id in TITLES:
 		if not id in [WEEK, INDEX] and not Progress.accounts.chapters.has(id):
@@ -43,8 +55,9 @@ func _add_tabs() -> void:
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = SIZE_EXPAND_FILL
 		tab.pressed.connect(_turn_to.bind(id))
-		%Tabs.add_child(tab)
+		(%Front if id in TRADE else %Tabs).add_child(tab)
 		_tabs[id] = tab
+	%Front.visible = %Front.get_child_count() > 0
 
 
 func _turn_to(id: String) -> void:
@@ -56,7 +69,6 @@ func _turn_to(id: String) -> void:
 
 func _refresh() -> void:
 	%Money.text = "%d ج" % Progress.money
-	_view.show_evening(Progress.accounts, _facts, Progress.money)
 	_show_page()
 
 
@@ -65,6 +77,13 @@ func _show_page() -> void:
 	for id in _tabs:
 		_tabs[id].set_pressed_no_signal(id == page)
 	_paper.clear()
+	if page in TRADE:
+		_view.show_scene(_trade.write(page))
+		return
+	if page == Accounts.WAGES and accounts.counts(Accounts.CREW):
+		_view.show_scene(_write_crew(accounts))
+		return
+	_view.show_evening(accounts, _facts, Progress.money)
 	match page:
 		WEEK:
 			_paper.week(accounts.book, "مكسب الأسبوع لحد دلوقتي")
@@ -79,28 +98,63 @@ func _show_page() -> void:
 
 
 func _write_wages(accounts: Accounts) -> void:
+	var workers := accounts.workers(_facts, Progress.upgrades)
 	_paper.heading("قبض العمال")
 	var sum := 0
 	var whole := 0
-	for id: String in _facts.workers:
-		var wage := accounts.wage(_facts.workers[id])
-		sum += wage * accounts.days
+	for id: String in workers:
+		var wage := accounts.wage(id, workers[id])
+		var earned := accounts.earned(id, workers[id])
+		sum += earned
 		whole += wage * Accounts.WEEK
-		_paper.line("%s، %d ج في الليلة" % [Content.person_name(id), wage], wage * accounts.days, BookPaint.RED_INK)
+		_paper.line("%s، %d ج في الليلة" % [Content.person_name(id), wage], earned, BookPaint.RED_INK)
 	_paper.total("لحد دلوقتي", sum, BookPaint.RED_INK)
 	_paper.space()
 	_paper.text("يوم القبض بعد %s، وهيبقوا %d ج. لو اتأخرت عليهم: %s." % [
-		ArabicCount.of(accounts.nights_to_payday(), "ليلة كسبانة", "ليلتين كسبانين", "ليالي كسبانة"), whole, _warnings()])
-	for id: String in _facts.workers:
-		_offer_to_pay(id, "%s لسه ماقبضش" % Content.person_name(id))
+		ArabicCount.of(accounts.nights_to_payday(), "ليلة كسبانة", "ليلتين كسبانين", "ليالي كسبانة"), whole, _warnings(workers)])
+	_write_old_debts(workers, accounts)
+
+
+## Everybody with their mood. A glass of tea on the desk shows the same.
+func _write_crew(accounts: Accounts) -> TradeDesk.Scene:
+	var workers := accounts.workers(_facts, Progress.upgrades)
+	var people := []
+	_paper.heading("قبض العمال")
+	for id: String in workers:
+		var nights := accounts.crew.nights_of(id, workers[id], accounts.days)
+		var feeling := accounts.crew.mood_of(id)
+		var advance: int = accounts.crew.advances.get(id, 0)
+		var words := "%s × %d ج" % [
+			ArabicCount.of(nights, "ليلة", "ليلتين", "ليالي") if nights else "لسه مفيش ليالي", accounts.wage(id, workers[id])]
+		if advance:
+			words += "، وعليه سلفة %d" % advance
+		people.append([Content.person_name(id), feeling])
+		_paper.worker(people[-1][0], Crew.word_for(feeling), _tone_of(feeling), words, maxi(0, accounts.earned(id, workers[id]) - advance))
+	_paper.space()
+	_paper.text("الكوباية مليانة على قد المزاج: المبسوط بيشتغل أسرع، والزعلان بيبطّأ. يوم القبض بعد %s." % [
+		ArabicCount.of(accounts.nights_to_payday(), "ليلة كسبانة", "ليلتين كسبانين", "ليالي كسبانة")])
+	_write_old_debts(workers, accounts)
+	return TradeDesk.crew(people, accounts.nights_to_payday(), DeskView.fullness(Progress.money))
+
+
+static func _tone_of(feeling: int) -> Color:
+	if feeling >= Crew.HAPPY:
+		return BookPage.PROFIT
+	return BookPaint.INK if feeling >= Crew.ANGRY else BookPaint.RED_INK
+
+
+## Who still waits for an older payday, and the lender.
+func _write_old_debts(workers: Dictionary, accounts: Accounts) -> void:
+	for id: String in workers:
+		_offer_to_pay(id, "باقي قبض %s" % Content.person_name(id))
 	if accounts.loan:
 		_paper.heading("سلفة %s" % Content.person_name(_facts.loan.who))
 		var is_next := accounts.week >= accounts.loan_week
 		_paper.line("ترجع يوم القبض الجاي" if is_next else "ترجع يوم القبض اللي بعد الجاي", accounts.loan, BookPaint.RED_INK)
 
 
-func _warnings() -> String:
-	return "، و".join(_facts.workers.values().map(func(worker: Dictionary) -> String: return worker.warning))
+static func _warnings(workers: Dictionary) -> String:
+	return "، و".join(workers.values().map(func(worker: Dictionary) -> String: return worker.warning))
 
 
 func _write_rent(accounts: Accounts) -> void:
@@ -136,17 +190,34 @@ func _save_up(amount: int) -> void:
 func _write_bills(accounts: Accounts) -> void:
 	_paper.heading("فواتير الأسبوع")
 	_offer_to_pay(Accounts.BILLS, "فواتير قديمة")
+	_offer_to_mend(accounts)
 	if _begins_later(accounts, Accounts.BILLS):
 		return
 	var sum := 0
 	for id: String in _facts.bills:
 		var bill: Dictionary = _facts.bills[id]
+		if bill.has("of_sales") and not accounts.counts(Accounts.TAXES):
+			continue
 		var used: int = accounts.meters.get(id, 0)
 		sum += used
 		_paper.line("%s، %s" % [bill.name, bill.note], used, BookPaint.RED_INK)
 	_paper.total("لحد دلوقتي", sum, BookPaint.RED_INK)
 	_paper.space()
 	_paper.text("بتتدفع يوم القبض. كل جهاز جديد في الدكان بيزوّد الكهربا، وكل كوباية بتزوّد المياه.")
+
+
+func _offer_to_mend(accounts: Accounts) -> void:
+	for id in accounts.repairs.broken:
+		if _facts.devices.has(id):
+			var price := Deals.price_to_mend(accounts, id, _facts)
+			_paper.offer(_facts.devices[id].title, _facts.devices[id].note, "تصليح، %d ج" % price, _mend.bind(id), Progress.money >= price)
+			_paper.space()
+
+
+func _mend(id: String) -> void:
+	if Deals.mend(Progress, _content, id):
+		Sounds.play("win")
+		BookTalk.speak(_facts.devices[id].mended)
 
 
 ## Was the chapter read, but does it count only from the next payday on?

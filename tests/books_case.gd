@@ -52,8 +52,8 @@ func play(evenings := 1, is_won := true, money := 200) -> Array:
 	var night := content.nights["cairo-01"]
 	var lines := []
 	for i in evenings:
-		var setup := ShiftSetup.from_night(night, 1, content)
-		setup.use_accounts(accounts)
+		var setup := ShiftSetup.from_night(night, 1, content, 0, progress.upgrades)
+		setup.use_accounts(accounts, progress.fame)
 		var result := ShiftResult.new()
 		result.is_won = is_won
 		result.money = money
@@ -68,7 +68,7 @@ func close(paid: PackedStringArray) -> Payday.Statement:
 
 
 func due(id: String) -> Payday.Due:
-	for one in Payday.dues(accounts, content):
+	for one in Payday.dues(accounts, content, progress.upgrades):
 		if one.id == id:
 			return one
 	return null

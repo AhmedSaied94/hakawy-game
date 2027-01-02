@@ -169,7 +169,7 @@ func _next_card() -> EveningCard:
 	Progress.bookings.check(Content.all)
 	var card: EveningCard = null
 	if street.last_card < street.evenings:
-		card = Progress.accounts.next_card(Content.all.accounts, Progress.stars.size(), street.evenings)
+		card = Progress.accounts.next_card(Content.all, Progress.stars.size(), street.evenings, Progress.upgrades)
 	if card == null:
 		card = street.next_card(Content.all, Progress.stars.size())
 	if card or street.last_card >= street.evenings:
@@ -277,7 +277,7 @@ func _show_chapter(chapter: String) -> void:
 	if chapter == Accounts.STOCK and Progress.accounts.counts(chapter):
 		show_stock()
 	else:
-		show_ledger(LedgerScreen.INDEX if chapter == Accounts.STOCK else chapter)
+		show_ledger(LedgerScreen.page_of(chapter))
 
 
 ## The big night that was agreed on: first it is prepared, then it is held.

@@ -93,42 +93,6 @@ static func go_shopping(progress: Node, content: PackContent, kept := 0) -> void
 		progress.buy(goods[0], content)
 
 
-## Reads about the new chapters of the books, answers the landlord, and pays on payday.
-## [param round] decides how: some never think of the envelope. Returns how the week went, if it is
-## over now, or null.
-static func keep_books(progress: Node, content: PackContent, round: int) -> Payday.Statement:
-	var accounts: Accounts = progress.accounts
-	accounts.saves = round % 2 == 0
-	accounts.buys = true
-	var card := accounts.next_card(content.accounts, progress.stars.size(), progress.street.evenings)
-	if card:
-		var choice := 0
-		while card.is_question() and -card.choices[choice].get("money", 0) > progress.money:
-			choice += 1
-		progress.close_card(card, content, choice)
-	for id: String in accounts.late.keys():
-		Payday.pay_late(progress, id)
-	if not accounts.is_payday():
-		return null
-	var dues := Payday.dues(accounts, content)
-	var short: int = Payday.total(dues) - progress.money
-	if short > 0 and short <= Payday.most_to_lend(accounts, content.accounts):
-		Payday.borrow(progress, short)
-	var paid: PackedStringArray = []
-	var left: int = progress.money
-	for due in dues:
-		if due.amount <= left:
-			paid.append(due.id)
-			left -= due.amount
-	return Payday.close(progress, content, paid)
-
-
-## What a careful player leaves in the drawer for the next payday.
-static func kept_for_payday(progress: Node, content: PackContent) -> int:
-	var accounts: Accounts = progress.accounts
-	return Payday.total(Payday.dues(accounts, content)) if accounts.is_open() else 0
-
-
 ## Reads what happened in the street, and answers a move with one answer after the other. Pays
 ## for a trick when the rival has many guests and there is money for three.
 static func look_at_street(progress: Node, content: PackContent, round: int) -> void:
