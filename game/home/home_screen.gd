@@ -12,6 +12,7 @@ signal party_opened
 signal radio_opened
 signal settings_opened
 signal ledger_opened
+signal games_opened
 
 const APPEARS := 0.35
 ## The picture from before the game was loaded gives way to the real shutter.
@@ -34,6 +35,7 @@ func _ready() -> void:
 	%Party.pressed.connect(party_opened.emit)
 	%Radio.pressed.connect(radio_opened.emit)
 	%Ledger.pressed.connect(ledger_opened.emit)
+	%Games.pressed.connect(games_opened.emit)
 	%Top.settings_opened.connect(settings_opened.emit)
 	_view.radio_tapped.connect(radio_opened.emit)
 	_view.opened.connect(_show_signs)
@@ -56,6 +58,7 @@ func refresh() -> void:
 	%Night.text = night.title
 	%Play.text = "تاني" if Progress.stars.has(_next) else "العب"
 	%Ledger.visible = Progress.accounts.is_open()
+	%Games.visible = not TableRecords.open_games(Progress.stars.size()).is_empty()
 	%Street.visible = Progress.street.is_open(Content.all, Progress.stars.size())
 	_show_party()
 

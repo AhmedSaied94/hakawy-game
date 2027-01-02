@@ -55,6 +55,7 @@ func _build(id: String) -> Theme:
 	_add_switch()
 	_add_writing()
 	_add_books()
+	_add_tables()
 	return _theme
 
 
@@ -198,8 +199,44 @@ func _add_books() -> void:
 	waits.wear_tint = Color(0.78, 0.74, 0.68)
 	var paid := _aged("paper_on", 24, Color.TRANSPARENT, Vector4.ZERO, [12, 8, 12, 8])
 	_states(&"DueRow", waits, waits, paid, paid)
-	# Five of them stand in one row on the home screen.
+	# Up to six of them stand in one row on the home screen.
 	_button(&"DockButton", _colors.amber, Color("6e3f10"), Color("3a1c06"), 20, [5, 6, 5, 8], 4)
+
+
+## The games: a slate for the score, in chalk, and what somebody says.
+func _add_tables() -> void:
+	var chalk := Color("f3efe2")
+	_panel(&"Slate", _framed(Color("2c3735"), Color("8a5a33"), 7, [7, 9, 6, 8], [12, 7, 12, 8]))
+	_label(&"SlateTitle", _painted, 18, Color("d8d2bf"))
+	_label(&"SlateName", _painted, 20, chalk)
+	_label(&"SlateSum", _painted, 25, chalk)
+	_label(&"SlateNote", _body, 15, chalk)
+	_panel(&"Talk", _framed(Color("f2e4c8"), _colors.ink, 2, [14, 11, 13, 4], [12, 8, 12, 9]))
+	_label(&"TalkText", _bold, 18, _colors.ink)
+	_panel(&"Chip", _framed(Color(_colors.ink, 0.84), _colors.ink, 2, [10, 8, 7, 11], [13, 2, 13, 4]))
+	_label(&"ChipText", _body, 18, _colors.cream)
+	_label(&"ChipSign", _painted, 24, Color("f6d98c"))
+	_panel(&"Call", _framed(Color("f2e4c8"), _colors.red, 6, [12, 12, 12, 12], [26, 0, 26, 8]))
+	_label(&"CallText", _painted, 60, _colors.red)
+	# Stamps of the games that were won for the next cup.
+	_label(&"StampOn", _painted, 18, _colors.cream)
+	_theme.set_stylebox(&"normal", &"StampOn", _framed(Color("5a1a22"), _colors.amber, 3, [6, 4, 7, 5], [4, 0, 4, 2]))
+	_label(&"StampOff", _painted, 18, Color(_colors.cream, 0.5))
+	_theme.set_stylebox(&"normal", &"StampOff", _framed(Color(0, 0, 0, 0.14), Color(_colors.cream, 0.3), 3, [5, 5, 5, 5], [4, 0, 4, 2]))
+
+
+func _framed(ground: Color, line: Color, wide: int, corners: Array, margins: Array) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = ground
+	box.border_color = line
+	box.set_border_width_all(wide)
+	box.corner_radius_top_left = corners[0]
+	box.corner_radius_top_right = corners[1]
+	box.corner_radius_bottom_right = corners[2]
+	box.corner_radius_bottom_left = corners[3]
+	for side in 4:
+		box.set_content_margin(side, margins[side] + wide)
+	return box
 
 
 func _label(type: StringName, font: Font, size: int, color: Color) -> void:

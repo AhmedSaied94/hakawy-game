@@ -5,6 +5,9 @@ exactly the same words there:
     python3 tools/sounds/take_lines.py <folder of the Hakawy-me repository> <pack folder> ...
     python3 tools/sounds/take_lines.py --missing <folder of that repository> <pack folder> ...
 
+What is said over a game of domino or cards is written in game/tables/table_talk.gd, and its
+recordings belong to the pack of Cairo.
+
 The words name the recording: "sound/lines/<who>-<start of their MD5>.mp3", see Content.line. So a
 sentence that is changed needs its recording to be taken again, and one that is said twice is there
 once. Recordings that nobody says anymore are removed, so nothing else can be kept in that folder.
@@ -33,6 +36,8 @@ CAIRO = "cairo"
 SCRIPT_LINE = r"\['(\w+)', '((?:[^'\\]|\\.)*)'\]"
 # The files of a pack in which somebody talks.
 TALKING = ["nights.json", "moves.json", "street.json", "parties.json", "accounts.json"]
+
+TABLE_TALK = "game/tables/table_talk.gd"
 
 # These are played by their names: see game/party/party_sounds.gd.
 BY_NAME = ["poem", "happy", "sad"]
@@ -75,6 +80,17 @@ def read(file: Path) -> Any:
     return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
 
 
+def said_at_the_table(script: str) -> Iterator[Line]:
+    """Every [who, words] of TableTalk.LINES."""
+    who = ""
+    for row in script[script.index("const LINES") :].splitlines():
+        if person := re.match(r'\t"(\w+)": \{', row):
+            who = person[1]
+        elif re.match(r"\t\t[A-Z]+: \[", row):
+            for words in re.findall(r'"([^"]+)"', row):
+                yield who, words
+
+
 def first_nights(there: Path) -> dict[Line, Path]:
     """The first stories were recorded night by night and not person by person."""
     found: dict[Line, Path] = {}
@@ -111,7 +127,8 @@ def main() -> None:
     folders = [Path(part).resolve() for part in sys.argv[1:] if part != "--missing"]
     if len(folders) < 2:
         sys.exit(__doc__)
-    cairo = Path(__file__).resolve().parents[2] / "packs" / CAIRO
+    game = Path(__file__).resolve().parents[2]
+    cairo = game / "packs" / CAIRO
     with tempfile.TemporaryDirectory() as name:
         there = Path(name)
         unpack(folders[0], there)
@@ -120,6 +137,9 @@ def main() -> None:
         for pack in folders[1:]:
             people = {*read(cairo / "people.json"), *read(pack / "people.json")}
             said = dict.fromkeys(line for file in TALKING for line in said_in(read(pack / file), people))
+            if pack == cairo:
+                talk = (game / TABLE_TALK).read_text(encoding="utf-8")
+                said |= dict.fromkeys(said_at_the_table(talk))
             files = {line: find(line, recorded) for line in said}
             if only_missing:
                 for (who, words), file in files.items():

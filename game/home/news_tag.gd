@@ -2,7 +2,7 @@ class_name NewsTag
 extends Label
 ## Hangs on a button that has something new behind it.
 
-enum About { SHOP, STREET, BOOKS }
+enum About { SHOP, STREET, BOOKS, GAMES }
 
 @export var about := About.SHOP
 
@@ -25,3 +25,6 @@ func refresh() -> void:
 		About.BOOKS:
 			var late: int = Progress.accounts.late.values().reduce(func(sum: int, amount: int) -> int: return sum + amount, 0)
 			text = "عليك %d ج" % late if late else "القبض بعد %d" % Progress.accounts.nights_to_payday()
+		About.GAMES:
+			visible = not Progress.games.news(Progress.stars.size()).is_empty()
+			text = "جديد"

@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://art/room/splash.png" id="splash"]
 [ext_resource type="Texture2D" path="res://art/icons/radio.png" id="radio"]
 [ext_resource type="Texture2D" path="res://art/icons/book.png" id="book"]
+[ext_resource type="Texture2D" path="res://art/icons/domino.png" id="domino"]
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
@@ -195,6 +196,29 @@ offset_left = -4.0
 offset_top = -13.0
 script = ExtResource("news")
 about = 2
+
+[node name="Games" type="Button" parent="Frame/Column/Dock"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DockButton"
+theme_override_constants/icon_max_width = 54
+text = "الألعاب"
+icon = ExtResource("domino")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("sign")
+
+[node name="News" type="Label" parent="Frame/Column/Dock/Games"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = -4.0
+offset_top = -13.0
+script = ExtResource("news")
+about = 3
 
 [node name="Radio" type="Button" parent="Frame/Column/Dock"]
 unique_name_in_owner = true

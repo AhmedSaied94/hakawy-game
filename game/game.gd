@@ -1,7 +1,7 @@
 class_name Game
 extends Control
-## Moves between the home screen, the map, the shop, the street, the books, a night's story and its shift, and the
-## big nights.
+## Moves between the home screen, the map, the shop, the street, the books, the games, a night's story and its
+## shift, and the big nights.
 
 const HOME := preload("res://game/home/home_screen.tscn")
 const MAP := preload("res://game/map_screen.tscn")
@@ -17,6 +17,9 @@ const LEDGER := preload("res://game/books/ledger_screen.tscn")
 const PAYDAY := preload("res://game/books/payday_screen.tscn")
 const WEEK := preload("res://game/books/week_screen.tscn")
 const STOCK := preload("res://game/books/stock_screen.tscn")
+const GAMES := preload("res://game/tables/games_screen.tscn")
+const TABLE := preload("res://game/tables/table_screen.tscn")
+const MATCH_OVER := preload("res://game/tables/match_over_screen.tscn")
 ## Seconds until the old man at the coals says welcome.
 const UNTIL_WELCOME := 3.6
 
@@ -65,12 +68,14 @@ func go_back() -> void:
 		_close_radio()
 	elif _settings:
 		_close_settings()
-	elif _screen is ShiftScreen:
+	elif _screen is ShiftScreen or _screen is TableScreen:
 		_screen.go_back()
 	elif _screen is HomeScreen or _screen is CardScreen or _screen is PaydayScreen:
 		get_tree().quit()
 	elif _screen is MapScreen:
 		show_home()
+	elif _screen is MatchOverScreen:
+		show_games()
 	else:
 		_return()
 
@@ -144,6 +149,7 @@ func _open_home() -> void:
 	home.settings_opened.connect(show_settings)
 	home.radio_opened.connect(show_radio)
 	home.ledger_opened.connect(show_ledger)
+	home.games_opened.connect(show_games)
 
 
 func _open_map() -> void:
@@ -214,6 +220,39 @@ func show_stock() -> void:
 	stock.night = Content.night(Journey.next_night())
 	_show(stock)
 	stock.left.connect(_return)
+
+
+## The corner where somebody waits for the player with a game.
+func show_games() -> void:
+	var corner: GamesScreen = GAMES.instantiate()
+	_show(corner)
+	corner.left.connect(_return)
+	corner.chosen.connect(show_table)
+	Sounds.open_cafe(true, false)
+	Sounds.go_to("table")
+
+
+func show_table(game: String, kind: int, seats: int) -> void:
+	var table: TableScreen = TABLE.instantiate()
+	table.game = game
+	table.kind = kind
+	table.seats = seats
+	_show(table)
+	table.left.connect(show_games)
+	table.over.connect(_show_match_over.bind(game, kind, seats))
+
+
+func _show_match_over(is_won: bool, score: PackedInt32Array, prize: TableRecords.Prize, game: String, kind: int, seats: int) -> void:
+	var screen: MatchOverScreen = MATCH_OVER.instantiate()
+	screen.game = game
+	screen.kind = kind
+	screen.seats = seats
+	screen.is_won = is_won
+	screen.score = score
+	screen.prize = prize
+	_show(screen)
+	screen.left.connect(show_games)
+	screen.again.connect(show_table.bind(game, kind, seats))
 
 
 func show_card(card: EveningCard) -> void:
@@ -298,9 +337,10 @@ func _show(screen: Control) -> void:
 	if _screen:
 		_screen.queue_free()
 	_screen = screen
-	# The café, the home screen and the map are places of their own. Every other screen hangs on the
-	# old wall.
-	_wall.visible = not (screen is ShiftScreen or screen is HomeScreen or screen is MapScreen)
+	# The café, a table in it, the home screen and the map are places of their own. Every other screen
+	# hangs on the old wall.
+	var is_place := screen is ShiftScreen or screen is TableScreen or screen is HomeScreen or screen is MapScreen
+	_wall.visible = not is_place
 	add_child(screen)
 
 

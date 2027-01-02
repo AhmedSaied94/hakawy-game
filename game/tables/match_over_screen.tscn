@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/tables/match_over_screen.gd" id="main"]
+[ext_resource type="Script" path="res://game/tables/wait_view.gd" id="view"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="worn"]
+
+[node name="MatchOverScreen" type="MarginContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+script = ExtResource("main")
+
+[node name="Column" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(508, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 9
+
+[node name="Window" type="PanelContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SegmentWell"
+
+[node name="View" type="Control" parent="Column/Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+script = ExtResource("view")
+
+[node name="Over" type="Control" parent="Column/Window"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Talk" type="PanelContainer" parent="Column/Window/Over"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -184.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 12.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"Talk"
+
+[node name="TalkText" type="Label" parent="Column/Window/Over/Talk"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TalkText"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Heading" type="Label" parent="Column"]
+unique_name_in_owner = true
+material = ExtResource("worn")
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 46
+horizontal_alignment = 1
+
+[node name="Board" type="Control" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 104)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Slate" type="PanelContainer" parent="Column/Board"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+rotation = -0.012
+theme_type_variation = &"Slate"
+
+[node name="Rows" type="VBoxContainer" parent="Column/Board/Slate"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = -6
+
+[node name="MineRow" type="HBoxContainer" parent="Column/Board/Slate/Rows"]
+layout_mode = 2
+
+[node name="Mine" type="Label" parent="Column/Board/Slate/Rows/MineRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SlateName"
+theme_override_colors/font_color = Color(1, 0.88, 0.54, 1)
+
+[node name="MySum" type="Label" parent="Column/Board/Slate/Rows/MineRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlateSum"
+theme_override_colors/font_color = Color(1, 0.88, 0.54, 1)
+text = "0"
+
+[node name="TheirsRow" type="HBoxContainer" parent="Column/Board/Slate/Rows"]
+layout_mode = 2
+
+[node name="Theirs" type="Label" parent="Column/Board/Slate/Rows/TheirsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SlateName"
+
+[node name="TheirSum" type="Label" parent="Column/Board/Slate/Rows/TheirsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlateSum"
+text = "0"
+
+[node name="Prize" type="Label" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Keys" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Again" type="Button" parent="Column/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "العب تاني"
+script = ExtResource("sign")
+
+[node name="Leave" type="Button" parent="Column/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+text = "رجوع"
+script = ExtResource("sign")

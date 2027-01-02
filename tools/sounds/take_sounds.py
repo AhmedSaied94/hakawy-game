@@ -47,6 +47,8 @@ EFFECTS = {
     "shisha": ("s_shisha", -24.0),
     "coins": ("s_coin", -20.0),
     "sulk": ("s_dice", -23.0),
+    "dice": ("s_dice", -21.0),
+    "tile": ("s_glass", -22.0),
     "crash": ("s_crash", -18.0),
     "win": ("s_win", -17.0),
     "cheer": ("s_cheer", -19.0),

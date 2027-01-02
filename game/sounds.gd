@@ -16,6 +16,8 @@ const PLACES: Dictionary[String, Dictionary] = {
 	"card": {"theme": -12.0, "radio": SILENT, "stage": SILENT, "murmur": -8.0},
 	"story": {"theme": SILENT, "radio": SILENT, "stage": SILENT, "murmur": -8.0},
 	"shift": {"theme": SILENT, "radio": 0.0, "stage": 0.0, "murmur": 0.0},
+	# A game in the café after work.
+	"table": {"theme": SILENT, "radio": -7.0, "stage": SILENT, "murmur": -7.0},
 	"pause": {"theme": SILENT, "radio": -10.0, "stage": -10.0, "murmur": -14.0},
 	# In front of the radio itself.
 	"radio": {"theme": SILENT, "radio": RADIO_ALONE, "stage": SILENT, "murmur": SILENT},
@@ -48,7 +50,7 @@ const SAME_SOUND_GAP := 0.07
 const PITCH_SPREAD := 0.04
 
 ## These belong to the café. Going somewhere else closes it.
-const CAFE: PackedStringArray = ["shift", "pause", "radio"]
+const CAFE: PackedStringArray = ["shift", "pause", "radio", "table"]
 
 var speech := Speech.new()
 var radio := Radio.new()
