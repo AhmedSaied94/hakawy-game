@@ -123,7 +123,7 @@ func test_a_payday_comes_before_everything_else() -> void:
 	is_true(game._screen is WeekScreen, "then the week is added up")
 	(game._screen as WeekScreen).left.emit()
 	is_true(game._screen is HomeScreen, "and a new one begins")
-	is_true(game._screen.get_node("%Ledger").visible, "with a way to the ledger")
+	is_true(not game._screen.get_node("%Ledger").disabled, "with a way to the ledger")
 	game._screen.ledger_opened.emit()
 	is_true(game._screen is LedgerScreen, "the ledger")
 	game.go_back()

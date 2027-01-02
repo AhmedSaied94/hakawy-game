@@ -57,9 +57,8 @@ func refresh() -> void:
 	%Where.text = "%s، الليلة %d" % [Content.all.places[night.place].name, number]
 	%Night.text = night.title
 	%Play.text = "تاني" if Progress.stars.has(_next) else "العب"
-	%Ledger.visible = Progress.accounts.is_open()
-	%Games.visible = not TableRecords.open_games(Progress.stars.size()).is_empty()
-	%Street.visible = Progress.street.is_open(Content.all, Progress.stars.size())
+	%Street.visible = not Content.all.street.is_empty()
+	%Ledger.visible = not Content.all.accounts.is_empty()
 	_show_party()
 
 

@@ -52,7 +52,7 @@ func test_there_is_a_way_to_the_street_once_he_is_there() -> void:
 		for path: String in ["res://game/home/home_screen.tscn", "res://game/map_screen.tscn"]:
 			var screen: Control = load(path).instantiate()
 			add_child(screen)
-			equal(screen.get_node("%Street").visible, pair[1], "%s after %d nights:" % [screen.name, pair[0]])
+			equal(not screen.get_node("%Street").disabled, pair[1], "%s after %d nights:" % [screen.name, pair[0]])
 			screen.free()
 
 

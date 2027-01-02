@@ -76,6 +76,11 @@ func _add_labels() -> void:
 	tag.content_margin_left = 8
 	tag.content_margin_right = 8
 	_theme.set_stylebox(&"normal", &"NewsTag", tag)
+	# The same where there is nothing new yet.
+	_label(&"LockTag", _bold, 13, _colors.cream)
+	var closed: StyleBoxFlat = tag.duplicate()
+	closed.bg_color = Color("3b2a20")
+	_theme.set_stylebox(&"normal", &"LockTag", closed)
 	_label(&"SwitchWordOn", _bold, 15, _colors.gold_light)
 	_label(&"SwitchWordOff", _body, 15, Color(_colors.cream, 0.85))
 

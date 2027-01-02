@@ -69,7 +69,7 @@ func _refresh() -> void:
 	# After something was won the way goes on, maybe in the next place.
 	if next != _next_before or not Content.all.places.has(_place):
 		_place = Content.night(next).place
-	%Street.visible = Progress.street.is_open(Content.all, Progress.stars.size())
+	%Street.visible = not Content.all.street.is_empty()
 	_show_place()
 	_show_status()
 	_next_before = next

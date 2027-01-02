@@ -11,10 +11,13 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme_type_variation = &"NewsTag"
 	Progress.changed.connect(refresh)
+	Content.changed.connect(refresh)
 	refresh()
 
 
 func refresh() -> void:
+	# A [Padlock] hangs there until then.
+	visible = Padlock.nights_left(about) == 0
 	match about:
 		About.SHOP:
 			var news := Progress.news(Content.all).size()

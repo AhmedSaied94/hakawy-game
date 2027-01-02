@@ -14,6 +14,7 @@ const KINDS: Dictionary[String, Array] = {
 	TableRecords.TAWLA: [["عادة", "اضرب ورجّع"], ["محبوسة", "احبس القشاط"], ["31", "الخانة بقشاطة"]],
 	TableRecords.CARDS: [["الكومي", "بصرة، والولد يقش"], ["الشايب", "أربعة، وللضحك"]],
 }
+const LOCK_SIDE := 24
 const ALONE := 2
 const FOUR := 4
 const STAMP_TURNS: PackedFloat32Array = [-0.1, 0.07, -0.05]
@@ -43,6 +44,8 @@ func _ready() -> void:
 		tab.theme_type_variation = &"BookTab"
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = SIZE_EXPAND_FILL
+		tab.icon = null if TableRecords.is_open(game, Progress.stars.size()) else Padlock.PICTURE
+		tab.add_theme_constant_override(&"icon_max_width", LOCK_SIDE)
 		tab.pressed.connect(_turn_to.bind(game))
 		%Tabs.add_child(tab)
 		_tabs[game] = tab
