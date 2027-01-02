@@ -71,6 +71,7 @@ func _init(shift: Shift) -> void:
 func _ready() -> void:
 	_listen_to_guests()
 	_listen_to_work()
+	add_child(SmallTalk.new(_shift))
 	_shift.event_started.connect(_event.bind(EVENTS, Speech.Urgency.ALERT))
 	_shift.event_solved.connect(_event.bind(SOLVED, Speech.Urgency.ANSWER))
 	_shift.event_missed.connect(_event.bind(MISSED, Speech.Urgency.ANSWER))

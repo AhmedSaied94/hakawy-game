@@ -56,9 +56,13 @@ const MOST_MOVES := 60
 const NIGHT_KEYS: PackedStringArray = ["id", "place", "title", "time", "mood", "talk", "question", "choices", "shop",
 	"reward", "goal", "shift"]
 const SHIFT_KEYS: PackedStringArray = ["seconds", "tables", "gap", "patience", "groups", "rush", "stoves", "perfect",
-	"combo", "happy", "menu", "people", "events", "vip", "shows"]
+	"combo", "happy", "menu", "people", "events", "vip", "shows", "chats"]
 const SHOW_KEYS: PackedStringArray = ["act", "at"]
 const MOST_SHOWS := 4
+const CHAT_KEYS: PackedStringArray = ["at", "talk"]
+const MOST_CHATS := 4
+## One line is no talk, and more keep everybody else from being heard.
+const LINES_IN_CHAT := [2, 4]
 
 ## A table has four chairs.
 const MOST_FRIENDS := 4
@@ -484,6 +488,8 @@ func _check_shift(shift: Variant, where: String) -> void:
 		_check_shows(shift.shows, where)
 		if shift.get("vip") is Dictionary and problems.is_empty():
 			_check_vip_is_free(shift, where)
+	if shift.has("chats"):
+		_check_chats(shift.chats, where)
 
 
 ## A night nobody can win would close every night after it.
@@ -524,6 +530,23 @@ func _check_shows(shows: Variant, where: String) -> void:
 		if _acts.get(show.get("act"), {}).get("is_extra", false):
 			_problem(where, "%s does not perform" % show.act)
 		_number(show, "at", where, 0, 600)
+
+
+## What guests say to each other while the café is open.
+func _check_chats(chats: Variant, where: String) -> void:
+	_uses("shift.chats", where)
+	if chats is not Array or chats.size() > MOST_CHATS:
+		_problem(where, "chats must be a list of at most %d" % MOST_CHATS)
+		return
+	for chat: Variant in chats:
+		if chat is not Dictionary:
+			_problem(where, "a chat needs at and talk")
+			continue
+		_known_keys(chat, CHAT_KEYS, "chat", where)
+		_number(chat, "at", where, 0, 600)
+		_check_talk(chat.get("talk"), where)
+		if chat.get("talk") is Array and (chat.talk.size() < LINES_IN_CHAT[0] or chat.talk.size() > LINES_IN_CHAT[1]):
+			_problem(where, "a chat has %d to %d lines" % LINES_IN_CHAT)
 
 
 ## Nobody can be the special guest and perform in the same night.

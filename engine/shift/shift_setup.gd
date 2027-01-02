@@ -74,6 +74,8 @@ var people: PackedStringArray = []
 var on_stage: PackedStringArray = []
 ## Who performs on an ordinary night, in front of the counter: [{act, at}], earliest first.
 var shows: Array = []
+## What guests say to each other meanwhile: [{at, talk}], earliest first. See [SmallTalk].
+var chats: Array = []
 ## [{kind, at}], earliest first.
 var events: Array = []
 var vip: Dictionary = {}
@@ -132,6 +134,7 @@ static func from_party(agreed: PartyPlan, night: Dictionary, from: PackContent, 
 	setup.vip = {}
 	setup.events = []
 	setup.shows = []
+	setup.chats = []
 	setup.goal_kind = "party"
 	setup.goal_count = Party.STARS[0]
 	setup.goal_text = "وصّل الهيصة لـ {n} قبل ما الليلة تخلص"
@@ -243,7 +246,8 @@ func _read_shift(shift: Dictionary) -> void:
 	people = PackedStringArray(shift.people)
 	events = shift.events.duplicate(true)
 	shows = shift.get("shows", []).duplicate(true)
-	for list: Array in [events, shows]:
+	chats = shift.get("chats", []).duplicate(true)
+	for list: Array in [events, shows, chats]:
 		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at < b.at)
 	vip = shift.get("vip", {})
 

@@ -92,6 +92,15 @@ func is_talking() -> bool:
 	return _now != null
 
 
+## Nobody talks or waits to, so whatever is said now is heard at once.
+func is_free() -> bool:
+	return _now == null and _next == null and _silence >= BREATH
+
+
+func is_saying(stream: AudioStream) -> bool:
+	return _now != null and _now.stream == stream
+
+
 ## Nobody has anything to say here any more.
 func hush() -> void:
 	_next = null

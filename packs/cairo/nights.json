@@ -175,7 +175,8 @@
 			"menu": ["coffee", "coffee", "tea", "lemon", "shisha"],
 			"people": ["hurry", "n1", "n2", "regular", "n5", "miser"],
 			"events": [],
-			"vip": {"who": "groom", "after": 4, "drink": "coffee", "perfect": true, "double": true}
+			"vip": {"who": "groom", "after": 4, "drink": "coffee", "perfect": true, "double": true},
+			"chats": [{"at": 38, "talk": [["n1", "الحارة دي أعرف ضحكة كل شباك فيها."], ["coal", "والشبابيك عارفة شخيرك يا بيومي."]]}]
 		}
 	},
 	{
@@ -430,7 +431,8 @@
 			"happy": 72,
 			"menu": ["tea", "coffee", "lemon", "shisha", "mint"],
 			"people": ["miser", "hurry", "n1", "n2", "n4", "n6", "n3", "regular"],
-			"events": [{"kind": "inspector", "at": 22}, {"kind": "cat", "at": 55}]
+			"events": [{"kind": "inspector", "at": 22}, {"kind": "cat", "at": 55}],
+			"chats": [{"at": 40, "talk": [["miser", "الميكروباص غلي نص جنيه، بقيت أمشي وأوفّر."], ["hurry", "وأنا بجري جنبه وأوصل قبله."]]}]
 		}
 	},
 	{
@@ -465,7 +467,8 @@
 			"happy": 69,
 			"menu": ["tea", "coffee", "lemon", "shisha", "mint"],
 			"people": ["dither", "hurry", "n1", "n2", "n4", "n5", "n6", "miser", "n3"],
-			"events": [{"kind": "ball", "at": 30}, {"kind": "dark", "at": 58}]
+			"events": [{"kind": "ball", "at": 30}, {"kind": "dark", "at": 58}],
+			"chats": [{"at": 42, "talk": [["n6", "كل الناس في الميكروباص بتبص في تليفوني."], ["n5", "طب ما ترد على ماما، كلهم عرفوا إنها مستنية."]]}]
 		}
 	},
 	{
