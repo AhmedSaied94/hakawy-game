@@ -1,0 +1,405 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/online/phone_screen.gd" id="main"]
+[ext_resource type="Script" path="res://game/online/phone_view.gd" id="view"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="worn"]
+
+[node name="PhoneScreen" type="MarginContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+script = ExtResource("main")
+
+[node name="Column" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(508, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="Top" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="Column/Top"]
+unique_name_in_owner = true
+material = ExtResource("worn")
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+
+[node name="Leave" type="Button" parent="Column/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "رجوع"
+script = ExtResource("sign")
+
+[node name="Window" type="PanelContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"SegmentWell"
+
+[node name="View" type="Control" parent="Column/Window"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+script = ExtResource("view")
+
+[node name="Over" type="Control" parent="Column/Window"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Boxes" type="HBoxContainer" parent="Column/Window/Over"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 12.0
+offset_bottom = 78.0
+layout_direction = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Box1" type="Label" parent="Column/Window/Over/Boxes"]
+custom_minimum_size = Vector2(56, 66)
+layout_mode = 2
+theme_type_variation = &"Digit"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box2" type="Label" parent="Column/Window/Over/Boxes"]
+custom_minimum_size = Vector2(56, 66)
+layout_mode = 2
+theme_type_variation = &"Digit"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box3" type="Label" parent="Column/Window/Over/Boxes"]
+custom_minimum_size = Vector2(56, 66)
+layout_mode = 2
+theme_type_variation = &"Digit"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box4" type="Label" parent="Column/Window/Over/Boxes"]
+custom_minimum_size = Vector2(56, 66)
+layout_mode = 2
+theme_type_variation = &"Digit"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Box5" type="Label" parent="Column/Window/Over/Boxes"]
+custom_minimum_size = Vector2(56, 66)
+layout_mode = 2
+theme_type_variation = &"Digit"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FreeChair" type="CenterContainer" parent="Column/Window/Over"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 96.0
+offset_bottom = 130.0
+mouse_filter = 2
+
+[node name="Chip" type="PanelContainer" parent="Column/Window/Over/FreeChair"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="Text" type="Label" parent="Column/Window/Over/FreeChair/Chip"]
+layout_mode = 2
+theme_type_variation = &"ChipText"
+text = "الكرسي ده لصاحب النصيب"
+
+[node name="Door" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Trouble" type="Label" parent="Column/Door"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.65, 0.56, 1)
+theme_override_font_sizes/font_size = 19
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="MeRow" type="PanelContainer" parent="Column/Door"]
+layout_mode = 2
+theme_type_variation = &"BoardRow"
+
+[node name="Row" type="HBoxContainer" parent="Column/Door/MeRow"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="You" type="Label" parent="Column/Door/MeRow/Row"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "إنت"
+
+[node name="Me" type="Label" parent="Column/Door/MeRow/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RowTitle"
+theme_override_colors/font_color = Color(0.93, 0.79, 0.53, 1)
+
+[node name="Change" type="Button" parent="Column/Door/MeRow/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+text = "غيّر"
+script = ExtResource("sign")
+
+[node name="Kinds" type="HBoxContainer" parent="Column/Door"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="OpenTable" type="Button" parent="Column/Door"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "افتح ترابيزة لصاحبك"
+script = ExtResource("sign")
+
+[node name="Keys" type="HBoxContainer" parent="Column/Door"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="HaveNumber" type="Button" parent="Column/Door/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+text = "معايا نمرة"
+script = ExtResource("sign")
+
+[node name="Anybody" type="Button" parent="Column/Door/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SecondButton"
+text = "أي حد فاضي"
+script = ExtResource("sign")
+
+[node name="Open" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Advice" type="Label" parent="Column/Open"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "ادّي النمرة دي لصاحبك. أول ما يلفّها تبدأوا."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Middle" type="CenterContainer" parent="Column/Open"]
+layout_mode = 2
+
+[node name="Chip" type="PanelContainer" parent="Column/Open/Middle"]
+layout_mode = 2
+theme_type_variation = &"Chip"
+
+[node name="Waiting" type="Label" parent="Column/Open/Middle/Chip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ChipText"
+horizontal_alignment = 1
+
+[node name="Send" type="Button" parent="Column/Open"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ابعتها واتساب"
+script = ExtResource("sign")
+
+[node name="Keys" type="HBoxContainer" parent="Column/Open"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Copy" type="Button" parent="Column/Open/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+text = "انسخ النمرة"
+script = ExtResource("sign")
+
+[node name="Close" type="Button" parent="Column/Open/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SecondButton"
+text = "اقفل الترابيزة"
+script = ExtResource("sign")
+
+[node name="Dial" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Word" type="Label" parent="Column/Dial"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Wipe" type="Button" parent="Column/Dial"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+text = "امسح"
+script = ExtResource("sign")
+
+[node name="Seek" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Seeking" type="Label" parent="Column/Seek"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Meanwhile" type="Button" parent="Column/Seek"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "العب مع عم قرني لحد ما ييجي حد"
+script = ExtResource("sign")
+
+[node name="Stop" type="Button" parent="Column/Seek"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SecondButton"
+text = "خلاص"
+script = ExtResource("sign")
+
+[node name="Name" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Faces" type="GridContainer" parent="Column/Name"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Steps" type="HBoxContainer" parent="Column/Name"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="TitleBox" type="PanelContainer" parent="Column/Name/Steps"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BookSlip"
+
+[node name="Row" type="HBoxContainer" parent="Column/Name/Steps/TitleBox"]
+layout_mode = 2
+
+[node name="TitleBefore" type="Button" parent="Column/Name/Steps/TitleBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+theme_override_font_sizes/font_size = 34
+accessibility_name = "اللي قبله"
+text = "›"
+script = ExtResource("sign")
+
+[node name="Title" type="Label" parent="Column/Name/Steps/TitleBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BookTitle"
+horizontal_alignment = 1
+
+[node name="TitleAfter" type="Button" parent="Column/Name/Steps/TitleBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+theme_override_font_sizes/font_size = 34
+accessibility_name = "اللي بعده"
+text = "‹"
+script = ExtResource("sign")
+
+[node name="FirstBox" type="PanelContainer" parent="Column/Name/Steps"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BookSlip"
+
+[node name="Row" type="HBoxContainer" parent="Column/Name/Steps/FirstBox"]
+layout_mode = 2
+
+[node name="FirstBefore" type="Button" parent="Column/Name/Steps/FirstBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+theme_override_font_sizes/font_size = 34
+accessibility_name = "اللي قبله"
+text = "›"
+script = ExtResource("sign")
+
+[node name="First" type="Label" parent="Column/Name/Steps/FirstBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BookTitle"
+horizontal_alignment = 1
+
+[node name="FirstAfter" type="Button" parent="Column/Name/Steps/FirstBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_type_variation = &"BuyButton"
+theme_override_font_sizes/font_size = 34
+accessibility_name = "اللي بعده"
+text = "‹"
+script = ExtResource("sign")
+
+[node name="Done" type="Button" parent="Column/Name"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "تمام كده"
+script = ExtResource("sign")

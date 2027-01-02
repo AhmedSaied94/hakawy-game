@@ -25,6 +25,8 @@ signal round_ended
 signal decided(is_won: bool)
 ## Everything was shown.
 signal finished(is_won: bool)
+## Another picture is drawn. Whoever waits for this is forgotten together with the table.
+signal _ticked
 
 const SHADE := Color(0.1, 0.05, 0.02, 0.45)
 const LIGHT := Color(1.0, 0.86, 0.36, 0.75)
@@ -68,6 +70,10 @@ var _task := -1
 var _has_begun := false
 
 
+func _process(_delta: float) -> void:
+	_ticked.emit()
+
+
 func _exit_tree() -> void:
 	# The thread must not go on with things that are gone.
 	if _task >= 0:
@@ -78,6 +84,15 @@ func _exit_tree() -> void:
 ## Who sits at the table besides the player, the one across first.
 func others() -> PackedStringArray:
 	return []
+
+
+## What the others are called. 0 is the one across.
+func name_of(other: int) -> String:
+	return Content.person_name(others()[other])
+
+
+func is_woman(other: int) -> bool:
+	return TableTalk.is_woman(others()[other])
 
 
 ## Whose lines are heard: see [TableTalk].
@@ -155,7 +170,7 @@ func _set_keys(list: Array[TableKey]) -> void:
 
 func _wait(seconds: float) -> void:
 	if pace <= 0.0:
-		await get_tree().process_frame
+		await _ticked
 		return
 	await create_tween().tween_interval(seconds * pace).finished
 
@@ -166,7 +181,7 @@ func _think(thought: Callable) -> Variant:
 	var start := Time.get_ticks_msec()
 	_task = WorkerThreadPool.add_task(func() -> void: answer.append(thought.call()))
 	while not WorkerThreadPool.is_task_completed(_task):
-		await get_tree().process_frame
+		await _ticked
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
 	var rest := THINKING - (Time.get_ticks_msec() - start) / 1000.0
@@ -200,7 +215,7 @@ func _ask_for_next(words: String) -> void:
 	var is_ready := [false]
 	_set_keys([TableKey.new(words, func() -> void: is_ready[0] = true, true)])
 	while not is_ready[0] and pace > 0.0:
-		await get_tree().process_frame
+		await _ticked
 	_set_keys([])
 
 

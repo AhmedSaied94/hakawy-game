@@ -115,7 +115,7 @@ func _draw_mine() -> void:
 	_choice = luck.randi_range(0, game.hands[game.giver()].size() - 1) if pace <= 0.0 else -1
 	_is_my_turn = true
 	while _choice < 0:
-		await get_tree().process_frame
+		await _ticked
 	_is_my_turn = false
 	await _draw(_choice)
 

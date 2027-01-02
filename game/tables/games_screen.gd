@@ -4,6 +4,8 @@ extends MarginContainer
 
 signal left
 signal chosen(game: String, kind: int, seats: int)
+## The player wants to play with somebody far away.
+signal phone_opened
 
 const NAMES: Dictionary[String, String] = {TableRecords.DOMINO: "دومينو", TableRecords.TAWLA: "طاولة", TableRecords.CARDS: "كوتشينة"}
 ## Name and a few words about every kind.
@@ -31,6 +33,7 @@ var _tabs: Dictionary[String, Button] = {}
 func _ready() -> void:
 	%Leave.pressed.connect(left.emit)
 	%Play.pressed.connect(_play)
+	%Call.pressed.connect(phone_opened.emit)
 	%Alone.pressed.connect(_sit_with.bind(ALONE))
 	%Four.pressed.connect(_sit_with.bind(FOUR))
 	%Money.text = "%d ج" % Progress.money
@@ -144,6 +147,7 @@ func _refresh() -> void:
 	if won + lost:
 		%Record.text = ("كسبتها %d، وكسبتك %d" if TableTalk.is_woman(WaitView.WHO[_game]) else "كسبته %d، وكسبك %d") % [won, lost]
 	%Play.disabled = not is_open
+	%Call.visible = is_open and _game == TableRecords.DOMINO and FarService.is_there()
 	%Play.text = _invitation(is_open)
 
 

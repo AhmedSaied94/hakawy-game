@@ -6,7 +6,8 @@ extends RefCounted
 const FOLDER := "res://art/tables/%s.webp"
 ## Picture to how rough its surface is. Bone and marble have been polished by many hands.
 const ROUGHNESS: Dictionary[String, float] = {"pieces": 0.42, "cards": 0.85, "board": 0.5, "inlay": 0.45, "top": 0.35, "ground": 0.8,
-	"wall": 0.95, "box_lid": 0.7, "poster": 0.9, "mirror": 0.25}
+	"wall": 0.95, "box_lid": 0.7, "poster": 0.9, "mirror": 0.25, "dial_face": 0.4, "dial_card": 0.8,
+	"phone_card": 0.8, "slip": 0.9, "name_plate": 0.35}
 ## Smoke has settled on everything that is not taken into the hand.
 const SMOKE := Color("cdc6b8")
 const CLEAN: PackedStringArray = ["pieces", "cards"]

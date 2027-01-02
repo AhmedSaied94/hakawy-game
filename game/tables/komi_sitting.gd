@@ -151,7 +151,7 @@ func _play_mine() -> void:
 	_choice = KomiMind.choose(game, 0, luck) if pace <= 0.0 else -1
 	_is_my_turn = true
 	while _choice < 0:
-		await get_tree().process_frame
+		await _ticked
 	_is_my_turn = false
 	_drop_glows()
 	_picked = -1

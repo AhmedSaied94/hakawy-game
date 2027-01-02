@@ -76,6 +76,14 @@ func seat(who: String, is_near := false) -> void:
 	Content.prepare_people([who], true)
 
 
+## The chair is free again.
+func leave() -> void:
+	_who = ""
+	if _person:
+		_person.queue_free()
+		_person = null
+
+
 ## The one across does something for a while.
 func act(what: Act, seconds: float) -> void:
 	_act = what

@@ -60,11 +60,11 @@ func help() -> PackedStringArray:
 	if kind == AMERICAN:
 		return ["كل واحد 7 حتت، وأول دور ينزل أكبر دوبل.", "اجمع أطراف اللعب. لو المجموع 5 أو 10 أو 15 أو 20، تاخد النقط دي على طول.",
 			"أول دوبل بيفتح من الأربع ناحيات، بعد ما يتلعب على يمينه وشماله.", "اللي يخلّص الأول ياخد اللي في إيد التاني، مقرّب لأقرب خمسة.",
-			"العشرة من 101."]
+			"العشرة من %d." % target()]
 	return ["كل واحد 7 حتت، وأول دور ينزل أكبر دوبل. بعد كده اللي كسب يبدأ.",
 		"مفيش معاك؟ اسحب من السوق لحد ما تلاقي. ولو السوق خلص، الدور يعدّي.",
 		"اللي يخلّص الأول ياخد نقط كل اللي في إيد الخصم.", "لو اللعب قفل، صاحب أقل نقط هو اللي يكسب.",
-		"لو أربعة، زيكا شريكك وقاعد قصادك. العشرة من 101."]
+		"لو أربعة، زيكا شريكك وقاعد قصادك. العشرة من %d." % target()]
 
 
 func table_game() -> RefCounted:
@@ -78,14 +78,13 @@ func state() -> Dictionary:
 
 func play() -> void:
 	view.touched.connect(_touch)
-	if seats == 2:
-		view.add(GamePieces.tea(), _lies(TEA_AT, 0.0, 1.15))
+	_bring_tea()
 	_chain.position = CHAIN_AT
 	view.table.add_child(_chain)
 	var score: PackedInt32Array = [kept.get("mine", 0), kept.get("theirs", 0)]
 	var starter: int = mini(kept.starter, seats - 1) if kept else -1
 	while true:
-		game = Domino.deal(seats, kind == AMERICAN, luck, score, starter)
+		game = await _next_round(score, starter)
 		scored.emit(score[0], score[1])
 		await _deal()
 		while game.outcome == null:
@@ -102,6 +101,16 @@ func play() -> void:
 		starter = game.outcome.winner
 		await _ask_for_next("الدور اللي بعده")
 		_clear()
+
+
+func _bring_tea() -> void:
+	if seats == 2:
+		view.add(GamePieces.tea(), _lies(TEA_AT, 0.0, 1.15))
+
+
+## Somebody mixes the tiles. [param starter] won the last round, or is -1.
+func _next_round(score: PackedInt32Array, starter: int) -> Domino:
+	return Domino.deal(seats, kind == AMERICAN, luck, score, starter)
 
 
 func _deal() -> void:
@@ -190,7 +199,7 @@ func _play_mine() -> void:
 	if pace <= 0.0:
 		_choice = DominoMind.choose(game, 0, luck)
 	while _choice == Domino.NONE:
-		await get_tree().process_frame
+		await _ticked
 	_is_my_turn = false
 	_set_keys([])
 	_drop_ghosts()
@@ -222,7 +231,7 @@ func _let_draw() -> void:
 	var draw := func() -> void: has_drawn[0] = true
 	_set_keys([TableKey.new("اسحب من السوق", draw, true)])
 	while not has_drawn[0]:
-		await get_tree().process_frame
+		await _ticked
 	_set_keys([])
 	await _draw_one()
 
@@ -312,10 +321,11 @@ static func _on_chain(spot: ChainLayout.Spot) -> Transform3D:
 
 func _play_theirs() -> void:
 	var player := game.turn
-	hinted.emit("%s بيفكّر" % Content.person_name(FOUR[player - 1]))
+	var name := Content.person_name(FOUR[player - 1])
+	hinted.emit("%s بيفكّر" % name)
 	while game.moves().is_empty():
 		if game.stock.is_empty() or seats == 4:
-			await _pass_on("%s: عدّي" % Content.person_name(FOUR[player - 1]))
+			await _pass_on("%s: عدّي" % name)
 			return
 		await _wait(0.4)
 		await _draw_one()

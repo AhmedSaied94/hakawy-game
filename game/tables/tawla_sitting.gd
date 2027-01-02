@@ -170,7 +170,7 @@ func _play_mine() -> void:
 	hinted.emit("دورك. ارمي الزهر")
 	_set_keys([TableKey.new("ارمي الزهر", _finish_turn, true), TableKey.new("رجّع النقلة", _undo, false, false)])
 	while not _is_done:
-		await get_tree().process_frame
+		await _ticked
 	_set_keys([])
 	await _throw()
 	if game.moves().is_empty():
@@ -186,7 +186,7 @@ func _play_mine() -> void:
 	_show_choices()
 	# The last move is only final when the player says so.
 	while not _is_done and game.outcome == null:
-		await get_tree().process_frame
+		await _ticked
 	_is_my_turn = false
 	_pick(Tawla.OFF)
 	_set_keys([])

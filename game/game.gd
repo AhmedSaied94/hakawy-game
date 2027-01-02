@@ -20,6 +20,9 @@ const STOCK := preload("res://game/books/stock_screen.tscn")
 const GAMES := preload("res://game/tables/games_screen.tscn")
 const TABLE := preload("res://game/tables/table_screen.tscn")
 const MATCH_OVER := preload("res://game/tables/match_over_screen.tscn")
+const PHONE := preload("res://game/online/phone_screen.tscn")
+const FAR_TABLE := preload("res://game/online/far_table_screen.tscn")
+const FAR_OVER := preload("res://game/online/far_over_screen.tscn")
 ## Seconds until the old man at the coals says welcome.
 const UNTIL_WELCOME := 3.6
 
@@ -28,6 +31,8 @@ var _screen: Control
 var _is_on_map := false
 var _settings: PauseScreen
 var _radio: RadioScreen
+## The line to somebody far away, as long as there is one.
+var _line: FarTable
 
 @onready var _wall: Control = %Wall
 
@@ -68,7 +73,7 @@ func go_back() -> void:
 		_close_radio()
 	elif _settings:
 		_close_settings()
-	elif _screen is ShiftScreen or _screen is TableScreen:
+	elif _screen is ShiftScreen or _screen is TableScreen or _screen is PhoneScreen:
 		_screen.go_back()
 	elif _screen is HomeScreen or _screen is CardScreen or _screen is PaydayScreen:
 		get_tree().quit()
@@ -224,10 +229,12 @@ func show_stock() -> void:
 
 ## The corner where somebody waits for the player with a game.
 func show_games() -> void:
+	_hang_up()
 	var corner: GamesScreen = GAMES.instantiate()
 	_show(corner)
 	corner.left.connect(_return)
 	corner.chosen.connect(show_table)
+	corner.phone_opened.connect(show_phone)
 	Sounds.open_cafe(true, false)
 	Sounds.go_to("table")
 
@@ -253,6 +260,49 @@ func _show_match_over(is_won: bool, score: PackedInt32Array, prize: TableRecords
 	_show(screen)
 	screen.left.connect(show_games)
 	screen.again.connect(show_table.bind(game, kind, seats))
+
+
+## The telephone, to play with somebody far away.
+func show_phone() -> void:
+	var phone: PhoneScreen = PHONE.instantiate()
+	_show(phone)
+	phone.left.connect(show_games)
+	phone.seated.connect(show_far_table)
+	phone.meanwhile.connect(_play_meanwhile)
+
+
+## A match with somebody of the café, until somebody far away sits down.
+func _play_meanwhile(line: FarTable) -> void:
+	show_table(TableRecords.DOMINO, line.kind, GamesScreen.ALONE)
+	_line = line
+	line.wait_longer()
+	line.seated.connect(show_far_table.bind(line), CONNECT_ONE_SHOT)
+
+
+func show_far_table(line: FarTable) -> void:
+	_line = line
+	var table: FarTableScreen = FAR_TABLE.instantiate()
+	table.line = line
+	table.kind = line.kind
+	_show(table)
+	table.left.connect(show_games)
+	table.over.connect(_show_far_over.bind(line))
+
+
+func _show_far_over(is_won: bool, score: PackedInt32Array, _prize: TableRecords.Prize, line: FarTable) -> void:
+	var screen: FarOverScreen = FAR_OVER.instantiate()
+	screen.line = line
+	screen.is_won = is_won
+	screen.score = score
+	_show(screen)
+	screen.left.connect(show_games)
+	screen.again.connect(show_far_table.bind(line), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+
+
+func _hang_up() -> void:
+	if _line:
+		_line.leave()
+		_line = null
 
 
 func show_card(card: EveningCard) -> void:

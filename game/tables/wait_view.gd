@@ -18,6 +18,9 @@ const FAN: PackedInt32Array = [32, 12, 24, 49, 13]
 const BEHIND: PackedInt32Array = [35, 40, 3]
 const CUP_AT := Vector3(-0.2, 0, 0.36)
 const LONG := 3600.0
+const MY_TEA_AT := Vector3(0.02, 0, 0.44)
+const THEIR_TEA_AT := Vector3(-0.3, 0, -0.3)
+const TEA_ZOOM := 1.4
 
 var _pieces := GamePieces.new()
 var _room := TableRoom.new(_pieces.paint, true)
@@ -36,12 +39,14 @@ func show_cups(count: int) -> void:
 	_room.show_cups(count)
 
 
-func show_game(game: String) -> void:
+## Usually it is always the same one who waits with a game.
+func show_game(game: String, who := "") -> void:
 	for thing in _things.get_children():
 		thing.queue_free()
-	_who = WHO[game]
+	_who = who if who else WHO[game]
 	_room.seat(_who, true)
-	_lay(GamePieces.tea(), Vector3(0.54 if game == TableRecords.TAWLA else -0.44, 0, -0.24), 0.0, 1.25)
+	if who.is_empty():
+		_lay(GamePieces.tea(), Vector3(0.54 if game == TableRecords.TAWLA else -0.44, 0, -0.24), 0.0, 1.25)
 	match game:
 		TableRecords.DOMINO:
 			_lay_tiles()
@@ -57,6 +62,14 @@ func show_end(is_won: bool, has_cup: bool) -> void:
 		_room.act(PersonMoves.Act.CLAP if _who == WHO[TableRecords.CARDS] else PersonMoves.Act.CHEER, LONG)
 	if has_cup:
 		_lay(GamePieces.cup(), CUP_AT, 0.3, 0.9)
+
+
+## Whoever won has a hot glass in front of them, and the other one an empty one.
+func show_tea(is_won: bool) -> void:
+	for is_mine: bool in [true, false]:
+		var glass := TeaGlass.new()
+		glass.fill(1.0 if is_mine == is_won else 0.0)
+		_put(_things, glass, MY_TEA_AT if is_mine else THEIR_TEA_AT, 0.0, TEA_ZOOM)
 
 
 func say(seconds: float) -> void:

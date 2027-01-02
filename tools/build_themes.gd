@@ -228,6 +228,13 @@ func _add_tables() -> void:
 	_theme.set_stylebox(&"normal", &"StampOn", _framed(Color("5a1a22"), _colors.amber, 3, [6, 4, 7, 5], [4, 0, 4, 2]))
 	_label(&"StampOff", _painted, 18, Color(_colors.cream, 0.5))
 	_theme.set_stylebox(&"normal", &"StampOff", _framed(Color(0, 0, 0, 0.14), Color(_colors.cream, 0.3), 3, [5, 5, 5, 5], [4, 0, 4, 2]))
+	# The telephone: five boxes for a number, and what the player has said at a table far away.
+	_label(&"Digit", _bold, 40, _colors.ink)
+	_theme.set_stylebox(&"normal", &"Digit", _framed(Color("f2e4c8"), _colors.ink, 2, [10, 13, 9, 12], [0, 0, 0, 0]))
+	_label(&"DigitNext", _bold, 40, _colors.ink)
+	_theme.set_stylebox(&"normal", &"DigitNext", _framed(Color("f2e4c8"), _colors.sun, 4, [10, 13, 9, 12], [0, 0, 0, 0]))
+	_panel(&"MyTalk", _framed(Color("f6d98c"), _colors.ink, 2, [14, 11, 4, 13], [12, 8, 12, 9]))
+	_button(&"SayKey", Color("f2e4c8"), _colors.ink, _colors.ink, 19, [14, 6, 14, 8], 3)
 
 
 func _framed(ground: Color, line: Color, wide: int, corners: Array, margins: Array) -> StyleBoxFlat:

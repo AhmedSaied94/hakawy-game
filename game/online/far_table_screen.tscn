@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/tables/table_screen.tscn" id="table"]
+[ext_resource type="Script" path="res://game/online/far_table_screen.gd" id="main"]
+[ext_resource type="Script" path="res://ui/sign_button.gd" id="sign"]
+[ext_resource type="Material" path="res://ui/worn_paint.tres" id="worn"]
+
+[node name="FarTableScreen" instance=ExtResource("table")]
+script = ExtResource("main")
+
+[node name="NameChip" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = -148.0
+offset_bottom = -148.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="FarName" type="Label" parent="NameChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ChipSign"
+theme_override_font_sizes/font_size = 20
+
+[node name="Clock" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="ClockText" type="Label" parent="Clock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+theme_type_variation = &"ChipSign"
+horizontal_alignment = 1
+
+[node name="MyTalk" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1
+anchor_bottom = 1
+offset_left = 14.0
+offset_top = -326.0
+offset_right = 244.0
+offset_bottom = -326.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"MyTalk"
+
+[node name="MyTalkText" type="Label" parent="MyTalk"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TalkText"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Tray" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 14.0
+offset_top = -88.0
+offset_right = -14.0
+offset_bottom = -88.0
+grow_vertical = 0
+
+[node name="Lines" type="VBoxContainer" parent="Tray"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="CutOver" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="CutOver"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.02, 0.62)
+
+[node name="Middle" type="CenterContainer" parent="CutOver"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="CutOver/Middle"]
+custom_minimum_size = Vector2(470, 0)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="CutOver/Middle/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="CutOver/Middle/Panel/Column"]
+material = ExtResource("worn")
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "الخط قطع!"
+horizontal_alignment = 1
+
+[node name="CutNote" type="Label" parent="CutOver/Middle/Panel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="GiveUp" type="Button" parent="CutOver/Middle/Panel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BuyButton"
+text = "أقوم"
+script = ExtResource("sign")

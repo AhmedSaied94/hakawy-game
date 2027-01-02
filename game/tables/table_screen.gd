@@ -43,7 +43,7 @@ func _ready() -> void:
 	sitting.view = _view
 	sitting.kind = kind
 	sitting.seats = seats
-	sitting.kept = Progress.games.match_of(game, kind, seats)
+	sitting.kept = _kept_match()
 	sitting.skill = TableRecords.skill(Progress.stars.size())
 	sitting.luck.randomize()
 	_view.room.seat(sitting.others()[0])
@@ -64,6 +64,11 @@ func _sit_down() -> Sitting:
 		TableRecords.CARDS:
 			return ShayebSitting.new() if kind == SHAYEB else KomiSitting.new()
 	return DominoSitting.new()
+
+
+## The match that waits for the player, if there is one.
+func _kept_match() -> Dictionary:
+	return Progress.games.match_of(game, kind, seats)
 
 
 func _process(delta: float) -> void:
@@ -115,15 +120,15 @@ func _name_everybody() -> void:
 	%Title.text = sitting.title()
 	%Target.text = "العشرة من %d" % sitting.target()
 	%Slate.visible = sitting.target() > 0
-	%Theirs.text = "هم" if seats == 4 else Content.person_name(names[0])
+	%Theirs.text = "هم" if seats == 4 else sitting.name_of(0)
 	%Mine.text = "إنتوا" if seats == 4 else "إنت"
 	var has_four := names.size() == 3
 	%Names.visible = has_four
 	if has_four:
 		var is_pair := sitting is DominoSitting
-		%Across.text = Content.person_name(names[0]) + ("، شريكك" if is_pair else "")
-		%OnRight.text = Content.person_name(names[1])
-		%OnLeft.text = Content.person_name(names[2])
+		%Across.text = sitting.name_of(0) + ("، شريكك" if is_pair else "")
+		%OnRight.text = sitting.name_of(1)
+		%OnLeft.text = sitting.name_of(2)
 
 
 func _show_hint(words: String) -> void:
@@ -166,8 +171,11 @@ func _say(moment: String, who: String) -> void:
 	if _since_talk < TALK_GAP or randf() > CHANCE[moment]:
 		return
 	var words := TableTalk.line(who, moment)
-	if words.is_empty():
-		return
+	if words:
+		_speak(words, who)
+
+
+func _speak(words: String, who: String) -> void:
 	_since_talk = 0.0
 	var is_across := who == sitting.others()[0]
 	%TalkText.text = "«%s»" % words if is_across else "%s:\n«%s»" % [Content.person_name(who), words]
@@ -202,7 +210,7 @@ func _show_count(rows: Array) -> void:
 	for old in %CountRows.get_children():
 		%CountRows.remove_child(old)
 		old.queue_free()
-	_add_row("", "إنت", Content.person_name(sitting.others()[0]))
+	_add_row("", "إنت", sitting.name_of(0))
 	for row: Array in rows:
 		_add_row(row[0], str(row[1]), str(row[2]))
 	%Count.visible = true
@@ -250,11 +258,10 @@ func _price_of_leaving() -> String:
 		return "الدور لسه ماخلصش. لو قمت دلوقتي، تتحسب عليك خسارة."
 	var points := after[1] - _score[1]
 	var brings := " %s" % ArabicCount.of(points, "نقطة", "نقطتين", "نقط")
-	var who := sitting.others()[0]
 	var winner := "هم يكسبوا الدور" + (" وياخدوا" + brings if points else "")
 	if seats == 2:
-		var verbs: Array = ["تكسب", "وتاخد"] if TableTalk.is_woman(who) else ["يكسب", "وياخد"]
-		winner = "%s %s الدور" % [Content.person_name(who), verbs[0]] + (" " + verbs[1] + brings if points else "")
+		var verbs: Array = ["تكسب", "وتاخد"] if sitting.is_woman(0) else ["يكسب", "وياخد"]
+		winner = "%s %s الدور" % [sitting.name_of(0), verbs[0]] + (" " + verbs[1] + brings if points else "")
 	var words := "الدور لسه ماخلصش. لو قمت دلوقتي، %s." % winner
 	if after[0] < _score[0]:
 		words += "\nواللي جمعته في الدور ده يروح."

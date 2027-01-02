@@ -20,13 +20,9 @@ var prize := TableRecords.Prize.new()
 
 
 func _ready() -> void:
-	%Leave.pressed.connect(left.emit)
-	%Again.pressed.connect(again.emit)
+	_connect_keys()
 	var is_for_fun := game == TableRecords.CARDS and kind == TableScreen.SHAYEB
-	# The newest cup still stands on the table.
-	_view.show_cups(Progress.games.cups.size() - (1 if prize.cup else 0))
-	_view.show_game(game)
-	_view.show_end(is_won, not prize.cup.is_empty())
+	_show_view()
 	%Heading.text = _heading(is_for_fun)
 	%Heading.add_theme_color_override(&"font_color", WON_INK if is_won else LOST_INK)
 	%Board.visible = not is_for_fun
@@ -37,6 +33,18 @@ func _ready() -> void:
 	%Prize.text = _about(is_for_fun)
 	_speak()
 	_celebrate()
+
+
+func _connect_keys() -> void:
+	%Leave.pressed.connect(left.emit)
+	%Again.pressed.connect(again.emit)
+
+
+func _show_view() -> void:
+	# The newest cup still stands on the table.
+	_view.show_cups(Progress.games.cups.size() - (1 if prize.cup else 0))
+	_view.show_game(game)
+	_view.show_end(is_won, not prize.cup.is_empty())
 
 
 func _celebrate() -> void:
@@ -71,9 +79,16 @@ func _about(is_for_fun: bool) -> String:
 	return "\n".join(told) if told else "الفلوس على أول مكسب بعد كل ليلة شغل."
 
 
-func _speak() -> void:
+## Who says something about it, and what.
+func _last_words() -> Array:
 	var who := WaitView.WHO[game]
-	var words := TableTalk.line(who, TableTalk.LOSE if is_won else TableTalk.WIN)
+	return [who, TableTalk.line(who, TableTalk.LOSE if is_won else TableTalk.WIN)]
+
+
+func _speak() -> void:
+	var said := _last_words()
+	var who: String = said[0]
+	var words: String = said[1]
 	%Talk.visible = not words.is_empty()
 	%TalkText.text = "«%s»" % words
 	var recording := Content.line(who, words) if words else null
