@@ -88,6 +88,16 @@ jobs:
           templates: linux_release.x86_64 windows_release_x86_64.exe android_debug.apk ios.zip
       - name: Import
         run: tools/import.sh
+      # What it takes to play with others, see docs/online.md.
+      - name: Get the key for the online games
+        env:
+          KEY: ${{ secrets.FIREBASE_KEY }}
+        run: |
+          if [[ -z "$KEY" ]]; then
+            echo "::warning::No secret FIREBASE_KEY: the game is built without its telephone."
+            exit 0
+          fi
+          jq --null-input --arg key "$KEY" '{key: $key}' >online.json
       - name: Build for Linux
         run: |
           mkdir -p build/linux

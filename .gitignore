@@ -7,5 +7,8 @@
 # tools/sounds/take_private.py
 /private/
 
+# The key of the online games, which is put in when the game is built: see docs/online.md
+/online.json
+
 # Builds
 /build/
