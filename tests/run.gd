@@ -35,8 +35,9 @@ func _run() -> void:
 			if not method.name.begins_with("test_"):
 				continue
 			var test: TestCase = script.new()
-			root.add_child(test)
+			# What goes wrong while the test gets ready counts too.
 			_catcher.errors.clear()
+			root.add_child(test)
 			await test.call(method.name)
 			if not test.expects_errors:
 				test.problems.append_array(_catcher.errors)
