@@ -137,6 +137,8 @@ jobs:
         run: |
           mkdir -p build/ios
           godot --headless --path . --export-release "iOS" build/ios/hakawy.xcodeproj
+          # The first picture must cover the screen. Left to itself, Godot puts it in the middle as it is.
+          grep --recursive --include="Launch Screen.storyboard" --quiet 'contentMode="scaleAspectFill"' build/ios
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hakawy-linux

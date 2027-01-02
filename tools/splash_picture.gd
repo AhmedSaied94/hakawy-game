@@ -3,7 +3,7 @@ extends SceneTree
 ## [HomeView] begins. Run it again after the shutter was changed:
 ## godot --path . --script tools/splash_picture.gd
 
-const SIZE := Vector2i(720, 1280)
+const SIZE := Vector2i(1080, 1920)
 const PICTURE := "res://art/room/splash.png"
 const FRAMES := 20
 
