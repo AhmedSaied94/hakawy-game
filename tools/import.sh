@@ -4,6 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# A Mac has no such command. Codemagic stops a build that takes too long.
+if ! command -v timeout >/dev/null; then
+	timeout() { "${@:2}"; }
+fi
+
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 timeout 300 godot --headless --path . --import 2>&1 | tee "$log"

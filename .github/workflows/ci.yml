@@ -142,13 +142,9 @@ jobs:
           # Without it the game could not download its packs.
           "$tools/aapt2" dump permissions build/android/hakawy.apk | tee permissions.txt
           grep --quiet android.permission.INTERNET permissions.txt
-      # Only a Mac can go on from here, see the job "Build for iPhone".
+      # Only a Mac can go on from here, see codemagic.yaml.
       - name: Make the Xcode project
-        run: |
-          mkdir -p build/ios
-          godot --headless --path . --export-release "iOS" build/ios/hakawy.xcodeproj
-          # The first picture must cover the screen. Left to itself, Godot puts it in the middle as it is.
-          grep --recursive --include="Launch Screen.storyboard" --quiet 'contentMode="scaleAspectFill"' build/ios
+        run: tools/make_xcode_project.sh build/ios
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hakawy-linux
@@ -165,12 +161,6 @@ jobs:
         with:
           name: hakawy-android
           path: build/android/hakawy.apk
-          if-no-files-found: error
-          retention-days: 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: hakawy-xcode-project
-          path: build/ios
           if-no-files-found: error
           retention-days: 14
 
@@ -190,32 +180,3 @@ jobs:
           path: build
       - name: Play the Windows build as a new player
         run: tools/check_build.sh build/hakawy.exe
-
-  iphone:
-    name: Build for iPhone
-    needs: build
-    # Godot 4.7 needs Xcode 26 or newer.
-    runs-on: macos-26
-    timeout-minutes: 10
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: hakawy-xcode-project
-          path: ios
-      # There is no Apple developer account yet. Whoever installs the game has to sign it.
-      - name: Build without signing
-        run: |
-          xcodebuild -quiet -project ios/hakawy.xcodeproj -scheme hakawy -configuration Release \
-            -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath device CODE_SIGNING_ALLOWED=NO build
-          mkdir Payload
-          cp -R device/Build/Products/Release-iphoneos/hakawy.app Payload
-          lipo Payload/hakawy.app/hakawy -verify_arch arm64
-          # The game itself, and not just the engine.
-          find Payload -name '*.pck' -size +1M | grep .
-          zip --quiet --recurse-paths --symlinks hakawy-unsigned.ipa Payload
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: hakawy-iphone-unsigned
-          path: hakawy-unsigned.ipa
-          if-no-files-found: error
-          retention-days: 14

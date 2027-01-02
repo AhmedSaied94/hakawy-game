@@ -39,8 +39,8 @@ but it does not belong into a public repository. It is put into `online.json`, w
 {"key": "..."}
 ```
 
-GitHub makes this file from the secret `FIREBASE_KEY` when it builds the game. Without it everything works
-as before, only the button to the telephone is not there.
+GitHub makes this file from the secret `FIREBASE_KEY` when it builds the game, and Codemagic from its variable
+of the same name. Without it everything works as before, only the button to the telephone is not there.
 
 ## Setting up the project
 

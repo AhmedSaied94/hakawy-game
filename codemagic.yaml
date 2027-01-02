@@ -1,0 +1,43 @@
+# Builds the game for iPhones on codemagic.io, because GitHub has too few Macs. All other builds and
+# the checks are in .github/workflows/ci.yml, which also makes the Xcode project on every branch.
+# How to connect it: docs/iphone.md.
+workflows:
+  iphone:
+    name: Build for iPhone
+    # The only Mac with free minutes: 250 in a month. So not every branch is built.
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: "{main,iphone/*}"
+          include: true
+      cancel_previous_builds: true
+    environment:
+      # Has FIREBASE_KEY, see docs/online.md.
+      groups:
+        - hakawy
+      vars:
+        VERSION: "4.7.2"
+        SHA256: c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e
+        TEMPLATES: ios.zip
+        TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+      # Godot 4.7 needs Xcode 26 or newer.
+      xcode: 26.4
+    scripts:
+      - name: Get Godot
+        script: .github/actions/setup-godot/install.sh
+      - name: Import
+        script: PATH="$HOME/godot:$PATH" tools/import.sh
+      - name: Get the key for the online games
+        script: |
+          if [ -z "${FIREBASE_KEY:-}" ]; then
+            echo "No FIREBASE_KEY: the game is built without its telephone."
+            exit 0
+          fi
+          jq --null-input --arg key "$FIREBASE_KEY" '{key: $key}' >online.json
+      - name: Build
+        script: PATH="$HOME/godot:$PATH" tools/build_iphone.sh
+    artifacts:
+      - build/ios/hakawy-unsigned.ipa

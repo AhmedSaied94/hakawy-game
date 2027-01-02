@@ -24,7 +24,7 @@ runs:
         path: |
           ~/godot
           ~/.local/share/godot/export_templates
-        key: godot-${{ inputs.version }}-${{ inputs.sha256 }}-${{ inputs.templates }}
+        key: godot-${{ inputs.version }}-${{ inputs.sha256 }}-${{ inputs.templates }}-${{ hashFiles('**/setup-godot/install.sh') }}
     - if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       env:
